@@ -50,6 +50,8 @@ export function planStatements(
 export class QueryRunner {
   readonly #runs = new Map<string, AbortController>();
   readonly #busySessions = new Set<string>();
+  /** Cancels that arrived before their run was registered (Stop clicked right after Run). */
+  readonly #earlyCancels = new Map<string, NodeJS.Timeout>();
 
   constructor(
     private readonly deps: {
@@ -61,7 +63,15 @@ export class QueryRunner {
   ) {}
 
   cancel(userId: string, runId: string): void {
-    this.#runs.get(`${userId}|${runId}`)?.abort();
+    const key = `${userId}|${runId}`;
+    const run = this.#runs.get(key);
+    if (run) return run.abort();
+    // The run may still be starting: remember the cancel for a minute.
+    if (!this.#earlyCancels.has(key)) {
+      const timer = setTimeout(() => this.#earlyCancels.delete(key), 60_000);
+      timer.unref();
+      this.#earlyCancels.set(key, timer);
+    }
   }
 
   cancelAll(userId: string, runIds: Iterable<string>): void {
@@ -130,6 +140,12 @@ export class QueryRunner {
     const controller = new AbortController();
     const runKey = `${userId}|${req.runId}`;
     this.#runs.set(runKey, controller);
+    const early = this.#earlyCancels.get(runKey);
+    if (early) {
+      clearTimeout(early);
+      this.#earlyCancels.delete(runKey);
+      controller.abort();
+    }
     this.#busySessions.add(sessionId);
     let executed = 0;
     let failed = 0;

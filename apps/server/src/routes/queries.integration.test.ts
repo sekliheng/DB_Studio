@@ -147,6 +147,25 @@ describe('SQL editor over WebSocket (postgres)', () => {
       .toMatchObject({ cancelled: true });
   });
 
+  it('honours a cancel sent right after run, before the run has started', async () => {
+    const runId = 'cancel-early';
+    ws.send(
+      JSON.stringify({
+        type: 'query.run',
+        runId,
+        connectionId: pgId,
+        sessionKey: 'tab3',
+        sql: 'select pg_sleep(20)',
+      }),
+    );
+    ws.send(JSON.stringify({ type: 'query.cancel', runId }));
+    await expect
+      .poll(() => inbox.find((m) => m.type === 'query.done' && m.runId === runId), {
+        timeout: 5000,
+      })
+      .toMatchObject({ cancelled: true });
+  });
+
   it('records history, saves queries, explains and lists columns', async () => {
     const h = await app.inject({ url: '/api/history?search=big_events', headers: { cookie } });
     expect(h.json().entries.length).toBeGreaterThan(0);

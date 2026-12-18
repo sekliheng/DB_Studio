@@ -15,6 +15,8 @@ export default tseslint.config(
       'playwright-report/**',
       'test-results/**',
       'apps/server/drizzle/**',
+      'apps/desktop/build/**',
+      'apps/desktop/release/**',
     ],
   },
   js.configs.recommended,
@@ -49,7 +51,14 @@ export default tseslint.config(
     languageOptions: { globals: { db: 'readonly', NumberDecimal: 'readonly', print: 'readonly' } },
   },
   {
-    files: ['scripts/**', 'docker/**', '**/*.config.{js,ts}', 'e2e/**'],
+    files: [
+      'scripts/**',
+      'apps/*/scripts/**',
+      'docker/**',
+      '**/*.config.{js,ts}',
+      'e2e/**',
+      'e2e-desktop/**',
+    ],
     rules: { 'no-console': 'off' },
   },
 );

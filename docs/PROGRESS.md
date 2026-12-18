@@ -114,6 +114,19 @@ Legend: [x] done · [ ] to do · [~] partial
 - [x] Tests: driver round-trips for every builder on MySQL, MariaDB and PostgreSQL; server route
       tests (preview, confirmation, password masking, grants); 4 Playwright tests
 
+## Desktop app ✅ (added after Phase 4)
+
+- [x] `apps/desktop`: Electron 45 shell; the server runs in a utility process on a random loopback
+      port and serves the built web app (`STATIC_DIR`, SPA fallback)
+- [x] Desktop mode (`APP_MODE=desktop`): local admin created on first start and signed in by the
+      shell; registration, sign-in and sign-out hidden/closed; app DB is PGlite in the user data folder
+- [x] Master key generated on first start and sealed with the OS keychain (Electron `safeStorage`)
+- [x] Native menu, single instance, saved window bounds, external links open in the browser,
+      navigation locked to the local server, permission requests denied
+- [x] `scripts/bundle.mjs` (esbuild + flat npm install) and electron-builder config; app icon
+- [x] Tests: server desktop-mode tests; Playwright Electron smoke tests (`e2e-desktop/`), also run
+      against the packaged macOS app
+
 ## Phase 5: More engines
 
 - [ ] SQL Server, Oracle (thin), SQLite, MariaDB adapters with capability flags
@@ -177,6 +190,11 @@ Legend: [x] done · [ ] to do · [~] partial
   `NO_BACKSLASH_ESCAPES` mode; PostgreSQL literals assume `standard_conforming_strings = on`
   (the default). Both are recorded in D25.
 - The PostgreSQL driver does not yet apply `timeoutMs` (row count uses it on MySQL only).
+- Desktop installers are unsigned: macOS Gatekeeper and Windows SmartScreen warn on first open
+  (macOS: right-click › Open). Signing/notarization and auto-update need certificates (D37).
+  Installers must be built on each target OS (native argon2 binaries are installed per platform).
+- The desktop app does not run the BullMQ worker; background jobs (Phase 6+) need an in-process
+  runner there (D36).
 - Designers: PostgreSQL `CREATE OR REPLACE VIEW` cannot remove or reorder view columns; the database
   error explains it, and the user can drop and recreate (D31). Column order changes on PostgreSQL
   tables are ignored with a warning. Partitioning is shown read-only.

@@ -226,3 +226,31 @@ or stores (preview, query history, DB error messages and failing statement). The
 read back; leaving the field empty keeps the current one. The Docker seed grants `CREATE USER`,
 `SELECT ON mysql.*` and grant option on `shop`/`hr` to the test account so user management can be
 tested.
+
+### D35: Desktop app with Electron, reusing the server (desktop)
+
+The desktop app is Electron, not Tauri: every database driver is a Node library, so the existing
+Fastify server runs unchanged in an Electron utility process (a separate Node process, so a busy
+query never freezes the window). It listens on a random port on 127.0.0.1 and serves the built web
+app; the window loads it like the browser would, so web and desktop share all UI code. In
+`APP_MODE=desktop` the server creates one local admin (random, unknown password) and hands the
+shell a session token, which the shell sets as the httpOnly session cookie. Registration and
+password sign-in are closed and the UI hides sign-out and user management. Other local processes
+can reach the port but have no session.
+
+### D36: Desktop storage and secrets (desktop)
+
+The app DB is embedded PGlite in the OS user data folder (the same schema and migrations as the
+server). The `APP_MASTER_KEY` is generated on first start and stored sealed with Electron
+`safeStorage` (Keychain / DPAPI / Secret Service); only on Linux without a keyring does it fall back
+to a user-only file. The BullMQ worker (Redis) is not part of the desktop app; Phase 6+ jobs will
+need an in-process runner in desktop mode.
+
+### D37: Packaging (desktop)
+
+`scripts/bundle.mjs` bundles workspace code with esbuild and keeps npm packages external, then
+installs them flat with npm into `apps/desktop/build/app` (pnpm's symlinked layout packages badly).
+The web build and migrations ship as `extraResources` (plain files), PGlite and `.node` files are
+unpacked from the asar. Native modules are N-API (argon2) or optional (cpu-features), so there is no
+Electron rebuild. Installers are built on each OS for that OS and are unsigned until certificates
+are added; auto-update can come with signing.

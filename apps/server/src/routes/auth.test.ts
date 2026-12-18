@@ -15,6 +15,7 @@ describe('auth', () => {
     expect((await app.inject('/api/auth/config')).json()).toEqual({
       registrationOpen: true,
       needsSetup: true,
+      desktop: false,
     });
   });
 

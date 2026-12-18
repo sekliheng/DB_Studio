@@ -32,6 +32,7 @@ import { ConnectionService } from './services/connections.js';
 import { NetworkPolicyService } from './services/network.js';
 import { SessionPool } from './services/pool.js';
 import { APP_VERSION } from './version.js';
+import { staticWebApp } from './plugins/static.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -73,7 +74,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  const appDb = await openAppDb(config.APP_DB_URL);
+  const appDb = await openAppDb(config.APP_DB_URL, config.APP_MIGRATIONS_DIR);
   await appDb.migrate();
   app.decorate('config', config);
   app.decorate('appDb', appDb);
@@ -124,6 +125,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     { prefix: '/api' },
   );
   await app.register(wsRoutes);
+  if (config.STATIC_DIR) await app.register(staticWebApp, { root: config.STATIC_DIR });
 
   return app;
 }

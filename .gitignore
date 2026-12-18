@@ -13,3 +13,7 @@ test-results/
 .DS_Store
 *.tsbuildinfo
 .vscode/
+
+# desktop app build output
+apps/desktop/build/
+apps/desktop/release/

@@ -1,0 +1,137 @@
+// Builds apps/desktop/build/app: the folder Electron runs in development and electron-builder
+// packages. Workspace code is bundled with esbuild; npm dependencies stay external and are
+// installed flat with npm (pnpm's symlinked node_modules do not package well).
+import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const desktop = resolve(here, '..');
+const root = resolve(desktop, '../..');
+const out = join(desktop, 'build/app');
+const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
+
+// 1. Build the web app and the workspace packages the server imports.
+if (!process.env.SKIP_WORKSPACE_BUILD)
+  run(
+    'pnpm turbo run build --filter=@dbstudio/web --filter=@dbstudio/drivers --output-logs=errors-only',
+  );
+
+mkdirSync(join(out, 'server'), { recursive: true });
+
+// 2. Bundle: @dbstudio/* and relative imports are inlined, every npm package stays external.
+const externalNpm = {
+  name: 'external-npm',
+  setup(b) {
+    b.onResolve({ filter: /^[^./]/ }, (args) => {
+      if (args.path.startsWith('@dbstudio/') || args.path.startsWith('node:')) return undefined;
+      if (args.kind === 'entry-point') return undefined;
+      return { path: args.path, external: true };
+    });
+  },
+};
+const serverResult = await build({
+  entryPoints: [join(root, 'apps/server/src/desktop-main.ts')],
+  outfile: join(out, 'server/desktop-main.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  sourcemap: 'linked',
+  metafile: true,
+  plugins: [externalNpm],
+  banner: {
+    js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);",
+  },
+  logLevel: 'warning',
+});
+await build({
+  entryPoints: [join(desktop, 'src/main.ts')],
+  outfile: join(out, 'main.cjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  target: 'node22',
+  external: ['electron'],
+  logLevel: 'warning',
+});
+
+// 3. Static assets: the built web app and the app-DB migrations.
+for (const [from, to] of [
+  ['apps/web/dist', 'web'],
+  ['apps/server/drizzle', 'drizzle'],
+]) {
+  rmSync(join(out, to), { recursive: true, force: true });
+  cpSync(join(root, from), join(out, to), { recursive: true });
+}
+
+// 4. package.json with the npm packages the bundle imports, pinned to the installed versions.
+const pkgName = (spec) =>
+  (spec.startsWith('@') ? spec.split('/').slice(0, 2) : spec.split('/').slice(0, 1)).join('/');
+const imported = new Set();
+for (const output of Object.values(serverResult.metafile.outputs))
+  for (const imp of output.imports)
+    if (imp.external && !imp.path.startsWith('node:')) imported.add(pkgName(imp.path));
+const owners = ['apps/server', 'packages/drivers', 'packages/sql-tools', 'packages/shared'];
+const dependencies = {};
+for (const name of [...imported].sort()) {
+  let version;
+  for (const owner of owners) {
+    try {
+      const req = createRequire(join(root, owner, 'package.json'));
+      const pj = req.resolve(`${name}/package.json`);
+      version = JSON.parse(readFileSync(pj, 'utf8')).version;
+      break;
+    } catch {
+      // try the next workspace package (exports may hide package.json)
+      try {
+        const req = createRequire(join(root, owner, 'package.json'));
+        let dir = dirname(req.resolve(name));
+        while (
+          !existsSync(join(dir, 'package.json')) ||
+          JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).name !== name
+        )
+          dir = dirname(dir);
+        version = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version;
+        break;
+      } catch {
+        // not a dependency of this package
+      }
+    }
+  }
+  if (!version) throw new Error(`Cannot find the installed version of ${name}`);
+  dependencies[name] = version;
+}
+const desktopPkg = JSON.parse(readFileSync(join(desktop, 'package.json'), 'utf8'));
+const electronVersion = JSON.parse(
+  readFileSync(
+    createRequire(join(desktop, 'package.json')).resolve('electron/package.json'),
+    'utf8',
+  ),
+).version;
+const appPkg = {
+  name: 'dbstudio',
+  productName: 'DBStudio',
+  version: desktopPkg.version,
+  description: 'Database administration and development tool',
+  author: 'DBStudio',
+  license: 'UNLICENSED',
+  private: true,
+  main: 'main.cjs',
+  dependencies,
+  devDependencies: { electron: electronVersion },
+};
+writeFileSync(join(out, 'package.json'), `${JSON.stringify(appPkg, null, 2)}\n`);
+
+// 5. Install the dependencies flat (only when they changed).
+const hash = createHash('sha256').update(JSON.stringify(dependencies)).digest('hex');
+const stamp = join(out, 'node_modules/.deps-hash');
+if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== hash) {
+  run('npm install --omit=dev --no-package-lock --no-audit --no-fund --loglevel=error', out);
+  writeFileSync(stamp, hash);
+}
+console.log(`desktop app staged in ${out} (${Object.keys(dependencies).length} npm dependencies)`);

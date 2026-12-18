@@ -37,7 +37,13 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get('/auth/config', { schema: { response: { 200: authConfigResponseSchema } } }, async () => {
     const n = await userCount();
-    return { registrationOpen: n === 0 || app.config.ALLOW_REGISTRATION, needsSetup: n === 0 };
+    if (app.config.APP_MODE === 'desktop')
+      return { registrationOpen: false, needsSetup: false, desktop: true };
+    return {
+      registrationOpen: n === 0 || app.config.ALLOW_REGISTRATION,
+      needsSetup: n === 0,
+      desktop: false,
+    };
   });
 
   app.post(
@@ -48,7 +54,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (req, reply) => {
       const n = await userCount();
-      if (n > 0 && !app.config.ALLOW_REGISTRATION) {
+      if (app.config.APP_MODE === 'desktop' || (n > 0 && !app.config.ALLOW_REGISTRATION)) {
         throw new HttpError(
           403,
           ERROR_CODES.REGISTRATION_CLOSED,

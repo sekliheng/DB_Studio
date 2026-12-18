@@ -50,6 +50,15 @@ export const errorsPlugin = fp(async (app) => {
   });
 
   app.setNotFoundHandler((req, reply) => {
+    // With the web app served from STATIC_DIR, client-side routes fall back to index.html.
+    const path = req.url.split('?')[0] ?? '/';
+    if (
+      app.config.STATIC_DIR &&
+      req.method === 'GET' &&
+      !path.startsWith('/api/') &&
+      !path.startsWith('/ws')
+    )
+      return reply.type('text/html').sendFile('index.html');
     void reply.status(404).send({
       error: { code: ERROR_CODES.NOT_FOUND, message: `Route ${req.method} ${req.url} not found` },
     });

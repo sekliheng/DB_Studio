@@ -7,3 +7,5 @@ test-results
 apps/server/drizzle
 docker/**/*.sql
 .vscode
+apps/desktop/build
+apps/desktop/release

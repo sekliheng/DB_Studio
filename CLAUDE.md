@@ -22,11 +22,24 @@ pnpm dev                           # server :4000, web :5173 (proxies /api and /
 
 Open http://localhost:5173. The first account you register becomes the Admin.
 
+### Desktop app (Electron)
+
+```bash
+pnpm desktop:start                 # build, stage apps/desktop/build/app and launch Electron
+pnpm desktop:dist                  # installers in apps/desktop/release (.dmg/.zip, .exe, AppImage/.deb)
+pnpm test:desktop                  # launch the staged app with Playwright (e2e-desktop/)
+```
+
+The desktop app runs the same server in an Electron utility process on a random 127.0.0.1 port
+(`apps/server/src/desktop-main.ts`), with embedded PGlite in the user data folder, the master key
+sealed by the OS keychain, and one local admin signed in automatically (`APP_MODE=desktop`).
+Installers are built per OS on that OS; they are unsigned until signing certificates are configured.
+
 ## Quality gates (all must pass before a phase is done)
 
 ```bash
 pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm test:e2e
-# or: pnpm check   (SKIP_E2E=1 to skip Playwright)
+# or: pnpm check   (SKIP_E2E=1 / SKIP_DESKTOP=1 to skip the browser / desktop Playwright runs)
 ```
 
 E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (port 5174).
@@ -38,6 +51,7 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 | `apps/web`           | React 19 + Vite + Tailwind v4. Features in `src/features/<name>/`             |
 | `apps/server`        | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/` |
 | `apps/worker`        | BullMQ consumers. Queue names in `src/queues.ts`                              |
+| `apps/desktop`       | Electron shell: `src/main.ts`, staging/bundling in `scripts/bundle.mjs`       |
 | `packages/shared`    | zod schemas and types shared by web and server: the API contract              |
 | `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                           |
 | `packages/sql-tools` | SQL splitting, formatting, autocomplete metadata, diff engine                 |

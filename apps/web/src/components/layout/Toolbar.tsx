@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BarChart3,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 import { hasRole } from '@dbstudio/shared';
 import { Tooltip } from '@/components/ui/tooltip';
-import { useMe } from '@/features/auth/hooks';
+import { useAppName, useMe } from '@/features/auth/hooks';
 import { useNavigator } from '@/stores/navigator';
 import { openQueryTab } from '@/features/query/actions';
 import { selectionTarget } from '@/features/navigator/selection';
@@ -104,6 +105,10 @@ const ITEMS: ToolbarItem[] = [
 
 export function Toolbar() {
   const { t } = useTranslation();
+  const appName = useAppName();
+  useEffect(() => {
+    document.title = appName;
+  }, [appName]);
   const actions = useActions();
   // "Other" offers only the object types the selected connection's engine has.
   const selection = useNavigator((s) => s.selection);
@@ -132,7 +137,7 @@ export function Toolbar() {
             <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
           </svg>
         </div>
-        <span className="text-sm font-semibold">{t('app.name')}</span>
+        <span className="text-sm font-semibold">{appName}</span>
       </div>
       <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
         {ITEMS.map(({ key, icon: Icon, phase, menu }) => {

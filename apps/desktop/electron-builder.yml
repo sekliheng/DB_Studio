@@ -1,0 +1,39 @@
+appId: dev.dbstudio.desktop
+productName: DBStudio
+copyright: Copyright © 2026 DBStudio
+directories:
+  app: build/app
+  output: release
+  buildResources: resources
+# The web app and migrations ship next to the asar archive (plain files for the static server).
+files:
+  - '**/*'
+  - '!web/**'
+  - '!drizzle/**'
+  - '!**/*.map'
+extraResources:
+  - from: build/app/web
+    to: web
+  - from: build/app/drizzle
+    to: drizzle
+asarUnpack:
+  - node_modules/@electric-sql/pglite/**
+  - '**/*.node'
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+    - target: zip
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  category: Development
+  target:
+    - AppImage
+    - deb
+# Native modules (argon2, cpu-features for ssh2) use N-API or are optional: no Electron rebuild.
+npmRebuild: false
+nodeGypRebuild: false

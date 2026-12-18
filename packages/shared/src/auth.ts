@@ -37,6 +37,8 @@ export const authConfigResponseSchema = z.object({
   registrationOpen: z.boolean(),
   /** True until the first user (who becomes Admin) has registered. */
   needsSetup: z.boolean(),
+  /** Desktop app: one local user, signed in by the app itself (no sign-in or sign-out). */
+  desktop: z.boolean().default(false),
 });
 export type AuthConfigResponse = z.infer<typeof authConfigResponseSchema>;
 

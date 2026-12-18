@@ -21,6 +21,15 @@ const envSchema = z.object({
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
   COOKIE_SECURE: bool.default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /**
+   * `desktop`: single local user signed in automatically by the desktop shell; registration and
+   * password sign-in are closed.
+   */
+  APP_MODE: z.enum(['server', 'desktop']).default('server'),
+  /** Serve the built web app from this folder (desktop and single-process deployments). */
+  STATIC_DIR: z.string().optional(),
+  /** Drizzle migrations folder; defaults to the one next to the server package. */
+  APP_MIGRATIONS_DIR: z.string().optional(),
 });
 
 export type AppConfig = z.infer<typeof envSchema>;

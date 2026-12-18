@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "DBStudio Web",
-    "tagline": "Database management in your browser"
+    "tagline": "Database management in your browser",
+    "desktopName": "DBStudio"
   },
   "auth": {
     "signIn": "Sign in",
@@ -17,7 +18,8 @@
     "setupTitle": "Set up DBStudio Web",
     "setupHint": "Create the first account. It becomes the administrator of this installation.",
     "registrationClosed": "Registration is closed. Ask an administrator for an account.",
-    "passwordHint": "At least 8 characters"
+    "passwordHint": "At least 8 characters",
+    "desktopSessionLost": "The local session has ended. Restart DBStudio to sign in again."
   },
   "toolbar": {
     "connection": "Connection",
@@ -75,7 +77,7 @@
   "workspace": {
     "welcome": "Welcome",
     "closeTab": "Close tab",
-    "welcomeTitle": "Welcome to DBStudio Web",
+    "welcomeTitle": "Welcome to {{app}}",
     "welcomeBody": "Create a connection to MySQL, MariaDB or PostgreSQL, then browse its databases, schemas and objects in the navigator on the left. Select an object to see its properties and DDL on the right.",
     "users": "Users",
     "settings": "Settings",

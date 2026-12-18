@@ -21,7 +21,10 @@ const MIGRATIONS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../d
  * - `pglite://<dir>` uses embedded Postgres (single-user dev mode, no Docker needed)
  * - `pglite://memory` is in-memory (tests)
  */
-export async function openAppDb(url: string): Promise<AppDbHandle> {
+export async function openAppDb(
+  url: string,
+  migrationsDir: string = MIGRATIONS_DIR,
+): Promise<AppDbHandle> {
   if (url.startsWith('pglite://')) {
     const { PGlite } = await import('@electric-sql/pglite');
     const { drizzle } = await import('drizzle-orm/pglite');
@@ -38,7 +41,7 @@ export async function openAppDb(url: string): Promise<AppDbHandle> {
     return {
       db,
       kind: 'pglite',
-      migrate: () => migrate(db as never, { migrationsFolder: MIGRATIONS_DIR }),
+      migrate: () => migrate(db as never, { migrationsFolder: migrationsDir }),
       close: () => client.close(),
     };
   }
@@ -51,7 +54,7 @@ export async function openAppDb(url: string): Promise<AppDbHandle> {
     return {
       db,
       kind: 'postgres',
-      migrate: () => migrate(db as never, { migrationsFolder: MIGRATIONS_DIR }),
+      migrate: () => migrate(db as never, { migrationsFolder: migrationsDir }),
       close: () => pool.end(),
     };
   }

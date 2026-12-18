@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useLogout, useMe } from '@/features/auth/hooks';
+import { useAuthConfig, useLogout, useMe } from '@/features/auth/hooks';
 import { useSettings, type Theme } from '@/stores/settings';
 import { useWorkspace } from '@/stores/workspace';
 
@@ -24,6 +24,8 @@ export function UserMenu() {
   const theme = useSettings((s) => s.theme);
   const setTheme = useSettings((s) => s.setTheme);
   const openTab = useWorkspace((s) => s.openTab);
+  // The desktop app has one local user, signed in by the app: no user management, no sign-out.
+  const desktop = useAuthConfig().data?.desktop ?? false;
   if (!user) return null;
 
   const initials = user.displayName
@@ -52,7 +54,7 @@ export function UserMenu() {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="font-normal">
           <div className="text-sm font-medium text-foreground">{user.displayName}</div>
-          <div className="truncate">{user.email}</div>
+          {!desktop && <div className="truncate">{user.email}</div>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t('theme.label')}</DropdownMenuLabel>
@@ -70,16 +72,18 @@ export function UserMenu() {
         {hasRole(user.role, 'admin') && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onSelect={() =>
-                openTab(
-                  { kind: 'admin-users', title: 'workspace.users', translate: true },
-                  { singleton: true },
-                )
-              }
-            >
-              <Users /> {t('user.manageUsers')}
-            </DropdownMenuItem>
+            {!desktop && (
+              <DropdownMenuItem
+                onSelect={() =>
+                  openTab(
+                    { kind: 'admin-users', title: 'workspace.users', translate: true },
+                    { singleton: true },
+                  )
+                }
+              >
+                <Users /> {t('user.manageUsers')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               onSelect={() =>
                 openTab(
@@ -92,16 +96,20 @@ export function UserMenu() {
             </DropdownMenuItem>
           </>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() =>
-            logout.mutate(undefined, {
-              onSuccess: () => void navigate('/login', { replace: true }),
-            })
-          }
-        >
-          <LogOut /> {t('auth.signOut')}
-        </DropdownMenuItem>
+        {!desktop && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() =>
+                logout.mutate(undefined, {
+                  onSuccess: () => void navigate('/login', { replace: true }),
+                })
+              }
+            >
+              <LogOut /> {t('auth.signOut')}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

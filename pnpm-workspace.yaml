@@ -3,6 +3,9 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+  electron: true
+  electron-winstaller: false
+  dmg-license: false
   '@node-rs/argon2': true
   better-sqlite3: true
   msgpackr-extract: true

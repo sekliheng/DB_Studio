@@ -20,7 +20,11 @@
     "db:up:all": "docker compose -f docker/docker-compose.yml --profile heavy up -d",
     "db:down": "docker compose -f docker/docker-compose.yml --profile heavy down",
     "check": "bash scripts/ci.sh",
-    "test:integration": "turbo run test:integration --concurrency=1"
+    "test:integration": "turbo run test:integration --concurrency=1",
+    "desktop:bundle": "pnpm --filter @dbstudio/desktop bundle",
+    "desktop:start": "pnpm --filter @dbstudio/desktop start",
+    "desktop:dist": "pnpm --filter @dbstudio/desktop dist",
+    "test:desktop": "pnpm desktop:bundle && playwright test -c playwright.desktop.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

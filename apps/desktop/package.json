@@ -1,0 +1,20 @@
+{
+  "name": "@dbstudio/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DBStudio desktop app (Electron shell around the DBStudio server and web UI)",
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs",
+    "start": "node scripts/bundle.mjs && electron build/app",
+    "dist": "node scripts/bundle.mjs && electron-builder --config electron-builder.yml",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "icon": "node scripts/icon.mjs"
+  },
+  "devDependencies": {
+    "@dbstudio/server": "workspace:*",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  }
+}

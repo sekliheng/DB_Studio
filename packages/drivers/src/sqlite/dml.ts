@@ -13,6 +13,7 @@ export const sqliteDialect: DmlDialect = {
   asText: (col) => `CAST(${col} AS TEXT)`,
   // LIKE is case-insensitive for ASCII in SQLite.
   ilike: 'LIKE',
+  likeEscape: true,
   insertDefaults: (table) => `INSERT INTO ${table} DEFAULT VALUES`,
   defaultExpression: (column) =>
     column?.defaultValue != null && column.defaultValue !== ''

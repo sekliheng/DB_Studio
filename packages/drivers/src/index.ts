@@ -6,11 +6,13 @@ export { buildDesign } from './common/design.js';
 export { createMysqlDriver } from './mysql/index.js';
 export { createPostgresDriver } from './postgres/index.js';
 export { createSqliteDriver } from './sqlite/index.js';
+export { createMssqlDriver } from './mssql/index.js';
 
 import { registerDriver } from './registry.js';
 import { createMysqlDriver } from './mysql/index.js';
 import { createPostgresDriver } from './postgres/index.js';
 import { createSqliteDriver } from './sqlite/index.js';
+import { createMssqlDriver } from './mssql/index.js';
 
 /** Register every built-in driver. Call once at process start. */
 export function registerBuiltinDrivers(): void {
@@ -18,4 +20,5 @@ export function registerBuiltinDrivers(): void {
   registerDriver(createMysqlDriver('mariadb'));
   registerDriver(createPostgresDriver());
   registerDriver(createSqliteDriver());
+  registerDriver(createMssqlDriver());
 }

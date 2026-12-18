@@ -11,3 +11,5 @@ allowBuilds:
   msgpackr-extract: true
   cpu-features: false
   ssh2: true
+  # Thin mode only: the install script just prepares optional thick-mode binaries.
+  oracledb: false

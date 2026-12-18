@@ -35,6 +35,13 @@ export interface DmlDialect {
    * Inserts then leave such columns out instead.
    */
   defaultExpression?(column?: ColumnDef): string;
+  /** Engines without a default LIKE escape character (SQLite, SQL Server, Oracle) need `ESCAPE '\'`. */
+  likeEscape?: boolean;
+  /**
+   * Paging clause after ORDER BY (`order` is '' when unsorted); default `LIMIT n OFFSET m`.
+   * SQL Server and Oracle use OFFSET … FETCH.
+   */
+  page?(order: string, offset: number, limit: number): string;
 }
 
 export interface SelectPageInput {
@@ -59,7 +66,7 @@ export function literal(d: DmlDialect, v: WriteValue, column?: ColumnDef): strin
   return d.string(JSON.stringify(v));
 }
 
-/** Escape LIKE wildcards; backslash is the escape character on every supported engine. */
+/** Escape LIKE wildcards with backslash (made the escape character with ESCAPE where needed). */
 function likeText(v: string): string {
   return v.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
@@ -68,7 +75,7 @@ function conditionSql(d: DmlDialect, c: FilterCondition): string | undefined {
   const col = d.quoteIdent(c.column);
   const v = c.value ?? '';
   const like = (pattern: string, not = false) =>
-    `${d.asText(col)} ${not ? 'NOT ' : ''}${d.ilike} ${d.string(pattern)}`;
+    `${d.asText(col)} ${not ? 'NOT ' : ''}${d.ilike} ${d.string(pattern)}${d.likeEscape ? " ESCAPE '\\'" : ''}`;
   switch (c.op) {
     case 'eq':
       return `${col} = ${d.string(v)}`;
@@ -133,7 +140,10 @@ export function buildSelectPage(d: DmlDialect, q: SelectPageInput): string {
     ? ` ORDER BY ${order.map((s) => `${d.quoteIdent(s.column)}${s.dir === 'desc' ? ' DESC' : ''}`).join(', ')}`
     : '';
   // One extra row tells the caller whether another page exists.
-  return `SELECT * FROM ${d.qualify(q.table)}${whereClause(d, q.filter, q.where)}${orderSql} LIMIT ${q.limit + 1}${q.offset ? ` OFFSET ${q.offset}` : ''}`;
+  const paging = d.page
+    ? d.page(orderSql, q.offset, q.limit + 1)
+    : `${orderSql} LIMIT ${q.limit + 1}${q.offset ? ` OFFSET ${q.offset}` : ''}`;
+  return `SELECT * FROM ${d.qualify(q.table)}${whereClause(d, q.filter, q.where)}${paging}`;
 }
 
 export function buildCount(

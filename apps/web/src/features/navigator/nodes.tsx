@@ -139,6 +139,12 @@ export function ConnectionNode({
   const { toggle, select, setDialog } = useNavigator.getState();
   const caps = useCapabilities(conn.engine);
   const dbs = useDatabases(conn.id, expanded);
+  // Engines without databases (Oracle) list their schemas right under the connection.
+  const topSchemas = useSchemas(
+    conn.id,
+    undefined,
+    expanded && caps?.databases === false && caps.schemas,
+  );
   const close = useCloseConnection();
   const del = useDeleteConnection();
   const dup = useDuplicateConnection();
@@ -233,6 +239,23 @@ export function ConnectionNode({
             <>
               {dbs.data.map((db) => (
                 <DatabaseNode key={db} conn={conn} caps={caps} database={db} depth={depth + 1} />
+              ))}
+              {topSchemas.error && (
+                <ErrorLine
+                  depth={depth + 1}
+                  error={topSchemas.error}
+                  connectionId={conn.id}
+                  onRetry={() => void topSchemas.refetch()}
+                />
+              )}
+              {topSchemas.data?.map((schema) => (
+                <SchemaNode
+                  key={schema}
+                  conn={conn}
+                  caps={caps}
+                  schema={schema}
+                  depth={depth + 1}
+                />
               ))}
               {caps.serverObjectTypes.map((type) => (
                 <FolderNode
@@ -357,12 +380,12 @@ function SchemaNode({
 }: {
   conn: PublicConnection;
   caps: DriverCapabilities;
-  database: string;
+  database?: string;
   schema: string;
   depth: number;
 }) {
   const { t } = useTranslation();
-  const nodeId = `c:${conn.id}/d:${database}/s:${schema}`;
+  const nodeId = database ? `c:${conn.id}/d:${database}/s:${schema}` : `c:${conn.id}/s:${schema}`;
   const select = useNavigator((s) => s.select);
   const canDesign = useCanDesign(conn) && caps.kind === 'sql';
   return (

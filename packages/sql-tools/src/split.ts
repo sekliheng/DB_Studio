@@ -6,13 +6,25 @@
  * Phase 0 ships the splitter because the "Run SQL file" and multi-statement editor features
  * depend on it; formatter, autocomplete metadata and the diff engine come later.
  */
+import type { Dialect } from './lexer.js';
+
 export interface SplitStatement {
   sql: string;
   start: number;
   end: number;
 }
 
-export function splitStatements(script: string): SplitStatement[] {
+/**
+ * `dialect` adds engine rules: SQL Server `GO` batches (stored code, BEGIN…END blocks and
+ * batches with variables stay whole), Oracle PL/SQL units ended by a `/` line, and backslash
+ * escapes in strings only for MySQL/MariaDB (and when no dialect is given).
+ */
+export function splitStatements(script: string, dialect?: Dialect): SplitStatement[] {
+  if (dialect === 'mssql' || dialect === 'oracle') return splitBlocks(script, dialect);
+  return splitSimple(script, dialect === undefined || dialect === 'mysql' || dialect === 'mariadb');
+}
+
+function splitSimple(script: string, backslash: boolean, offset = 0): SplitStatement[] {
   const out: SplitStatement[] = [];
   let delimiter = ';';
   let i = 0;
@@ -24,7 +36,8 @@ export function splitStatements(script: string): SplitStatement[] {
     const trimmed = raw.trim();
     if (trimmed) {
       const lead = raw.length - raw.trimStart().length;
-      out.push({ sql: trimmed, start: stmtStart + lead, end: stmtStart + lead + trimmed.length });
+      const start = offset + stmtStart + lead;
+      out.push({ sql: trimmed, start, end: start + trimmed.length });
     }
     stmtStart = next;
   };
@@ -54,7 +67,7 @@ export function splitStatements(script: string): SplitStatement[] {
       continue;
     }
     if (ch === "'" || ch === '"' || ch === '`') {
-      i = skipQuoted(script, i, ch);
+      i = skipQuoted(script, i, ch, backslash);
       continue;
     }
     if (ch === '[') {
@@ -82,11 +95,11 @@ export function splitStatements(script: string): SplitStatement[] {
   return out;
 }
 
-function skipQuoted(s: string, start: number, q: string): number {
+function skipQuoted(s: string, start: number, q: string, backslash = true): number {
   let i = start + 1;
   while (i < s.length) {
     const c = s[i];
-    if (c === '\\' && q !== '`') {
+    if (backslash && c === '\\' && q !== '`') {
       i += 2;
       continue;
     }
@@ -100,4 +113,49 @@ function skipQuoted(s: string, start: number, q: string): number {
     i++;
   }
   return s.length;
+}
+
+/** Separator lines: `GO [n]` (SQL Server) and `/` (Oracle SQL*Plus). */
+const SEPARATOR = { mssql: /^[ \t]*GO(?:[ \t]+\d+)?[ \t]*$/gim, oracle: /^[ \t]*\/[ \t]*$/gm };
+
+/** Statements that run to the end of their batch instead of the next semicolon. */
+const BLOCK_START = {
+  mssql:
+    /^(CREATE|ALTER|CREATE\s+OR\s+ALTER)\s+(PROC|PROCEDURE|FUNCTION|TRIGGER|VIEW)\b|^(BEGIN(?!\s+(TRAN|TRANSACTION|DISTRIBUTED)\b)|IF|WHILE|DECLARE)\b/i,
+  oracle:
+    /^(CREATE\s+(OR\s+REPLACE\s+)?((NON)?EDITIONABLE\s+)?(FUNCTION|PROCEDURE|PACKAGE|TRIGGER|TYPE)\b|DECLARE\b|BEGIN\b)/i,
+};
+
+/** Leading comments do not decide whether a statement is a block. */
+const stripLeadingComments = (sql: string) =>
+  sql.replace(/^(\s*(--[^\n]*\n|\/\*[\s\S]*?\*\/))*\s*/, '');
+
+function splitBlocks(script: string, dialect: 'mssql' | 'oracle'): SplitStatement[] {
+  const out: SplitStatement[] = [];
+  const chunks: { text: string; offset: number }[] = [];
+  let last = 0;
+  for (const m of script.matchAll(SEPARATOR[dialect])) {
+    chunks.push({ text: script.slice(last, m.index), offset: last });
+    last = m.index + m[0].length;
+  }
+  chunks.push({ text: script.slice(last), offset: last });
+
+  for (const chunk of chunks) {
+    const parts = splitSimple(chunk.text, false, chunk.offset);
+    // T-SQL variables live for one batch: a batch that declares any is sent whole.
+    const whole = dialect === 'mssql' && /\bDECLARE\s+@/i.test(chunk.text);
+    const blockAt = whole
+      ? 0
+      : parts.findIndex((p) => BLOCK_START[dialect].test(stripLeadingComments(p.sql)));
+    if (blockAt < 0) {
+      out.push(...parts);
+      continue;
+    }
+    out.push(...parts.slice(0, blockAt));
+    const from = parts[blockAt]!.start - chunk.offset;
+    const raw = chunk.text.slice(from);
+    const sql = raw.trim();
+    if (sql) out.push({ sql, start: chunk.offset + from, end: chunk.offset + from + sql.length });
+  }
+  return out;
 }

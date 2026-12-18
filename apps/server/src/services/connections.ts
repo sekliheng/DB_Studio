@@ -258,7 +258,12 @@ export function toDriverConfig(
     queryTimeoutMs: adv.queryTimeoutMs,
     keepAliveIntervalMs: adv.keepAliveIntervalMs,
     encoding: adv.encoding,
-    initSql: adv.initSql ? splitStatements(adv.initSql).map((s) => s.sql) : undefined,
+    initSql: adv.initSql
+      ? splitStatements(
+          adv.initSql,
+          engine === 'mongodb' || engine === 'redis' ? undefined : engine,
+        ).map((s) => s.sql)
+      : undefined,
     readOnly: flags.readOnly,
     options: adv.engineOptions,
     ssl:

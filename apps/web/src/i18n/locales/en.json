@@ -167,6 +167,8 @@
     "savePassword": "Save password",
     "database": "Database",
     "databaseHint": "Optional. Leave empty to see all databases.",
+    "serviceName": "Service name",
+    "serviceNameHint": "The Oracle service, e.g. FREEPDB1 or ORCLPDB1.",
     "safety": "Safety",
     "production": "Production connection (red band, confirm every change)",
     "readOnly": "Read-only",

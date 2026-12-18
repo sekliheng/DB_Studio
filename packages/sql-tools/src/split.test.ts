@@ -43,3 +43,62 @@ describe('splitStatements', () => {
     expect(s.slice(b!.start, b!.end)).toBe('select 2');
   });
 });
+
+describe('engine-specific splitting', () => {
+  const split = (s: string, d: Parameters<typeof splitStatements>[1]) =>
+    splitStatements(s, d).map((x) => x.sql);
+
+  it('keeps T-SQL stored code and variable batches whole and splits on GO', () => {
+    const script = `SELECT 1;
+CREATE PROCEDURE p AS
+BEGIN
+  SELECT 1;
+  SELECT 2;
+END
+GO
+DECLARE @x INT = 1;
+SELECT @x;
+go
+SELECT 'C:\\'; SELECT 3`;
+    expect(split(script, 'mssql')).toEqual([
+      'SELECT 1',
+      'CREATE PROCEDURE p AS\nBEGIN\n  SELECT 1;\n  SELECT 2;\nEND',
+      'DECLARE @x INT = 1;\nSELECT @x;',
+      "SELECT 'C:\\'",
+      'SELECT 3',
+    ]);
+    expect(split('BEGIN TRANSACTION; UPDATE t SET a = 1; COMMIT', 'mssql')).toEqual([
+      'BEGIN TRANSACTION',
+      'UPDATE t SET a = 1',
+      'COMMIT',
+    ]);
+  });
+
+  it('keeps Oracle PL/SQL units together until a slash line', () => {
+    const script = `SELECT 1 FROM dual;
+-- the function
+CREATE OR REPLACE FUNCTION f RETURN NUMBER IS
+BEGIN
+  RETURN 1;
+END;
+/
+BEGIN
+  NULL;
+END;
+/
+SELECT 2 FROM dual;`;
+    const out = splitStatements(script, 'oracle');
+    expect(out.map((x) => x.sql)).toEqual([
+      'SELECT 1 FROM dual',
+      '-- the function\nCREATE OR REPLACE FUNCTION f RETURN NUMBER IS\nBEGIN\n  RETURN 1;\nEND;',
+      'BEGIN\n  NULL;\nEND;',
+      'SELECT 2 FROM dual',
+    ]);
+    expect(script.slice(out[3]!.start, out[3]!.end)).toBe('SELECT 2 FROM dual');
+  });
+
+  it('treats backslashes literally outside MySQL', () => {
+    expect(split("SELECT 'a\\'; SELECT 2", 'sqlite')).toEqual(["SELECT 'a\\'", 'SELECT 2']);
+    expect(split("SELECT 'a\\'; SELECT 2", 'mysql')).toEqual(["SELECT 'a\\'; SELECT 2"]);
+  });
+});

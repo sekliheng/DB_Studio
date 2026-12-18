@@ -474,6 +474,9 @@ importers:
       '@types/mssql':
         specifier: ^12.3.2
         version: 12.3.2(supports-color@7.2.0)
+      '@types/oracledb':
+        specifier: ^26.1.0
+        version: 26.1.0
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
@@ -2192,6 +2195,9 @@ packages:
 
   '@types/node@24.19.5':
     resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
+
+  '@types/oracledb@26.1.0':
+    resolution: {integrity: sha512-j6dlfNjv5gouJgDImf4T7CdiStjOsSilyN28cE0fB2LJYNOfZdP3Gsszt6KpkIEVIC9CLuHSshgmx/b0imMUuw==}
 
   '@types/pg-cursor@2.7.2':
     resolution: {integrity: sha512-m3xT8bVFCvx98LuzbvXyuCdT/Hjdd/v8ml4jL4K1QF70Y8clOfCFdgoaEB1FWdcSwcpoFYZTJQaMD9/GQ27efQ==}
@@ -6364,6 +6370,10 @@ snapshots:
   '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
+
+  '@types/oracledb@26.1.0':
+    dependencies:
+      '@types/node': 24.19.5
 
   '@types/pg-cursor@2.7.2':
     dependencies:

@@ -116,3 +116,27 @@ export const MSSQL_TYPES = [
   'uniqueidentifier',
   'xml',
 ];
+
+export const ORACLE_TYPES = [
+  'number',
+  'integer',
+  'float',
+  'binary_float',
+  'binary_double',
+  'varchar2',
+  'nvarchar2',
+  'char',
+  'nchar',
+  'clob',
+  'nclob',
+  'blob',
+  'raw',
+  'date',
+  'timestamp',
+  'timestamp with time zone',
+  'timestamp with local time zone',
+  'interval day to second',
+  'interval year to month',
+  'boolean',
+  'json',
+];

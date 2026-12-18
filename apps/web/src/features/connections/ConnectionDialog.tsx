@@ -276,9 +276,15 @@ function ConnectionEditor({
                   />
                 </Field>
                 <Field
-                  label={t('connection.database')}
+                  label={t(
+                    f.engine === 'oracle' ? 'connection.serviceName' : 'connection.database',
+                  )}
                   htmlFor="conn-database"
-                  hint={t('connection.databaseHint')}
+                  hint={t(
+                    f.engine === 'oracle'
+                      ? 'connection.serviceNameHint'
+                      : 'connection.databaseHint',
+                  )}
                 >
                   <Input {...text('database')} />
                 </Field>

@@ -34,7 +34,7 @@ export function planStatements(
   dialect: Dialect,
   conn: { isProduction: boolean },
 ): StatementPlan[] {
-  return splitStatements(sql).map((s, index) => {
+  return splitStatements(sql, dialect).map((s, index) => {
     const c = classifyStatement(s.sql, dialect);
     const reasons: ConfirmReason[] = [];
     if (c.destructive) reasons.push(c.destructive);

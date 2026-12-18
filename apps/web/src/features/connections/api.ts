@@ -223,7 +223,8 @@ export function useDatabases(id: string, enabled: boolean) {
   });
 }
 
-export function useSchemas(id: string, database: string, enabled: boolean) {
+/** Schemas of a database, or of the connection itself when the engine has no databases (Oracle). */
+export function useSchemas(id: string, database: string | undefined, enabled: boolean) {
   return useQuery({
     queryKey: [...connKeys.meta(id), 'schemas', database],
     queryFn: async () =>

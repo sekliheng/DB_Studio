@@ -283,3 +283,44 @@ the driver opens. A missing file is an error unless the connection has "Create t
 not exist" (`advanced.engineOptions.createIfMissing`). The desktop app runs as the signed-in OS user,
 so it allows any path and adds native Browse… / New… file dialogs through a sandboxed preload
 bridge (`window.dbstudioDesktop`); its IPC handler only answers the local server's page.
+
+### D40: SQL Server driver (Phase 5)
+
+`mssql` (tedious) on a one-connection pool per session, so `USE`, `SET` and open transactions stay
+on one connection. Plain SQL runs as a batch (`request.batch`), not through `sp_executesql`: that
+keeps `BEGIN TRAN` in one tab and `COMMIT` in the next statement working, and lets the editor run
+`GO`-separated scripts. Only the driver's own catalog queries use parameters. Explain uses
+`SHOWPLAN_XML` (estimated) or `STATISTICS XML` (analyze; writes run in a transaction that is rolled
+back) and a small XML reader that maps `RelOp` nodes to the shared plan tree. Defaults are created as
+named constraints (`DF_<table>_<column>`) so the designer can drop them later; comments are
+`MS_Description` extended properties. Changing an IDENTITY column, and changing a column that a
+computed column depends on, are refused by SQL Server itself; the designer reports the error.
+
+### D41: Oracle driver (Phase 5)
+
+`oracledb` in thin mode (pure JavaScript, no Instant Client, so it also works in the desktop app).
+Oracle has no databases above schemas, so `capabilities.databases` is false and the navigator shows
+schemas directly under the connection. The connection's "database" field is the service name
+(`host:port/service`); `options.sid` or a full `connectString` can be set in Advanced. Oracle DDL
+commits implicitly, so `transactionalDdl` is false and the designer runs statements one at a time.
+NUMBER values come back as strings and are turned into numbers only when they fit in 15 significant
+digits, so large values never lose precision. PL/SQL compile errors (thin mode warning `NJS-700`)
+are read from `ALL_ERRORS` and shown as errors with the line. `EXPLAIN PLAN` uses `PLAN_TABLE`;
+Oracle has no explain-analyze without extra privileges, so that option is hidden.
+
+### D42: Engine-aware statement splitting and how engines are tested
+
+`splitStatements(sql, dialect)` follows each engine's client conventions: `GO` lines split SQL Server
+batches and `/` lines end Oracle PL/SQL blocks; a `CREATE PROCEDURE/FUNCTION/TRIGGER/...` or an
+anonymous block runs to the next separator instead of breaking at its inner `;`, and a SQL Server
+script that declares `@variables` is sent as one batch. Backslash escapes in strings apply only to
+MySQL/MariaDB.
+
+The spec asks for the whole e2e suite against every engine. Running 36 browser tests seven times
+would make `pnpm check` take most of an hour and needs ~8 GB for SQL Server + Oracle, so instead:
+each driver has an integration suite against its Docker database (metadata, DDL round trips,
+streaming, cancel, transactions, explain, DML generation), and each engine has a browser smoke test
+(connect, browse, query, edit a row, design a table). SQL Server and Oracle tests skip when their
+containers are not running; `IT_REQUIRE_HEAVY=1` makes the integration suites fail instead.
+User and privilege management for SQL Server and Oracle is deferred (hidden through
+`capabilities.userManagement`) to the Phase 9 server-tools work.

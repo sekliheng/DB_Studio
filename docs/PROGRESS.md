@@ -142,8 +142,13 @@ Legend: [x] done · [ ] to do · [~] partial
 
 ## Phase 5: More engines
 
-- [ ] SQL Server, Oracle (thin), MariaDB-specific adapter work with capability flags (SQLite done)
-- [ ] Full e2e suite against each engine
+- [x] SQL Server driver: metadata, DDL designers, streaming, cancel, transactions, SHOWPLAN explain (D40)
+- [x] Oracle driver (thin mode): schemas-only navigator, PL/SQL designers, compile errors, EXPLAIN PLAN (D41)
+- [x] SQLite driver (D38, D39); MariaDB runs on the MySQL driver with its own flavor checks
+- [x] Engine-aware splitting: `GO` batches, Oracle `/` blocks, backslash escapes only for MySQL (D42)
+- [x] Integration suites per engine + browser smoke tests for SQL Server, Oracle and SQLite (D42)
+- Known issues: user/privilege management not yet available for SQL Server and Oracle; Oracle DDL
+  is not transactional; SQL Server and Oracle tests need `pnpm db:up:all` (~8 GB for Docker)
 
 ## Phase 6: Import / Export / Transfer
 

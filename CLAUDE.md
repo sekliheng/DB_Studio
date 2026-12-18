@@ -42,6 +42,9 @@ pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && p
 # or: pnpm check   (SKIP_E2E=1 / SKIP_DESKTOP=1 to skip the browser / desktop Playwright runs)
 ```
 
+SQL Server and Oracle integration/e2e tests skip when their containers are down (`IT_REQUIRE_HEAVY=1`
+makes the integration suites fail instead). With 4 GB for Docker, run them one at a time.
+
 E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (port 5174).
 
 ## Layout

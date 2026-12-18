@@ -28,8 +28,10 @@ export interface DmlDialect {
   ilike: string;
   /** Clause appended to UPDATE/DELETE by key, e.g. MySQL `LIMIT 1`. */
   singleRowSuffix?: string;
-  /** `INSERT` with no values. */
-  insertDefaults(table: string): string;
+  /** `INSERT` with no values (`columns`: the table's columns, when known). */
+  insertDefaults(table: string, columns?: ColumnDef[]): string;
+  /** Case-sensitive LIKE engines (Oracle): compare UPPER() of both sides instead of `ilike`. */
+  foldCase?: boolean;
   /**
    * Engines without a DEFAULT keyword in VALUES/SET (SQLite): the column's default expression.
    * Inserts then leave such columns out instead.
@@ -74,8 +76,11 @@ function likeText(v: string): string {
 function conditionSql(d: DmlDialect, c: FilterCondition): string | undefined {
   const col = d.quoteIdent(c.column);
   const v = c.value ?? '';
-  const like = (pattern: string, not = false) =>
-    `${d.asText(col)} ${not ? 'NOT ' : ''}${d.ilike} ${d.string(pattern)}${d.likeEscape ? " ESCAPE '\\'" : ''}`;
+  const like = (pattern: string, not = false) => {
+    const text = d.foldCase ? `UPPER(${d.asText(col)})` : d.asText(col);
+    const pat = d.foldCase ? `UPPER(${d.string(pattern)})` : d.string(pattern);
+    return `${text} ${not ? 'NOT ' : ''}${d.ilike} ${pat}${d.likeEscape ? " ESCAPE '\\'" : ''}`;
+  };
   switch (c.op) {
     case 'eq':
       return `${col} = ${d.string(v)}`;
@@ -186,7 +191,7 @@ export function buildRowChanges(
         const isDefault = (v: WriteValue) =>
           typeof v === 'object' && v !== null && '$default' in v && Boolean(d.defaultExpression);
         const entries = Object.entries(ch.values).filter(([, v]) => !isDefault(v));
-        if (!entries.length) return [d.insertDefaults(target)];
+        if (!entries.length) return [d.insertDefaults(target, columns)];
         return [
           `INSERT INTO ${target} (${entries.map(([k]) => d.quoteIdent(k)).join(', ')}) VALUES (${entries
             .map(([k, v]) => literal(d, v, cols.get(k)))

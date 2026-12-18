@@ -81,7 +81,7 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
     const text = model.getValue();
     if (mode === 'current') {
       const pos = ed.getPosition();
-      const stmt = pos ? statementAt(text, model.getOffsetAt(pos)) : undefined;
+      const stmt = pos ? statementAt(text, model.getOffsetAt(pos), dialect) : undefined;
       return stmt ? { sql: stmt.sql, baseOffset: stmt.start } : null;
     }
     return { sql: text, baseOffset: 0 };

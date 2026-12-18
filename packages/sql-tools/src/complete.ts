@@ -66,7 +66,9 @@ export function completionContext(
   dialect?: Dialect,
 ): CompletionContext {
   // Only look at the statement around the cursor.
-  const stmt = splitStatements(script).find((s) => offset >= s.start && offset <= s.end + 1) ?? {
+  const stmt = splitStatements(script, dialect).find(
+    (s) => offset >= s.start && offset <= s.end + 1,
+  ) ?? {
     sql: script,
     start: 0,
     end: script.length,
@@ -185,8 +187,9 @@ export function resolveQualifier(qualifier: string, tables: TableRef[]): TableRe
 export function statementAt(
   script: string,
   offset: number,
+  dialect?: Dialect,
 ): { sql: string; start: number; end: number } | undefined {
-  const stmts = splitStatements(script);
+  const stmts = splitStatements(script, dialect);
   return (
     stmts.find((s) => offset >= s.start && offset <= s.end) ??
     // Cursor after the terminating semicolon or in trailing blank lines: previous statement.

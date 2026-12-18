@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 /** Each feature adds its own tab kind (query, table-data, designer, …) in later phases. */
-export type TabKind = 'welcome' | 'admin-users' | 'admin-settings' | 'objects';
+export type TabKind = 'welcome' | 'admin-users' | 'admin-settings' | 'objects' | 'query';
 
 export interface WorkspaceTab {
   id: string;
@@ -21,6 +21,8 @@ interface WorkspaceState {
   openTab(tab: Omit<WorkspaceTab, 'id'> & { id?: string }, opts?: { singleton?: boolean }): string;
   closeTab(id: string): void;
   activate(id: string): void;
+  /** Merge into a tab's title/state (e.g. the SQL text of a query tab). */
+  updateTab(id: string, patch: Partial<Pick<WorkspaceTab, 'title' | 'translate' | 'state'>>): void;
   reset(): void;
 }
 
@@ -65,6 +67,14 @@ export const useWorkspace = create<WorkspaceState>()(
         });
       },
       activate: (id) => set({ activeId: id }),
+      updateTab: (id, patch) =>
+        set((s) => ({
+          tabs: s.tabs.map((t) =>
+            t.id === id
+              ? { ...t, ...patch, state: patch.state ? { ...t.state, ...patch.state } : t.state }
+              : t,
+          ),
+        })),
       reset: () => set({ tabs: [WELCOME], activeId: WELCOME.id }),
     }),
     {

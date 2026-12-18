@@ -15,9 +15,8 @@ import { dummyHash, hashPassword, verifyPassword } from '../security/password.js
 import { HttpError } from '../errors.js';
 import { requireAuth, toPublicUser } from '../plugins/auth.js';
 
-const authRateLimit = { rateLimit: { max: 10, timeWindow: '1 minute' } };
-
 export const authRoutes: FastifyPluginAsyncZod = async (app) => {
+  const authRateLimit = { rateLimit: { max: app.config.AUTH_RATE_LIMIT, timeWindow: '1 minute' } };
   const userCount = async () => (await app.db.select({ n: count() }).from(users))[0]?.n ?? 0;
 
   const setSessionCookie = async (

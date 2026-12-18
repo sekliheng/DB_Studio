@@ -1,3 +1,5 @@
+import { QueryRunner } from './services/query-runner.js';
+import { queryRoutes } from './routes/queries.js';
 import Fastify, { type FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
@@ -39,6 +41,7 @@ declare module 'fastify' {
     connections: ConnectionService;
     network: NetworkPolicyService;
     pool: SessionPool;
+    runner: QueryRunner;
   }
 }
 
@@ -81,7 +84,12 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const network = new NetworkPolicyService(appDb.db);
   app.decorate('connections', connectionService);
   app.decorate('network', network);
-  app.decorate('pool', new SessionPool({ connections: connectionService, network, log: app.log }));
+  const pool = new SessionPool({ connections: connectionService, network, log: app.log });
+  app.decorate('pool', pool);
+  app.decorate(
+    'runner',
+    new QueryRunner({ db: appDb.db, pool, connections: connectionService, log: app.log }),
+  );
   app.addHook('onClose', async () => {
     await app.pool.closeAll();
     await appDb.close();
@@ -106,6 +114,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(connectionRoutes);
       await api.register(metaRoutes);
       await api.register(adminRoutes);
+      await api.register(queryRoutes);
       api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: '/api' },

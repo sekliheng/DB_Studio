@@ -29,6 +29,7 @@ export default defineConfig({
         APP_MASTER_KEY: randomBytes(32).toString('base64'),
         LOG_LEVEL: 'warn',
         ALLOW_REGISTRATION: 'true',
+        AUTH_RATE_LIMIT: '1000',
       },
     },
     {

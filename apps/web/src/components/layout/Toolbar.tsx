@@ -18,6 +18,8 @@ import { hasRole } from '@dbstudio/shared';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useMe } from '@/features/auth/hooks';
 import { useNavigator } from '@/stores/navigator';
+import { openQueryTab } from '@/features/query/actions';
+import { selectionTarget } from '@/features/navigator/selection';
 import { UserMenu } from './UserMenu';
 
 interface ToolbarItem {
@@ -32,7 +34,13 @@ function useActions(): Record<string, (() => void) | null> {
   const setDialog = useNavigator((s) => s.setDialog);
   const { data: me } = useMe();
   const canWrite = me ? hasRole(me.role, 'developer') : false;
-  return { connection: canWrite ? () => setDialog({ kind: 'connection' }) : null };
+  const newQuery = () => openQueryTab(selectionTarget(useNavigator.getState().selection));
+  return {
+    connection: canWrite ? () => setDialog({ kind: 'connection' }) : null,
+    newQuery,
+    query: () =>
+      openQueryTab({ ...selectionTarget(useNavigator.getState().selection), side: 'saved' }),
+  };
 }
 
 const ITEMS: ToolbarItem[] = [

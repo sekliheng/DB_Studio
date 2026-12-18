@@ -38,5 +38,10 @@ export const ERROR_CODES = {
   /** Target host is refused by the admin network policy. */
   NETWORK_BLOCKED: 'NETWORK_BLOCKED',
   NOT_SUPPORTED: 'NOT_SUPPORTED',
+  /** The connection is read-only and the statement would write. */
+  READ_ONLY: 'READ_ONLY',
+  /** Production / destructive statement: resend with confirmation. */
+  CONFIRMATION_REQUIRED: 'CONFIRMATION_REQUIRED',
+  CANCELLED: 'CANCELLED',
 } as const;
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

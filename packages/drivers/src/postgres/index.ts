@@ -1,3 +1,4 @@
+import { pgListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { pgDdl } from './ddl.js';
 import {
@@ -59,6 +60,7 @@ export function createPostgresDriver(): DatabaseDriver {
     listSchemas: (s) => pgListSchemas(asPg(s)),
     listObjects: (s, path, type) => pgListObjects(asPg(s), path, type),
     getTableStructure: (s, ref) => pgTableStructure(asPg(s), ref),
+    listColumns: (s, path) => pgListColumns(asPg(s), path),
     getDDL: (s, ref) => pgGetDDL(asPg(s), ref),
   };
 }

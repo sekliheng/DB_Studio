@@ -102,6 +102,62 @@ export const connections = pgTable(
   (t) => [index('connections_owner_idx').on(t.ownerId)],
 );
 
+/** One row per executed statement (SQL editor history and, later, the audit log). */
+export const queryHistory = pgTable(
+  'query_history',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    connectionId: uuid('connection_id').references(() => connections.id, { onDelete: 'set null' }),
+    database: varchar('database', { length: 256 }),
+    sql: text('sql').notNull(),
+    status: varchar('status', { length: 12 }).notNull(), // ok | error | cancelled
+    durationMs: integer('duration_ms').notNull(),
+    rowCount: integer('row_count'),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('query_history_user_idx').on(t.userId, t.createdAt)],
+);
+
+export const savedQueries = pgTable(
+  'saved_queries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    connectionId: uuid('connection_id').references(() => connections.id, { onDelete: 'cascade' }),
+    folder: varchar('folder', { length: 200 }).notNull().default(''),
+    name: varchar('name', { length: 200 }).notNull(),
+    sql: text('sql').notNull(),
+    database: varchar('database', { length: 256 }),
+    schema: varchar('schema', { length: 256 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('saved_queries_owner_idx').on(t.ownerId)],
+);
+
+export const snippets = pgTable(
+  'snippets',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 100 }).notNull(),
+    /** Autocomplete trigger word. */
+    prefix: varchar('prefix', { length: 50 }).notNull(),
+    body: text('body').notNull(),
+    description: varchar('description', { length: 500 }).notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('snippets_owner_idx').on(t.ownerId)],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type ConnectionRow = typeof connections.$inferSelect;
 export type ConnectionGroupRow = typeof connectionGroups.$inferSelect;

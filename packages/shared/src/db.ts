@@ -239,3 +239,14 @@ export interface ExplainResult {
   /** The raw plan text/JSON as the engine produced it. */
   raw: string;
 }
+
+/* ------------------------------------------------------------------------------------------
+ * Autocomplete metadata
+ * ---------------------------------------------------------------------------------------- */
+
+export interface CompletionTable {
+  schema?: string;
+  name: string;
+  kind: 'table' | 'view';
+  columns: { name: string; dataType: string }[];
+}

@@ -6,3 +6,4 @@ export * from './health.js';
 export * from './db.js';
 export * from './connections.js';
 export * from './uri.js';
+export * from './query.js';

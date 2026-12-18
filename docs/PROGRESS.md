@@ -49,17 +49,29 @@ Legend: [x] done · [ ] to do · [~] partial
       charset, collation, current user)
 - [x] Tests: 47 unit, 35 integration (drivers + server incl. SSH tunnel and reconnect), 10 Playwright e2e
 
-## Phase 2: SQL editor
+## Phase 2: SQL editor ✅
 
-- [ ] Monaco integration with dialect highlighting
-- [ ] WebSocket query protocol: execute, stream rows (backpressure), cancel, multi-statement results
-- [ ] Autocomplete from live metadata (aliases, columns), hover
-- [ ] Formatter / minifier, comment toggle, uppercase keywords
-- [ ] Run all / selection / current statement; messages tab; error line highlighting
-- [ ] Transactions (auto-commit toggle, begin/commit/rollback, indicator)
-- [ ] History, saved queries (folders), snippets; parameter prompts
-- [ ] Explain + visual explain (React Flow); explain analyze
-- [ ] Run SQL file with progress
+- [x] Monaco (bundled locally, lazy-loaded) with MySQL / PostgreSQL highlighting, folding, multi-cursor
+- [x] WebSocket query protocol: run scripts statement by statement, stream rows in 500-row batches
+      (cursor-based on Postgres, backpressured on MySQL), per-run row cap (10,000 default), cancel,
+      one session per editor tab
+- [x] Context-aware autocomplete from live metadata (tables after FROM/JOIN, alias.column, schema.table,
+      columns in scope, functions, keywords, snippets) and table hover
+- [x] Formatter (sql-formatter, per dialect), minifier, comment toggle, uppercase keywords
+- [x] Run all / selection / current statement; result tab per statement; Messages with timings and
+      affected rows; database errors with code, statement and an editor marker at the failing position
+- [x] Transactions: auto-commit indicator, Begin / Commit / Rollback, state per tab; abandoned
+      transactions rolled back when the tab closes or after a long idle
+- [x] Safety: read-only connections and viewers cannot run writes; DROP / TRUNCATE / DELETE or UPDATE
+      without WHERE, and any write on a production connection, need confirmation with the SQL shown
+- [x] History (searchable, per user), saved queries in folders, snippets (built-in + user)
+- [x] Parameter prompts for `:name`, `?`, `$1` placeholders (text, raw SQL or NULL)
+- [x] Explain + visual explain (React Flow tree, expensive nodes highlighted, tree table, raw);
+      Explain Analyze with writes rolled back
+- [x] Run SQL file with progress and stop-on-error
+- [x] Shared components: Grid (virtualized rows and columns), SqlEditor, SqlPreviewDialog
+- [ ] Moved: editing results of single-table SELECTs → Phase 3 (needs the editing grid);
+      exporting results → Phase 6 (export wizard)
 
 ## Phase 3: Data viewer/editor
 
@@ -116,8 +128,12 @@ Legend: [x] done · [ ] to do · [~] partial
 
 ## Known issues / notes
 
-- Web bundle is 655 kB minified (205 kB gzip) in one chunk; code-splitting is planned for the Phase 10
-  performance pass (Monaco and React Flow will be lazy-loaded when they arrive).
+- Main web bundle is ~760 kB minified (235 kB gzip). Monaco and React Flow are a separate lazy chunk
+  (4.7 MB, loaded when the first query tab opens). Monaco's full entry also emits TypeScript/CSS/HTML
+  workers that the app never loads; trimming them is part of the Phase 10 performance pass.
+- Monaco 0.58 uses the browser EditContext API: e2e tests type by clicking `.view-lines`, then
+  `keyboard.insertText`. Editor shortcuts are handled on the query tab (capture phase) as well as in
+  Monaco, because Ctrl/Cmd+Enter does not always reach Monaco's keybinding service.
 - Vite logs `ws proxy socket error: ECONNRESET` when a browser tab closes abruptly (seen in Playwright
   runs). Harmless dev-proxy noise.
 - SQL Server runs under Rosetta on Apple Silicon (no arm64 image); first start takes about 1 minute.

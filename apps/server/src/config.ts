@@ -17,6 +17,8 @@ const envSchema = z.object({
   JOBS_REDIS_URL: z.string().default('redis://127.0.0.1:6380'),
   ALLOW_REGISTRATION: bool.default(true),
   SESSION_TTL_HOURS: z.coerce.number().positive().default(168),
+  /** Login/register attempts per IP per minute. */
+  AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
   COOKIE_SECURE: bool.default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });

@@ -1,7 +1,7 @@
 import fp from 'fastify-plugin';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 import { ERROR_CODES, type ApiError } from '@dbstudio/shared';
-import { HttpError } from '../errors.js';
+import { driverErrorBody, HttpError } from '../errors.js';
 import { DriverError } from '@dbstudio/drivers';
 
 export const errorsPlugin = fp(async (app) => {
@@ -13,18 +13,7 @@ export const errorsPlugin = fp(async (app) => {
       body = { error: { code: err.code, message: err.message, details: err.details } };
     } else if (err instanceof DriverError) {
       status = err.code === 'NOT_SUPPORTED' ? 400 : 422;
-      body = {
-        error: {
-          code: err.code === 'NOT_SUPPORTED' ? ERROR_CODES.NOT_SUPPORTED : ERROR_CODES.DB_ERROR,
-          message: err.message,
-          dbError: {
-            code: err.code,
-            message: err.message,
-            statement: err.statement,
-            position: err.position,
-          },
-        },
-      };
+      body = { error: driverErrorBody(err) };
     } else if (hasZodFastifySchemaValidationErrors(err)) {
       status = 400;
       body = {

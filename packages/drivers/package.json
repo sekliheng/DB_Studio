@@ -20,11 +20,13 @@
   },
   "dependencies": {
     "@dbstudio/shared": "workspace:*",
+    "@dbstudio/sql-tools": "workspace:*",
     "mysql2": "^3.27.0",
     "pg": "^8.23.1",
-    "pg-query-stream": "^4.17.1"
+    "pg-cursor": "^2.22.1"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.1"
+    "@types/pg": "^8.23.1",
+    "@types/pg-cursor": "^2.7.2"
   }
 }

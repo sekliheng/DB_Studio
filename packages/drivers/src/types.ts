@@ -1,6 +1,7 @@
 import type {
   Engine,
   CellValue,
+  CompletionTable,
   DriverCapabilities,
   ExplainResult,
   IndexDef,
@@ -16,6 +17,7 @@ import type {
 
 export type {
   CellValue,
+  CompletionTable,
   CheckDef,
   ColumnDef,
   DriverCapabilities,
@@ -93,13 +95,22 @@ export interface QueryOptions {
   queryId?: string;
 }
 
-/** Streaming query: columns first, then row batches. Memory stays bounded. */
-export interface QueryStream {
-  columns: Promise<ResultColumn[]>;
-  batches(batchSize: number): AsyncIterable<CellValue[][]>;
-  /** Resolves when the stream finished; contains timing and affected rows. */
-  done: Promise<Omit<QueryResult, 'columns' | 'rows' | 'truncated'>>;
+/**
+ * Streaming query events: `columns` (only for statements that return rows), any number of
+ * `rows` batches, then exactly one `done`. The consumer pulls, so memory stays bounded; breaking
+ * out of the loop early stops the query and frees the session.
+ */
+export type StreamEvent =
+  | { kind: 'columns'; columns: ResultColumn[] }
+  | { kind: 'rows'; rows: CellValue[][] }
+  | { kind: 'done'; affectedRows?: number; durationMs: number; messages?: string[] };
+
+export interface StreamOptions extends QueryOptions {
+  /** Rows per `rows` event (default 500). */
+  batchSize?: number;
 }
+
+export type QueryStream = AsyncIterable<StreamEvent>;
 
 /* ------------------------------------------------------------------------------------------
  * DDL generation — pure functions, no I/O. The SQL Preview step shows their output.
@@ -135,7 +146,7 @@ export interface DriverSession {
   readonly id: string;
   ping(): Promise<void>;
   query(sql: string, params?: unknown[], opts?: QueryOptions): Promise<QueryResult>;
-  stream(sql: string, params?: unknown[], opts?: QueryOptions): QueryStream;
+  stream(sql: string, params?: unknown[], opts?: StreamOptions): QueryStream;
   cancel(queryId: string): Promise<void>;
   explain(sql: string, opts?: { analyze?: boolean }): Promise<ExplainResult>;
   beginTransaction(): Promise<void>;
@@ -163,4 +174,6 @@ export interface DatabaseDriver extends DdlGenerator {
     ref: ObjectPath & { name: string },
   ): Promise<TableStructure>;
   getDDL(session: DriverSession, ref: ObjectRef): Promise<string>;
+  /** Tables/views with their columns, for editor autocomplete. One catalog query. */
+  listColumns(session: DriverSession, path: ObjectPath): Promise<CompletionTable[]>;
 }

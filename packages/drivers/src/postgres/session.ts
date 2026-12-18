@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
-import { DriverError, NotSupportedError } from '../common/errors.js';
+import Cursor from 'pg-cursor';
+import { DriverError } from '../common/errors.js';
 import { toTlsOptions } from '../common/tls.js';
 import { rowToCells } from '../common/values.js';
 import type {
@@ -11,6 +12,9 @@ import type {
   QueryOptions,
   QueryResult,
   QueryStream,
+  ResultColumn,
+  StreamEvent,
+  StreamOptions,
 } from '../types.js';
 import { pgFamily, pgTypes } from './types.js';
 import { explainPostgres } from './explain.js';
@@ -63,6 +67,7 @@ export async function openPgSession(config: ConnectionConfig): Promise<PgSession
   }
   const session = new PgSession(client, config);
   client.on('error', () => session.markBroken());
+  client.on('notice', (n) => session.addNotice(n));
   try {
     if (config.readOnly) await client.query('SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY');
     if (config.queryTimeoutMs)
@@ -82,6 +87,7 @@ export class PgSession implements DriverSession {
   readonly #running = new Set<string>();
   /** pg runs one query at a time per client; queue callers explicitly instead of relying on pg's deprecated implicit queue. */
   #tail: Promise<unknown> = Promise.resolve();
+  #notices: string[] = [];
 
   constructor(
     readonly client: pg.Client,
@@ -111,6 +117,36 @@ export class PgSession implements DriverSession {
     const run = this.#tail.then(fn, fn);
     this.#tail = run.catch(() => undefined);
     return run;
+  }
+
+  /** Hold the session until `release()` (used by streams, which span many awaits). */
+  #lock(): Promise<() => void> {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    const ready = this.#tail.then(() => release);
+    this.#tail = this.#tail.then(() => held);
+    return ready;
+  }
+
+  addNotice(n: { severity?: string; message?: string }): void {
+    if (this.#notices.length < 200)
+      this.#notices.push(`${n.severity ?? 'NOTICE'}: ${n.message ?? ''}`);
+  }
+
+  #takeNotices(): string[] | undefined {
+    if (!this.#notices.length) return undefined;
+    const out = this.#notices;
+    this.#notices = [];
+    return out;
+  }
+
+  async #columns(fields: { name: string; dataTypeID: number }[]): Promise<ResultColumn[]> {
+    return Promise.all(
+      fields.map(async (f) => {
+        const dataType = await this.#typeName(f.dataTypeID);
+        return { name: f.name, dataType, family: pgFamily(f.dataTypeID, dataType) };
+      }),
+    );
   }
 
   async #typeName(oid: number): Promise<string> {
@@ -149,12 +185,7 @@ export class PgSession implements DriverSession {
         ? (res as pg.QueryArrayResult[]).at(-1)!
         : (res as pg.QueryArrayResult);
       const fields = r.fields ?? [];
-      const columns = await Promise.all(
-        fields.map(async (f) => {
-          const dataType = await this.#typeName(f.dataTypeID);
-          return { name: f.name, dataType, family: pgFamily(f.dataTypeID, dataType) };
-        }),
-      );
+      const columns = await this.#columns(fields);
       const limit = opts.maxRows ?? Infinity;
       const rows = (r.rows ?? []).slice(0, limit).map((row) => rowToCells(row));
       return {
@@ -163,6 +194,7 @@ export class PgSession implements DriverSession {
         affectedRows: fields.length ? undefined : (r.rowCount ?? undefined),
         truncated: (r.rows?.length ?? 0) > limit,
         durationMs,
+        messages: this.#takeNotices(),
       };
     } catch (err) {
       throw toPgError(err, sql);
@@ -186,8 +218,63 @@ export class PgSession implements DriverSession {
     });
   }
 
-  stream(_sql: string): QueryStream {
-    throw new NotSupportedError('Streaming', 'postgres');
+  /** Cursor-based streaming: rows are fetched `batchSize` at a time as the consumer pulls. */
+  stream(sql: string, params: unknown[] = [], opts: StreamOptions = {}): QueryStream {
+    return { [Symbol.asyncIterator]: () => this.#streamRows(sql, params, opts) };
+  }
+
+  async *#streamRows(
+    sql: string,
+    params: unknown[],
+    opts: StreamOptions,
+  ): AsyncGenerator<StreamEvent> {
+    const release = await this.#lock();
+    const queryId = opts.queryId ?? randomUUID();
+    const started = performance.now();
+    const onAbort = () => void this.cancel(queryId);
+    let cursor: Cursor | undefined;
+    let failed = false;
+    try {
+      if (opts.signal?.aborted)
+        throw new DriverError({ message: 'Query cancelled', code: '57014', statement: sql });
+      if (this.#broken)
+        throw new DriverError({ message: 'Connection lost', code: '08006', statement: sql });
+      // Load type names now: a lookup query while the cursor is open would wait behind it forever.
+      await this.#typeName(0);
+      this.#running.add(queryId);
+      opts.signal?.addEventListener('abort', onAbort, { once: true });
+      cursor = this.client.query(new Cursor(sql, params, { rowMode: 'array' }));
+      const batch = opts.batchSize ?? 500;
+      let sentColumns = false;
+      for (;;) {
+        const rows = await cursor.read(batch).catch((err: unknown) => {
+          failed = true;
+          throw toPgError(err, sql);
+        });
+        const result = (cursor as unknown as { _result?: pg.QueryArrayResult })._result;
+        if (!sentColumns && result?.fields?.length) {
+          sentColumns = true;
+          yield { kind: 'columns', columns: await this.#columns(result.fields) };
+        }
+        if (rows.length) yield { kind: 'rows', rows: rows.map((r) => rowToCells(r as unknown[])) };
+        if (rows.length < batch) {
+          yield {
+            kind: 'done',
+            affectedRows: sentColumns ? undefined : (result?.rowCount ?? undefined),
+            durationMs: performance.now() - started,
+            messages: this.#takeNotices(),
+          };
+          return;
+        }
+      }
+    } finally {
+      this.#running.delete(queryId);
+      opts.signal?.removeEventListener('abort', onAbort);
+      // Closing an unfinished cursor ends the portal; the session is usable again afterwards.
+      // (After an error the backend already ended the portal; closing again would wait forever.)
+      if (cursor && !failed) await cursor.close().catch(() => undefined);
+      release();
+    }
   }
 
   async cancel(queryId: string): Promise<void> {

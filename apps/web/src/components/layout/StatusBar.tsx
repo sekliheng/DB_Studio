@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import type { SocketStatus } from '@/lib/useServerSocket';
+import type { SocketStatus } from '@/lib/socket';
 import { useNavigator } from '@/stores/navigator';
 import { useConnection } from '@/features/connections/api';
 

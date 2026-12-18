@@ -103,3 +103,40 @@ never written to the app DB.
 The navigator fires several metadata requests at once. `PgSession` queues them itself (pg's implicit
 queue is deprecated); mysql2 queues per connection already. A cancel uses a separate connection, so it
 is never stuck behind the queue.
+
+### D18: Query results stream over WebSocket with a row cap (Phase 2)
+
+The editor runs scripts over the shared WebSocket (`packages/shared/src/query.ts` defines the
+protocol). Each statement streams `columns`, `rows` batches of 500, then `statementDone`. Results stop
+at `maxRows` (10,000 by default, at most 100,000): the server breaks out of the stream, which closes the
+Postgres cursor or kills and drains the MySQL query, so neither the server nor the browser holds an
+unbounded result. Getting every row is the job of the data viewer (paging, Phase 3) and export (Phase 6).
+
+### D19: Confirmation is enforced by the server (Phase 2)
+
+The server classifies every statement (`classifyStatement` in `sql-tools`). Destructive statements and
+any write on a production connection are not executed until the client resends the run with
+`confirmed: true`; the server replies with `query.confirm` listing the statements and reasons. The UI
+cannot skip the check by accident. Read-only connections and Viewer accounts are refused writes on the
+server as well.
+
+### D20: Parameters are bound client-side as literals (Phase 2)
+
+`:name`, `?` and `$1` placeholders are replaced with quoted literals (or raw SQL / NULL, as the user
+chooses) before the SQL is sent. The history then records exactly what ran, and the same code works for
+every engine. Values are escaped per dialect (`sqlLiteral`).
+
+### D21: Monaco is bundled and lazy-loaded (Phase 2)
+
+No CDN: the editor must work offline and behind strict CSPs. The query feature (Monaco, React Flow,
+completion) is a separate chunk loaded when the first query tab opens.
+
+### D22: "Run SQL file" accepts files up to 16 MB over the WebSocket (Phase 2)
+
+The file is read in the browser and sent as one script; progress comes back as `query.progress`.
+Larger dumps belong to the Import wizard (Phase 6), which uploads and streams on the server.
+
+### D23: EXPLAIN ANALYZE of a write is rolled back (Phase 2)
+
+EXPLAIN ANALYZE executes the statement. For writes the driver wraps it in a transaction (or a savepoint
+inside an open one) and rolls back. On production connections it still asks for confirmation.

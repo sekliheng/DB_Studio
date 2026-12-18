@@ -1,18 +1,27 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useWorkspace, type TabKind, type WorkspaceTab } from '@/stores/workspace';
+import { watchQueryTabs } from '@/features/query/lifecycle';
 import { UsersTab } from '@/features/admin/UsersTab';
 import { SettingsTab } from '@/features/admin/SettingsTab';
 import { ObjectListTab, type ObjectListState } from '@/features/objects/ObjectListTab';
 import { TabBar } from './TabBar';
 import { WelcomeTab } from './WelcomeTab';
 
+// Monaco and React Flow load only when a query tab opens.
+const QueryTab = lazy(() => import('@/features/query/QueryTab'));
+
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
   'admin-users': UsersTab,
   'admin-settings': SettingsTab,
   objects: ({ tab }) => <ObjectListTab state={tab.state as unknown as ObjectListState} />,
+  query: ({ tab }) => <QueryTab tab={tab} />,
 };
 
 export function Workspace() {
+  const { t } = useTranslation();
+  useEffect(() => watchQueryTabs(), []);
   const tabs = useWorkspace((s) => s.tabs);
   const activeId = useWorkspace((s) => s.activeId);
   const active = tabs.find((t) => t.id === activeId);
@@ -22,7 +31,11 @@ export function Workspace() {
     <section className="flex h-full flex-col bg-background">
       <TabBar />
       <div role="tabpanel" className="min-h-0 flex-1 overflow-auto">
-        {View && active && <View key={active.id} tab={active} />}
+        <Suspense
+          fallback={<p className="p-4 text-sm text-muted-foreground">{t('common.loading')}</p>}
+        >
+          {View && active && <View key={active.id} tab={active} />}
+        </Suspense>
       </div>
     </section>
   );

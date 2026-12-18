@@ -1,31 +1,88 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { z } from 'zod';
+import { clientMessageSchema, ERROR_CODES, hasRole, type ServerMessage } from '@dbstudio/shared';
+import { toApiErrorBody } from '../errors.js';
 
 /**
- * WebSocket endpoint. Phase 0: authenticated channel with ping/pong. Phase 2 adds query
- * execution, row streaming and cancellation on this same channel.
+ * WebSocket endpoint: ping/pong, query execution with streamed results, cancellation and
+ * transaction control. Messages are defined in `@dbstudio/shared` (query.ts).
  */
-const clientMessage = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('ping'), id: z.string() }),
-]);
-
 export const wsRoutes: FastifyPluginAsync = async (app) => {
   app.get('/ws', { websocket: true }, (socket, req) => {
-    if (!req.user) {
+    const user = req.user;
+    if (!user) {
       socket.close(4401, 'Unauthenticated');
       return;
     }
-    socket.send(JSON.stringify({ type: 'hello', userId: req.user.id }));
+    const send = (msg: ServerMessage) => {
+      if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(msg));
+    };
+    const runs = new Set<string>();
+    send({ type: 'hello', userId: user.id });
+
+    socket.on('close', () => app.runner.cancelAll(user.id, runs));
     socket.on('message', (raw) => {
-      let msg: z.infer<typeof clientMessage>;
+      let parsed;
       try {
-        msg = clientMessage.parse(JSON.parse(String(raw)));
+        parsed = clientMessageSchema.safeParse(JSON.parse(String(raw)));
       } catch {
-        socket.send(JSON.stringify({ type: 'error', message: 'Invalid message' }));
+        parsed = undefined;
+      }
+      if (!parsed?.success) {
+        send({ type: 'error', message: 'Invalid message' });
         return;
       }
-      if (msg.type === 'ping')
-        socket.send(JSON.stringify({ type: 'pong', id: msg.id, time: Date.now() }));
+      const msg = parsed.data;
+      switch (msg.type) {
+        case 'ping':
+          send({ type: 'pong', id: msg.id, time: Date.now() });
+          break;
+        case 'query.run':
+          runs.add(msg.runId);
+          void app.runner
+            // Viewers may query but never change anything.
+            .run(user.id, msg, send, { forceReadOnly: !hasRole(user.role, 'developer') })
+            .catch((err: unknown) => {
+              req.log.error({ err }, 'query run failed');
+              send({ type: 'query.error', runId: msg.runId, error: toApiErrorBody(err) });
+            })
+            .finally(() => runs.delete(msg.runId));
+          break;
+        case 'query.cancel':
+          app.runner.cancel(user.id, msg.runId);
+          break;
+        case 'tx':
+          void app.pool
+            .run(
+              user.id,
+              msg.connectionId,
+              { sessionKey: msg.sessionKey, database: msg.database },
+              async (s) => {
+                if (msg.action === 'begin') await s.beginTransaction();
+                else if (msg.action === 'commit') await s.commit();
+                else await s.rollback();
+                return s.inTransaction;
+              },
+            )
+            .then((inTransaction) =>
+              send({ type: 'tx.result', requestId: msg.requestId, inTransaction }),
+            )
+            .catch((err: unknown) =>
+              send({
+                type: 'tx.result',
+                requestId: msg.requestId,
+                inTransaction: false,
+                error: toApiErrorBody(err),
+              }),
+            );
+          break;
+        case 'session.close':
+          void app.pool
+            .closeSession(user.id, msg.connectionId, msg.sessionKey)
+            .catch(() => undefined);
+          break;
+        default:
+          send({ type: 'error', message: ERROR_CODES.VALIDATION });
+      }
     });
   });
 };

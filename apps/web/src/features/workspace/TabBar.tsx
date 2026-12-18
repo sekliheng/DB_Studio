@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, Home, Settings, Users, X } from 'lucide-react';
+import { FileCode2, FolderOpen, Home, Settings, Users, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type TabKind } from '@/stores/workspace';
 
@@ -8,6 +8,7 @@ const ICONS: Record<TabKind, typeof Home> = {
   'admin-users': Users,
   'admin-settings': Settings,
   objects: FolderOpen,
+  query: FileCode2,
 };
 
 export function TabBar() {

@@ -1,3 +1,4 @@
+import { mysqlListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { mysqlDdl } from './ddl.js';
 import {
@@ -53,6 +54,7 @@ export function createMysqlDriver(flavor: MysqlFlavor = 'mysql'): DatabaseDriver
     listSchemas: async () => [],
     listObjects: (s, path, type) => mysqlListObjects(asMysql(s), path, type),
     getTableStructure: (s, ref) => mysqlTableStructure(asMysql(s), ref),
+    listColumns: (s, path) => mysqlListColumns(asMysql(s), path),
     getDDL: (s, ref) => mysqlGetDDL(asMysql(s), ref),
   };
 }

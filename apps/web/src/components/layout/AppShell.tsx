@@ -1,6 +1,6 @@
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels';
 import { Workspace } from '@/features/workspace/Workspace';
-import { useServerSocket } from '@/lib/useServerSocket';
+import { useServerSocket } from '@/lib/socket';
 import { InfoPane } from '@/features/info/InfoPane';
 import { Navigator } from '@/features/navigator/Navigator';
 import { DialogHost } from '@/features/connections/DialogHost';

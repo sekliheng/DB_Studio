@@ -178,6 +178,17 @@ export class SessionPool {
     }
   }
 
+  /** Close one editor tab's session (rolls back an open transaction). */
+  async closeSession(userId: string, connectionId: string, sessionKey: string): Promise<void> {
+    const victims = [...this.#entries.values()].filter(
+      (e) =>
+        e.userId === userId &&
+        e.connectionId === connectionId &&
+        e.key.split('|')[2] === sessionKey,
+    );
+    await Promise.all(victims.map((e) => this.#close(e)));
+  }
+
   isOpen(userId: string, connectionId: string): boolean {
     return [...this.#entries.values()].some(
       (e) => e.userId === userId && e.connectionId === connectionId,
@@ -187,8 +198,9 @@ export class SessionPool {
   async reap(): Promise<void> {
     const now = Date.now();
     for (const e of [...this.#entries.values()]) {
-      if (e.busy === 0 && !e.session.inTransaction && now - e.lastUsed > this.opts.idleMs)
-        await this.#close(e);
+      // An abandoned open transaction is rolled back after a longer grace period.
+      const limit = e.session.inTransaction ? this.opts.idleMs * 6 : this.opts.idleMs;
+      if (e.busy === 0 && now - e.lastUsed > limit) await this.#close(e);
     }
   }
 

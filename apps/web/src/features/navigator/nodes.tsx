@@ -17,6 +17,7 @@ import {
   Unplug,
   CopyPlus,
   Info,
+  SquarePen,
 } from 'lucide-react';
 import type {
   DriverCapabilities,
@@ -42,6 +43,7 @@ import {
 import { OBJECT_ICONS } from './icons';
 import { TreeMessage, TreeRow } from './TreeRow';
 import { copyDDL, copyText, objectTypeLabel, openObjectList } from './actions';
+import { openQueryTab } from '@/features/query/actions';
 
 function matches(filter: string, name: string): boolean {
   return !filter || name.toLowerCase().includes(filter.toLowerCase());
@@ -153,6 +155,15 @@ export function ConnectionNode({
                 <Plug /> {t('navigator.openConnection')}
               </ContextMenuItem>
             )}
+            {caps?.kind === 'sql' && (
+              <ContextMenuItem
+                onSelect={() =>
+                  openQueryTab({ connectionId: conn.id, database: conn.database ?? undefined })
+                }
+              >
+                <SquarePen /> {t('navigator.newQuery')}
+              </ContextMenuItem>
+            )}
             <ContextMenuSeparator />
             <ContextMenuItem onSelect={() => setDialog({ kind: 'connection', id: conn.id })}>
               <Pencil /> {t('navigator.editConnection')}
@@ -254,6 +265,11 @@ function DatabaseNode({
       }
       menu={
         <>
+          {caps.kind === 'sql' && (
+            <ContextMenuItem onSelect={() => openQueryTab({ connectionId: conn.id, database })}>
+              <SquarePen /> {t('navigator.newQuery')}
+            </ContextMenuItem>
+          )}
           <ContextMenuItem onSelect={() => void copyText(database, t('navigator.nameCopied'))}>
             <Copy /> {t('navigator.copyName')}
           </ContextMenuItem>
@@ -305,6 +321,7 @@ function SchemaNode({
   schema: string;
   depth: number;
 }) {
+  const { t } = useTranslation();
   const nodeId = `c:${conn.id}/d:${database}/s:${schema}`;
   const select = useNavigator((s) => s.select);
   return (
@@ -316,6 +333,18 @@ function SchemaNode({
       label={schema}
       onSelect={() =>
         select(nodeId, { kind: 'database', connectionId: conn.id, path: { database, schema } })
+      }
+      menu={
+        <>
+          <ContextMenuItem
+            onSelect={() => openQueryTab({ connectionId: conn.id, database, schema })}
+          >
+            <SquarePen /> {t('navigator.newQuery')}
+          </ContextMenuItem>
+          <ContextMenuItem onSelect={() => void copyText(schema, t('navigator.nameCopied'))}>
+            <Copy /> {t('navigator.copyName')}
+          </ContextMenuItem>
+        </>
       }
     >
       <Folders

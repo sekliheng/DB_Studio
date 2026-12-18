@@ -43,6 +43,7 @@ export const metaRoutes: FastifyPluginAsyncZod = async (app) => {
     drivers: registeredEngines().map((engine) => ({
       engine,
       capabilities: getDriver(engine).capabilities,
+      privileges: getDriver(engine).privileges,
     })),
   }));
 

@@ -17,6 +17,15 @@ import type {
   ResultColumn,
   ServerInfo,
   TableStructure,
+  ViewDef,
+  RoutineDef,
+  TriggerDesign,
+  EventDef,
+  SequenceDef,
+  UserDef,
+  PrivilegeGrant,
+  PrivilegeCatalog,
+  ObjectDefinition,
 } from '@dbstudio/shared';
 import type { SelectPageInput } from './common/dml.js';
 
@@ -49,6 +58,19 @@ export type {
   SortSpec,
   TableTarget,
   WriteValue,
+  ViewDef,
+  RoutineDef,
+  RoutineParam,
+  TriggerDesign,
+  EventDef,
+  SequenceDef,
+  UserDef,
+  PrivilegeGrant,
+  PrivilegeCatalog,
+  PrivilegeLevel,
+  ObjectDefinition,
+  DesignAction,
+  DesignResult,
 } from '@dbstudio/shared';
 
 /* ------------------------------------------------------------------------------------------
@@ -144,7 +166,32 @@ export interface DdlGenerator {
   buildCreateIndex(table: ObjectPath & { name: string }, index: IndexDef): string[];
   buildRename(ref: ObjectRef, newName: string): string[];
   buildTruncate(ref: ObjectRef): string[];
+  /** `replace`: the object being edited, when the engine must drop it before re-creating. */
+  buildCreateView(view: ViewDef, opts?: { replace?: ObjectRef }): string[];
+  buildCreateRoutine(routine: RoutineDef, opts?: { replace?: ObjectRef }): string[];
+  buildCreateTrigger(trigger: TriggerDesign, opts?: { replace?: ObjectRef }): string[];
+  buildCreateEvent(event: EventDef, opts?: { replace?: ObjectRef }): string[];
+  buildSaveSequence(sequence: SequenceDef, before?: SequenceDef): string[];
+  buildSaveUser(user: UserDef, before?: UserDef): string[];
+  buildPrivilegeChanges(
+    user: { name: string; host?: string },
+    before: PrivilegeGrant[],
+    after: PrivilegeGrant[],
+  ): string[];
 }
+
+/** The table-level part of DdlGenerator (each engine's ddl.ts). */
+export type TableDdlGenerator = Pick<
+  DdlGenerator,
+  | 'quoteIdent'
+  | 'qualify'
+  | 'buildCreateTable'
+  | 'buildAlterTable'
+  | 'buildDrop'
+  | 'buildCreateIndex'
+  | 'buildRename'
+  | 'buildTruncate'
+>;
 
 /** Builds the data viewer's SQL. Pure, like DdlGenerator; values are rendered as literals. */
 export interface DataSqlGenerator {
@@ -196,4 +243,15 @@ export interface DatabaseDriver extends DdlGenerator, DataSqlGenerator {
   getDDL(session: DriverSession, ref: ObjectRef): Promise<string>;
   /** Tables/views with their columns, for editor autocomplete. One catalog query. */
   listColumns(session: DriverSession, path: ObjectPath): Promise<CompletionTable[]>;
+
+  /** Privileges offered at each level, for the privilege matrix. */
+  readonly privileges: PrivilegeCatalog;
+  /** Editable definition of a view, routine, trigger, event or sequence. */
+  getDefinition(session: DriverSession, ref: ObjectRef): Promise<ObjectDefinition>;
+  /** Account attributes (never the password). */
+  getUser(session: DriverSession, key: { name: string; host?: string }): Promise<UserDef>;
+  listPrivileges(
+    session: DriverSession,
+    key: { name: string; host?: string },
+  ): Promise<PrivilegeGrant[]>;
 }

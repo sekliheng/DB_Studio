@@ -2,6 +2,17 @@ import { pgDataSql } from './dml.js';
 import { pgListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { pgDdl } from './ddl.js';
+import { NotSupportedError } from '../common/errors.js';
+import { PG_TYPES } from '../common/data-types.js';
+import { PG_PRIVILEGES, pgDefinition, pgGetUser, pgListPrivileges } from './definitions.js';
+import {
+  pgCreateRoutine,
+  pgCreateTrigger,
+  pgCreateView,
+  pgPrivilegeChanges,
+  pgSaveSequence,
+  pgSaveUser,
+} from './objects.js';
 import {
   pgGetDDL,
   pgListDatabases,
@@ -41,6 +52,8 @@ const capabilities: DriverCapabilities = {
   killProcess: true,
   serverVariables: true,
   userManagement: true,
+  columnReorder: false,
+  dataTypes: PG_TYPES,
   nativeDumpTool: 'pg_dump',
 };
 
@@ -64,6 +77,19 @@ export function createPostgresDriver(): DatabaseDriver {
     getTableStructure: (s, ref) => pgTableStructure(asPg(s), ref),
     listColumns: (s, path) => pgListColumns(asPg(s), path),
     getDDL: (s, ref) => pgGetDDL(asPg(s), ref),
+    buildCreateView: pgCreateView,
+    buildCreateRoutine: pgCreateRoutine,
+    buildCreateTrigger: pgCreateTrigger,
+    buildCreateEvent: () => {
+      throw new NotSupportedError('Events', 'postgres');
+    },
+    buildSaveSequence: pgSaveSequence,
+    buildSaveUser: pgSaveUser,
+    buildPrivilegeChanges: pgPrivilegeChanges,
+    privileges: PG_PRIVILEGES,
+    getDefinition: (s, ref) => pgDefinition(asPg(s), ref),
+    getUser: (s, key) => pgGetUser(asPg(s), key),
+    listPrivileges: (s, key) => pgListPrivileges(asPg(s), key),
   };
 }
 

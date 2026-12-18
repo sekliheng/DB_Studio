@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileCode2, FolderOpen, Home, Settings, Sheet, Users, X } from 'lucide-react';
+import { FileCode2, FolderOpen, Home, PencilRuler, Settings, Sheet, Users, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type TabKind } from '@/stores/workspace';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { tabHasEdits, useDataEdits } from '@/features/data/store';
+import { useDesignerDirty } from '@/features/designers/state';
 
 const ICONS: Record<TabKind, typeof Home> = {
   welcome: Home,
@@ -13,6 +14,7 @@ const ICONS: Record<TabKind, typeof Home> = {
   objects: FolderOpen,
   query: FileCode2,
   data: Sheet,
+  designer: PencilRuler,
 };
 
 export function TabBar() {
@@ -22,10 +24,14 @@ export function TabBar() {
   const activate = useWorkspace((s) => s.activate);
   const forceClose = useWorkspace((s) => s.closeTab);
   const dirtyTabs = useDataEdits((s) => s.pending);
+  const designerDirty = useDesignerDirty((s) => s.dirty);
   const [confirmClose, setConfirmClose] = useState<string | null>(null);
-  // Tabs with unsaved grid edits ask before closing.
+  const isDirty = (id: string) =>
+    tabHasEdits(dirtyTabs, id) ||
+    Object.entries(designerDirty).some(([k, d]) => d && (k === id || k.startsWith(`${id}:`)));
+  // Tabs with unsaved grid edits or designer changes ask before closing.
   const closeTab = (id: string) => {
-    if (tabHasEdits(dirtyTabs, id)) setConfirmClose(id);
+    if (isDirty(id)) setConfirmClose(id);
     else forceClose(id);
   };
 
@@ -54,7 +60,7 @@ export function TabBar() {
             <span className="truncate" title={tab.translate ? undefined : tab.title}>
               {tab.translate ? t(tab.title) : tab.title}
             </span>
-            {tabHasEdits(dirtyTabs, tab.id) && (
+            {isDirty(tab.id) && (
               <span
                 className="size-1.5 shrink-0 rounded-full bg-amber-500"
                 aria-label={t('workspace.unsaved')}

@@ -1,8 +1,9 @@
+import { mysqlAlterTable } from './alter.js';
 import { NotSupportedError } from '../common/errors.js';
 import { quoteLiteral, typeWithSize } from '../common/sql.js';
 import type {
   ColumnDef,
-  DdlGenerator,
+  TableDdlGenerator,
   IndexDef,
   ObjectPath,
   ObjectRef,
@@ -10,8 +11,8 @@ import type {
   TableStructure,
 } from '../types.js';
 
-const quoteIdent = (name: string) => `\`${name.replace(/`/g, '``')}\``;
-const qualify = (ref: { database?: string; schema?: string; name: string }) => {
+export const quoteIdent = (name: string) => `\`${name.replace(/`/g, '``')}\``;
+export const qualify = (ref: { database?: string; schema?: string; name: string }) => {
   const db = ref.database ?? ref.schema;
   return db ? `${quoteIdent(db)}.${quoteIdent(ref.name)}` : quoteIdent(ref.name);
 };
@@ -67,12 +68,12 @@ function indexParts(idx: IndexDef) {
   return { kind, cols: indexColumns(idx), suffix: `${using}${comment}` };
 }
 
-function indexClause(idx: IndexDef): string {
+export function indexClause(idx: IndexDef): string {
   const p = indexParts(idx);
   return `${p.kind} ${quoteIdent(idx.name)} (${p.cols})${p.suffix}`;
 }
 
-export const mysqlDdl: DdlGenerator = {
+export const mysqlDdl: TableDdlGenerator = {
   quoteIdent,
   qualify,
 
@@ -101,8 +102,8 @@ export const mysqlDdl: DdlGenerator = {
     ];
   },
 
-  buildAlterTable(_diff: TableDiff): string[] {
-    throw new NotSupportedError('ALTER TABLE generation (Phase 4)', 'mysql');
+  buildAlterTable(diff: TableDiff): string[] {
+    return mysqlAlterTable(diff);
   },
 
   buildDrop(ref: ObjectRef, opts = {}): string[] {

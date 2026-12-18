@@ -19,6 +19,10 @@ import {
   Info,
   SquarePen,
   Sheet,
+  PencilRuler,
+  Plus,
+  TextCursorInput,
+  Eraser,
 } from 'lucide-react';
 import type {
   DriverCapabilities,
@@ -52,6 +56,28 @@ import {
   openTableData,
 } from './actions';
 import { openQueryTab } from '@/features/query/actions';
+import { designerKindFor, openDesigner, openNewDesigner } from '@/features/designers/actions';
+import { useObjectCommands } from '@/features/designers/ObjectCommands';
+import { hasRole } from '@dbstudio/shared';
+import { useMe } from '@/features/auth/hooks';
+
+/** Can the current user change objects on this connection? */
+function useCanDesign(conn: PublicConnection): boolean {
+  const { data: me } = useMe();
+  return Boolean(me && hasRole(me.role, 'developer') && !conn.readOnly);
+}
+
+/** Object types that can be renamed from the navigator. */
+const RENAMABLE: ObjectType[] = [
+  'table',
+  'view',
+  'materializedView',
+  'sequence',
+  'index',
+  'function',
+  'procedure',
+  'event',
+];
 
 function matches(filter: string, name: string): boolean {
   return !filter || name.toLowerCase().includes(filter.toLowerCase());
@@ -259,6 +285,7 @@ function DatabaseNode({
   const schemas = useSchemas(conn.id, database, expanded && caps.schemas);
   const qc = useQueryClient();
   const isDefault = conn.database === database;
+  const canDesign = useCanDesign(conn);
 
   return (
     <TreeRow
@@ -276,6 +303,11 @@ function DatabaseNode({
           {caps.kind === 'sql' && (
             <ContextMenuItem onSelect={() => openQueryTab({ connectionId: conn.id, database })}>
               <SquarePen /> {t('navigator.newQuery')}
+            </ContextMenuItem>
+          )}
+          {caps.kind === 'sql' && !caps.schemas && canDesign && (
+            <ContextMenuItem onSelect={() => openNewDesigner(conn.id, 'table', { database })}>
+              <Plus /> {t('navigator.newObject', { type: t('designer.kinds.table') })}
             </ContextMenuItem>
           )}
           <ContextMenuItem onSelect={() => void copyText(database, t('navigator.nameCopied'))}>
@@ -332,6 +364,7 @@ function SchemaNode({
   const { t } = useTranslation();
   const nodeId = `c:${conn.id}/d:${database}/s:${schema}`;
   const select = useNavigator((s) => s.select);
+  const canDesign = useCanDesign(conn) && caps.kind === 'sql';
   return (
     <TreeRow
       nodeId={nodeId}
@@ -349,6 +382,13 @@ function SchemaNode({
           >
             <SquarePen /> {t('navigator.newQuery')}
           </ContextMenuItem>
+          {canDesign && (
+            <ContextMenuItem
+              onSelect={() => openNewDesigner(conn.id, 'table', { database, schema })}
+            >
+              <Plus /> {t('navigator.newObject', { type: t('designer.kinds.table') })}
+            </ContextMenuItem>
+          )}
           <ContextMenuItem onSelect={() => void copyText(schema, t('navigator.nameCopied'))}>
             <Copy /> {t('navigator.copyName')}
           </ContextMenuItem>
@@ -418,6 +458,7 @@ function FolderNode({
   const objects = useObjects(conn.id, path, type, expanded);
   const visible = objects.data?.filter((o) => matches(filter, o.name));
   const open = () => openObjectList(conn.id, conn.name, path, type);
+  const canDesign = useCanDesign(conn) && Boolean(designerKindFor(type));
 
   return (
     <TreeRow
@@ -439,6 +480,11 @@ function FolderNode({
           <ContextMenuItem onSelect={open}>
             <List /> {t('navigator.openList')}
           </ContextMenuItem>
+          {canDesign && (
+            <ContextMenuItem onSelect={() => openNewDesigner(conn.id, type, path)}>
+              <Plus /> {t('navigator.newObject', { type: t(`designer.kinds.${type}`) })}
+            </ContextMenuItem>
+          )}
           <ContextMenuItem onSelect={() => void objects.refetch()}>
             <RefreshCw /> {t('common.refresh')}
           </ContextMenuItem>
@@ -490,43 +536,92 @@ function ObjectNode({
   const Icon = OBJECT_ICONS[object.type];
   const label = object.signature != null ? `${object.name}(${object.signature})` : object.name;
   const hasData = DATA_OBJECT_TYPES.includes(object.type);
+  const designable = Boolean(designerKindFor(object.type));
+  const cmd = useObjectCommands(conn, object);
   return (
-    <TreeRow
-      nodeId={nodeId}
-      depth={depth}
-      icon={<Icon />}
-      label={label}
-      title={[label, object.parent && `${t('info.table')}: ${object.parent}`, object.comment]
-        .filter(Boolean)
-        .join('\n')}
-      suffix={
-        object.parent && (
-          <span className="truncate text-[11px] text-muted-foreground">{object.parent}</span>
-        )
-      }
-      onSelect={() => select(nodeId, { kind: 'object', connectionId: conn.id, object })}
-      onActivate={() => {
-        select(nodeId, { kind: 'object', connectionId: conn.id, object });
-        if (hasData) openTableData(conn.id, object);
-      }}
-      menu={
-        <>
-          {hasData && (
-            <>
-              <ContextMenuItem onSelect={() => openTableData(conn.id, object)}>
-                <Sheet /> {t('navigator.openData')}
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-            </>
-          )}
-          <ContextMenuItem onSelect={() => void copyText(object.name, t('navigator.nameCopied'))}>
-            <Copy /> {t('navigator.copyName')}
-          </ContextMenuItem>
-          <ContextMenuItem onSelect={() => void copyDDL(conn.id, object)}>
-            <FileCode2 /> {t('navigator.copyDDL')}
-          </ContextMenuItem>
-        </>
-      }
-    />
+    <>
+      <TreeRow
+        nodeId={nodeId}
+        depth={depth}
+        icon={<Icon />}
+        label={label}
+        title={[label, object.parent && `${t('info.table')}: ${object.parent}`, object.comment]
+          .filter(Boolean)
+          .join('\n')}
+        suffix={
+          object.parent && (
+            <span className="truncate text-[11px] text-muted-foreground">{object.parent}</span>
+          )
+        }
+        onSelect={() => select(nodeId, { kind: 'object', connectionId: conn.id, object })}
+        onActivate={() => {
+          select(nodeId, { kind: 'object', connectionId: conn.id, object });
+          if (hasData) openTableData(conn.id, object);
+          else if (designable) openDesigner(conn.id, object);
+        }}
+        menu={
+          <>
+            {hasData && (
+              <>
+                <ContextMenuItem onSelect={() => openTableData(conn.id, object)}>
+                  <Sheet /> {t('navigator.openData')}
+                </ContextMenuItem>
+                <ContextMenuSeparator />
+              </>
+            )}
+            <ContextMenuItem onSelect={() => void copyText(object.name, t('navigator.nameCopied'))}>
+              <Copy /> {t('navigator.copyName')}
+            </ContextMenuItem>
+            <ContextMenuItem onSelect={() => void copyDDL(conn.id, object)}>
+              <FileCode2 /> {t('navigator.copyDDL')}
+            </ContextMenuItem>
+            {designable && (
+              <>
+                <ContextMenuSeparator />
+                <ContextMenuItem onSelect={() => openDesigner(conn.id, object)}>
+                  <PencilRuler /> {cmd.canWrite ? t('navigator.design') : t('navigator.viewDesign')}
+                </ContextMenuItem>
+                {cmd.canWrite && (
+                  <ContextMenuItem
+                    onSelect={() =>
+                      openNewDesigner(conn.id, object.type, {
+                        database: object.database,
+                        schema: object.schema,
+                        parent:
+                          object.type === 'trigger' || object.type === 'index'
+                            ? object.parent
+                            : undefined,
+                      })
+                    }
+                  >
+                    <Plus />{' '}
+                    {t('navigator.newObject', { type: t(`designer.kinds.${object.type}`) })}
+                  </ContextMenuItem>
+                )}
+              </>
+            )}
+            {cmd.canWrite && (
+              <>
+                <ContextMenuSeparator />
+                {RENAMABLE.includes(object.type) && (
+                  <ContextMenuItem onSelect={cmd.rename}>
+                    <TextCursorInput /> {t('navigator.rename')}
+                  </ContextMenuItem>
+                )}
+                {object.type === 'table' && (
+                  <ContextMenuItem destructive onSelect={cmd.truncate}>
+                    <Eraser /> {t('navigator.truncate')}
+                  </ContextMenuItem>
+                )}
+                <ContextMenuItem destructive onSelect={cmd.drop}>
+                  <Trash2 /> {t('navigator.drop', { type: t(`designer.kinds.${object.type}`) })}
+                </ContextMenuItem>
+              </>
+            )}
+          </>
+        }
+      />
+      {cmd.dialogs}
+    </>
   );
 }

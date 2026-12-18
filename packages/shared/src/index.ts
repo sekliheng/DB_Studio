@@ -8,3 +8,4 @@ export * from './connections.js';
 export * from './uri.js';
 export * from './query.js';
 export * from './data.js';
+export * from './design.js';

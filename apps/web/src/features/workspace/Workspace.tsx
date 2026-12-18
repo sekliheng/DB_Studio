@@ -11,6 +11,7 @@ import { WelcomeTab } from './WelcomeTab';
 // Monaco and React Flow load only when a query tab opens.
 const QueryTab = lazy(() => import('@/features/query/QueryTab'));
 const DataTab = lazy(() => import('@/features/data/DataTab'));
+const DesignerTab = lazy(() => import('@/features/designers/DesignerTab'));
 
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
@@ -19,6 +20,7 @@ const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element
   objects: ({ tab }) => <ObjectListTab state={tab.state as unknown as ObjectListState} />,
   query: ({ tab }) => <QueryTab tab={tab} />,
   data: ({ tab }) => <DataTab tab={tab} />,
+  designer: ({ tab }) => <DesignerTab tab={tab} />,
 };
 
 export function Workspace() {

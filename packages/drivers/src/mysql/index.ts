@@ -2,6 +2,22 @@ import { mysqlDataSql } from './dml.js';
 import { mysqlListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { mysqlDdl } from './ddl.js';
+import { MARIADB_TYPES, MYSQL_TYPES } from '../common/data-types.js';
+import {
+  MYSQL_PRIVILEGES,
+  mysqlDefinition,
+  mysqlGetUser,
+  mysqlListPrivileges,
+} from './definitions.js';
+import {
+  mysqlCreateEvent,
+  mysqlCreateRoutine,
+  mysqlCreateTriggerDesign,
+  mysqlCreateView,
+  mysqlPrivilegeChanges,
+  mysqlSaveSequence,
+  mysqlSaveUser,
+} from './objects.js';
 import {
   mysqlGetDDL,
   mysqlListDatabases,
@@ -35,6 +51,8 @@ function caps(flavor: MysqlFlavor): DriverCapabilities {
     killProcess: true,
     serverVariables: true,
     userManagement: true,
+    columnReorder: true,
+    dataTypes: flavor === 'mariadb' ? MARIADB_TYPES : MYSQL_TYPES,
     nativeDumpTool: 'mysqldump',
   };
 }
@@ -58,6 +76,17 @@ export function createMysqlDriver(flavor: MysqlFlavor = 'mysql'): DatabaseDriver
     getTableStructure: (s, ref) => mysqlTableStructure(asMysql(s), ref),
     listColumns: (s, path) => mysqlListColumns(asMysql(s), path),
     getDDL: (s, ref) => mysqlGetDDL(asMysql(s), ref),
+    buildCreateView: mysqlCreateView,
+    buildCreateRoutine: mysqlCreateRoutine,
+    buildCreateTrigger: mysqlCreateTriggerDesign,
+    buildCreateEvent: mysqlCreateEvent,
+    buildSaveSequence: mysqlSaveSequence,
+    buildSaveUser: mysqlSaveUser,
+    buildPrivilegeChanges: mysqlPrivilegeChanges,
+    privileges: MYSQL_PRIVILEGES,
+    getDefinition: (s, ref) => mysqlDefinition(asMysql(s), ref),
+    getUser: (s, key) => mysqlGetUser(asMysql(s), key),
+    listPrivileges: (s, key) => mysqlListPrivileges(asMysql(s), key),
   };
 }
 

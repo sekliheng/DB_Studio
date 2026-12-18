@@ -4,6 +4,7 @@ import type {
   ConnectionInput,
   ConnectionsExportFile,
   DriverCapabilities,
+  PrivilegeCatalog,
   Engine,
   ObjectPath,
   ObjectRef,
@@ -38,9 +39,20 @@ export function useDrivers() {
   return useQuery({
     queryKey: connKeys.drivers,
     queryFn: () =>
-      api<{ drivers: { engine: Engine; capabilities: DriverCapabilities }[] }>('GET', '/drivers'),
+      api<{
+        drivers: {
+          engine: Engine;
+          capabilities: DriverCapabilities;
+          privileges: PrivilegeCatalog;
+        }[];
+      }>('GET', '/drivers'),
     staleTime: Infinity,
   });
+}
+
+export function usePrivilegeCatalog(engine: Engine | undefined): PrivilegeCatalog | undefined {
+  const drivers = useDrivers();
+  return drivers.data?.drivers.find((d) => d.engine === engine)?.privileges;
 }
 
 export function useCapabilities(engine: Engine | undefined): DriverCapabilities | undefined {

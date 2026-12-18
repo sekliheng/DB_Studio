@@ -175,3 +175,54 @@ tab, so switching tabs keeps them; closing the tab asks first.
 A result is editable when its statement is a SELECT of plain columns (or `*`) from exactly one table,
 with no joins, grouping, DISTINCT, aliases or expressions (`simpleSelectSource` in `sql-tools`). After
 applying, the SELECT runs again so defaults and triggers show the stored values.
+
+### D29: Designers send "design actions", the driver builds the DDL (Phase 4)
+
+The UI never builds SQL. Each designer sends one action (`createTable`, `alterTable{before, after,
+renamedColumns}`, `saveView`, `saveRoutine`, `saveTrigger`, `saveEvent`, `saveSequence`,
+`createIndex`, `drop`, `rename`, `truncate`, `saveUser`, `privileges`) to
+`POST /connections/:id/design`. `buildDesign` in `packages/drivers` turns it into statements plus a
+`destructive` flag and warnings. `execute: false` is the SQL Preview; `execute: true` runs it and
+requires `confirmed` for destructive changes and production connections. PostgreSQL runs the batch
+in one transaction (transactional DDL); MySQL runs statements in order and stops at the first error,
+reporting the failing statement.
+
+### D30: ALTER TABLE is a diff of two structures (Phase 4)
+
+The table designer edits a copy of `TableStructure`; each column remembers its database name so a
+rename becomes `RENAME COLUMN`/`CHANGE` instead of drop + add. Indexes, keys and checks are matched by
+name (changed = drop + create). MySQL gets one combined `ALTER TABLE` with the minimal `FIRST`/`AFTER`
+moves; PostgreSQL gets one statement per change. A plan counts as destructive when it drops
+columns or triggers, changes a column's type, or shortens its length or precision.
+
+### D31: Object re-creation rules (Phase 4)
+
+MySQL routines, triggers and events are dropped and re-created (MySQL has no `CREATE OR REPLACE`
+for them). PostgreSQL uses `CREATE OR REPLACE` when the name and signature are unchanged and drop +
+create otherwise; views use `CREATE OR REPLACE VIEW` so grants and dependants survive, and the user
+sees PostgreSQL's error if columns were removed. Materialized views are always dropped and
+re-created, which the preview marks as destructive.
+
+### D32: Table triggers are designed in the trigger designer (Phase 4)
+
+The table designer's Triggers tab lists triggers and links to the trigger designer instead of
+editing bodies inline. A PostgreSQL trigger is two objects (a trigger function and the trigger), and
+one editor for both avoids two diverging copies. Existing indexes open their table's Indexes tab;
+the standalone index designer is for new indexes.
+
+### D33: Privilege matrix rows (Phase 4)
+
+Grants are grouped by target (level + database/schema/object/column/signature); each row has a
+checkbox per privilege the engine offers at that level (`driver.privileges`) and one grant-option
+flag. Saving diffs the matrix against the grants read from the server into REVOKE, REVOKE GRANT
+OPTION and GRANT batches; any REVOKE makes the plan destructive (confirmation). Only explicit grants
+are listed: owners' implicit rights and PUBLIC grants are not shown.
+
+### D34: Passwords in designer SQL (Phase 4)
+
+`CREATE/ALTER USER … IDENTIFIED BY` / `PASSWORD` needs the literal password. The server builds the
+real statements but replaces the password literal with `'********'` in everything it returns, logs
+or stores (preview, query history, DB error messages and failing statement). The password is never
+read back; leaving the field empty keeps the current one. The Docker seed grants `CREATE USER`,
+`SELECT ON mysql.*` and grant option on `shop`/`hr` to the test account so user management can be
+tested.

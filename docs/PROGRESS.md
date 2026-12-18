@@ -95,12 +95,24 @@ Legend: [x] done · [ ] to do · [~] partial
 - [x] Editing results of single-table SELECTs in the SQL editor (moved from Phase 2)
 - [x] Closing a tab with unapplied edits asks first
 
-## Phase 4: Designers
+## Phase 4: Designers ✅
 
-- [ ] Table designer (Fields, Indexes, FKs, Uniques, Checks, Triggers, Options, Comment, SQL Preview)
-- [ ] CREATE + minimal ALTER diff generation per engine
-- [ ] View, function/procedure, trigger, event, index, sequence designers
-- [ ] User & privilege manager
+- [x] Table designer (Fields, Indexes, FKs, Uniques, Checks, Triggers, Options, Comment, SQL Preview)
+      with a live SQL Preview tab, field properties panel, engine-aware type list and ⌘S
+- [x] CREATE + minimal ALTER diff generation per engine (`common/table-diff.ts`, `mysql/alter.ts`,
+      `postgres/alter.ts`): column renames, MySQL FIRST/AFTER reordering, PostgreSQL TYPE…USING,
+      identity, generated columns; destructive changes flagged
+- [x] View, function/procedure, trigger, event (MySQL), index, sequence designers; definitions read
+      back from the catalog (`getDefinition`)
+- [x] User & privilege manager: account / role attributes, limits, role membership, privilege matrix
+      (server, database, schema, table, column, routine, sequence levels) diffed into GRANT/REVOKE
+- [x] `POST /connections/:id/design` (preview → execute; transactional on PostgreSQL), plus
+      `/meta/definition` and `/meta/user`; new passwords are masked in previews, history and errors
+- [x] Navigator: Design / New / Rename / Truncate / Drop (all via SQL Preview, destructive ones need
+      the red Execute); object list gets Open / Design / New / Drop; toolbar Table, View, Function,
+      User and Other open object lists
+- [x] Tests: driver round-trips for every builder on MySQL, MariaDB and PostgreSQL; server route
+      tests (preview, confirmation, password masking, grants); 4 Playwright tests
 
 ## Phase 5: More engines
 
@@ -165,3 +177,10 @@ Legend: [x] done · [ ] to do · [~] partial
   `NO_BACKSLASH_ESCAPES` mode; PostgreSQL literals assume `standard_conforming_strings = on`
   (the default). Both are recorded in D25.
 - The PostgreSQL driver does not yet apply `timeoutMs` (row count uses it on MySQL only).
+- Designers: PostgreSQL `CREATE OR REPLACE VIEW` cannot remove or reorder view columns; the database
+  error explains it, and the user can drop and recreate (D31). Column order changes on PostgreSQL
+  tables are ignored with a warning. Partitioning is shown read-only.
+- The privilege matrix keeps one grant-option flag per target row; PostgreSQL grants with mixed
+  options on the same object are shown with the option set (D33).
+- MySQL user management needs `CREATE USER` and grant option on the target databases; the Docker
+  seed now grants these to `dbstudio` (re-create the containers, or apply them by hand, see D34).

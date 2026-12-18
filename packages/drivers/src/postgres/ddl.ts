@@ -1,8 +1,9 @@
+import { pgAlterTable } from './alter.js';
 import { NotSupportedError } from '../common/errors.js';
 import { quoteLiteral, typeWithSize } from '../common/sql.js';
 import type {
   ColumnDef,
-  DdlGenerator,
+  TableDdlGenerator,
   IndexDef,
   ObjectPath,
   ObjectRef,
@@ -26,8 +27,9 @@ export function pgQuoteIdent(name: string): string {
   return `"${name.replace(/"/g, '""')}"`;
 }
 
-const qualify = (ref: { schema?: string; name: string }) =>
+export const pgQualify = (ref: { schema?: string; name: string }) =>
   ref.schema ? `${pgQuoteIdent(ref.schema)}.${pgQuoteIdent(ref.name)}` : pgQuoteIdent(ref.name);
+const qualify = pgQualify;
 
 export function pgColumnSql(c: ColumnDef): string {
   const parts = [pgQuoteIdent(c.name), typeWithSize(c)];
@@ -51,7 +53,7 @@ function indexCols(idx: IndexDef): string {
     .join(', ');
 }
 
-export const pgDdl: DdlGenerator = {
+export const pgDdl: TableDdlGenerator = {
   quoteIdent: pgQuoteIdent,
   qualify,
 
@@ -86,8 +88,8 @@ export const pgDdl: DdlGenerator = {
     return out;
   },
 
-  buildAlterTable(_diff: TableDiff): string[] {
-    throw new NotSupportedError('ALTER TABLE generation (Phase 4)', 'postgres');
+  buildAlterTable(diff: TableDiff): string[] {
+    return pgAlterTable(diff);
   },
 
   buildDrop(ref: ObjectRef, opts = {}): string[] {

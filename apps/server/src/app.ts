@@ -1,6 +1,7 @@
 import { QueryRunner } from './services/query-runner.js';
 import { queryRoutes } from './routes/queries.js';
 import { dataRoutes } from './routes/data.js';
+import { designRoutes } from './routes/design.js';
 import Fastify, { type FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
@@ -117,6 +118,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(adminRoutes);
       await api.register(queryRoutes);
       await api.register(dataRoutes);
+      await api.register(designRoutes);
       api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: '/api' },

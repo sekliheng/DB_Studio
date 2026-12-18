@@ -2,9 +2,11 @@
 -- file stays small. big_events has 1,000,000 rows for grid/paging tests.
 CREATE DATABASE IF NOT EXISTS shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE IF NOT EXISTS hr CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-GRANT ALL PRIVILEGES ON shop.* TO 'dbstudio'@'%';
-GRANT ALL PRIVILEGES ON hr.* TO 'dbstudio'@'%';
-GRANT PROCESS ON *.* TO 'dbstudio'@'%';
+GRANT ALL PRIVILEGES ON shop.* TO 'dbstudio'@'%' WITH GRANT OPTION;
+GRANT ALL PRIVILEGES ON hr.* TO 'dbstudio'@'%' WITH GRANT OPTION;
+-- The user & privilege manager needs to create accounts and read the grant tables.
+GRANT PROCESS, CREATE USER ON *.* TO 'dbstudio'@'%';
+GRANT SELECT ON mysql.* TO 'dbstudio'@'%';
 FLUSH PRIVILEGES;
 USE shop;
 

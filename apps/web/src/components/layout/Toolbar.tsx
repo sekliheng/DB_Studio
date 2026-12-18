@@ -20,6 +20,17 @@ import { useMe } from '@/features/auth/hooks';
 import { useNavigator } from '@/stores/navigator';
 import { openQueryTab } from '@/features/query/actions';
 import { selectionTarget } from '@/features/navigator/selection';
+import { openObjectList } from '@/features/navigator/actions';
+import { useCapabilities, useConnections } from '@/features/connections/api';
+import { toast } from '@/lib/toast';
+import i18n from '@/i18n';
+import type { ObjectType } from '@dbstudio/shared';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { UserMenu } from './UserMenu';
 
 interface ToolbarItem {
@@ -27,6 +38,8 @@ interface ToolbarItem {
   icon: LucideIcon;
   /** Phase that delivers this tool; shown in the tooltip until then. */
   phase: number;
+  /** Object types offered in a dropdown instead of one action. */
+  menu?: ObjectType[];
 }
 
 /** Tools that already work. Each returns its click handler, or null when the user may not use it. */
@@ -35,8 +48,34 @@ function useActions(): Record<string, (() => void) | null> {
   const { data: me } = useMe();
   const canWrite = me ? hasRole(me.role, 'developer') : false;
   const newQuery = () => openQueryTab(selectionTarget(useNavigator.getState().selection));
+  const conns = useConnections();
+  /** Object list of `type` for the database / schema selected in the navigator. */
+  const list = (type: ObjectType) => () => {
+    const target = selectionTarget(useNavigator.getState().selection);
+    const conn = conns.data?.connections.find((c) => c.id === target.connectionId);
+    const serverLevel = type === 'user' || type === 'role';
+    if (!conn || (!serverLevel && !target.database && !target.schema)) {
+      toast.error(i18n.t(serverLevel ? 'toolbar.selectConnection' : 'toolbar.selectDatabase'));
+      return;
+    }
+    openObjectList(
+      conn.id,
+      conn.name,
+      serverLevel ? {} : { database: target.database, schema: target.schema },
+      type,
+    );
+  };
   return {
     connection: canWrite ? () => setDialog({ kind: 'connection' }) : null,
+    table: list('table'),
+    view: list('view'),
+    function: list('function'),
+    user: list('user'),
+    ...Object.fromEntries(
+      (
+        ['procedure', 'trigger', 'event', 'sequence', 'materializedView', 'index'] as ObjectType[]
+      ).map((type) => [`list:${type}`, list(type)]),
+    ),
     newQuery,
     query: () =>
       openQueryTab({ ...selectionTarget(useNavigator.getState().selection), side: 'saved' }),
@@ -50,7 +89,12 @@ const ITEMS: ToolbarItem[] = [
   { key: 'view', icon: Eye, phase: 4 },
   { key: 'function', icon: Braces, phase: 4 },
   { key: 'user', icon: UserRound, phase: 4 },
-  { key: 'other', icon: Shapes, phase: 4 },
+  {
+    key: 'other',
+    icon: Shapes,
+    phase: 4,
+    menu: ['procedure', 'trigger', 'event', 'sequence', 'materializedView', 'index'],
+  },
   { key: 'query', icon: FileCode2, phase: 2 },
   { key: 'backup', icon: HardDriveDownload, phase: 7 },
   { key: 'automation', icon: CalendarClock, phase: 9 },
@@ -61,6 +105,13 @@ const ITEMS: ToolbarItem[] = [
 export function Toolbar() {
   const { t } = useTranslation();
   const actions = useActions();
+  // "Other" offers only the object types the selected connection's engine has.
+  const selection = useNavigator((s) => s.selection);
+  const conns = useConnections();
+  const selConn = conns.data?.connections.find(
+    (c) => c.id === selectionTarget(selection).connectionId,
+  );
+  const caps = useCapabilities(selConn?.engine);
   return (
     <header
       className="flex h-14 shrink-0 items-center gap-1 border-b bg-panel px-2"
@@ -84,7 +135,30 @@ export function Toolbar() {
         <span className="text-sm font-semibold">{t('app.name')}</span>
       </div>
       <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
-        {ITEMS.map(({ key, icon: Icon, phase }) => {
+        {ITEMS.map(({ key, icon: Icon, phase, menu }) => {
+          if (menu)
+            return (
+              <DropdownMenu key={key}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[11px] text-foreground hover:bg-accent"
+                  >
+                    <Icon className="size-5" strokeWidth={1.6} />
+                    {t(`toolbar.${key}`)}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  {menu
+                    .filter((type) => !caps || caps.objectTypes.includes(type))
+                    .map((type) => (
+                      <DropdownMenuItem key={type} onSelect={() => actions[`list:${type}`]?.()}>
+                        {t(`objectTypes.${type}`)}
+                      </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
           const action = actions[key];
           if (action)
             return (

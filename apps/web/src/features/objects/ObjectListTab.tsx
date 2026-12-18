@@ -1,14 +1,28 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid, List, RefreshCw, Rows3, Search } from 'lucide-react';
+import {
+  LayoutGrid,
+  List,
+  PencilRuler,
+  Plus,
+  RefreshCw,
+  Rows3,
+  Search,
+  Sheet,
+  Trash2,
+} from 'lucide-react';
 import type { ObjectPath, ObjectSummary, ObjectType } from '@dbstudio/shared';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { cn } from '@/lib/utils';
 import { formatBytes, formatCount } from '@/lib/format';
 import { useNavigator } from '@/stores/navigator';
-import { useObjects } from '@/features/connections/api';
 import { OBJECT_ICONS } from '@/features/navigator/icons';
+import { useConnection, useObjects } from '@/features/connections/api';
+import { DATA_OBJECT_TYPES, openTableData } from '@/features/navigator/actions';
+import { designerKindFor, openDesigner, openNewDesigner } from '@/features/designers/actions';
+import { useObjectCommands } from '@/features/designers/ObjectCommands';
+import type { PublicConnection } from '@dbstudio/shared';
 
 type Mode = 'grid' | 'list' | 'detail';
 
@@ -33,7 +47,6 @@ export function ObjectListTab({ state }: { state: ObjectListState }) {
   const select = useNavigator((s) => s.select);
   const selectedId = useNavigator((s) => s.selectedNodeId);
   const Icon = OBJECT_ICONS[state.type];
-
   const rows = useMemo(() => {
     const list = (objects.data ?? []).filter((o) =>
       o.name.toLowerCase().includes(filter.toLowerCase()),
@@ -53,6 +66,12 @@ export function ObjectListTab({ state }: { state: ObjectListState }) {
     `list:${state.connectionId}:${o.schema ?? o.database}:${o.parent ?? ''}.${o.name}(${o.signature ?? ''})`;
   const pick = (o: ObjectSummary) =>
     select(nodeId(o), { kind: 'object', connectionId: state.connectionId, object: o });
+  const conn = useConnection(state.connectionId);
+  const selected = rows.find((o) => nodeId(o) === selectedId);
+  const open = (o: ObjectSummary) => {
+    if (DATA_OBJECT_TYPES.includes(o.type)) openTableData(state.connectionId, o);
+    else openDesigner(state.connectionId, o);
+  };
 
   const header = (key: keyof ObjectSummary, label: string, align?: 'right') => (
     <th
@@ -84,6 +103,7 @@ export function ObjectListTab({ state }: { state: ObjectListState }) {
         <span className="text-xs text-muted-foreground">
           {t('objects.count', { count: rows.length })}
         </span>
+        {conn && <ListCommands conn={conn} state={state} selected={selected} onOpen={open} />}
         <div
           className="ml-auto flex items-center gap-0.5"
           role="radiogroup"
@@ -143,6 +163,7 @@ export function ObjectListTab({ state }: { state: ObjectListState }) {
                     selectedId === nodeId(o) ? 'bg-accent' : 'hover:bg-muted',
                   )}
                   onClick={() => pick(o)}
+                  onDoubleClick={() => open(o)}
                 >
                   <td className="px-3 py-1">
                     <span className="inline-flex items-center gap-1.5">
@@ -181,6 +202,7 @@ export function ObjectListTab({ state }: { state: ObjectListState }) {
                 key={nodeId(o)}
                 type="button"
                 onClick={() => pick(o)}
+                onDoubleClick={() => open(o)}
                 title={o.comment ?? o.name}
                 className={cn(
                   'flex w-full items-center rounded text-left text-xs',
@@ -201,6 +223,63 @@ export function ObjectListTab({ state }: { state: ObjectListState }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function ListCommands({
+  conn,
+  state,
+  selected,
+  onOpen,
+}: {
+  conn: PublicConnection;
+  state: ObjectListState;
+  selected: ObjectSummary | undefined;
+  onOpen(o: ObjectSummary): void;
+}) {
+  const { t } = useTranslation();
+  const designable = Boolean(designerKindFor(state.type));
+  const cmd = useObjectCommands(conn, selected ?? { type: state.type, name: '' });
+  return (
+    <div className="flex items-center gap-0.5 border-l pl-2">
+      {DATA_OBJECT_TYPES.includes(state.type) && (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!selected}
+          onClick={() => selected && onOpen(selected)}
+        >
+          <Sheet /> {t('objects.open')}
+        </Button>
+      )}
+      {designable && (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!selected}
+          onClick={() => selected && openDesigner(conn.id, selected)}
+        >
+          <PencilRuler /> {t('navigator.design')}
+        </Button>
+      )}
+      {designable && cmd.canWrite && (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() =>
+            openNewDesigner(conn.id, state.type, { database: state.database, schema: state.schema })
+          }
+        >
+          <Plus /> {t('objects.new')}
+        </Button>
+      )}
+      {cmd.canWrite && (
+        <Button size="sm" variant="ghost" disabled={!selected} onClick={cmd.drop}>
+          <Trash2 /> {t('objects.drop')}
+        </Button>
+      )}
+      {cmd.dialogs}
     </div>
   );
 }

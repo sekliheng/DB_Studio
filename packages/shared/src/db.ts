@@ -57,6 +57,10 @@ export interface DriverCapabilities {
   killProcess: boolean;
   serverVariables: boolean;
   userManagement: boolean;
+  /** Can ALTER TABLE move a column (MySQL FIRST/AFTER)? */
+  columnReorder: boolean;
+  /** Column types offered by the table designer. */
+  dataTypes: string[];
   nativeDumpTool?: 'mysqldump' | 'pg_dump';
 }
 

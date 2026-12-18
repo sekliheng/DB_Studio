@@ -11,6 +11,9 @@ export class ApiRequestError extends Error {
   get code(): string {
     return this.body.code;
   }
+  get dbError() {
+    return this.body.dbError;
+  }
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';

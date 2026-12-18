@@ -15,9 +15,16 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
-    "@dbstudio/shared": "workspace:*"
+    "@dbstudio/shared": "workspace:*",
+    "mysql2": "^3.27.0",
+    "pg": "^8.23.1",
+    "pg-query-stream": "^4.17.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
   }
 }

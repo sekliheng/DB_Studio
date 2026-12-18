@@ -19,7 +19,8 @@
     "db:up": "docker compose -f docker/docker-compose.yml up -d",
     "db:up:all": "docker compose -f docker/docker-compose.yml --profile heavy up -d",
     "db:down": "docker compose -f docker/docker-compose.yml --profile heavy down",
-    "check": "bash scripts/ci.sh"
+    "check": "bash scripts/ci.sh",
+    "test:integration": "turbo run test:integration --concurrency=1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,5 +1,8 @@
 {
-  "app": { "name": "DBStudio Web", "tagline": "Database management in your browser" },
+  "app": {
+    "name": "DBStudio Web",
+    "tagline": "Database management in your browser"
+  },
   "auth": {
     "signIn": "Sign in",
     "signingIn": "Signing in…",
@@ -35,15 +38,37 @@
     "title": "Connections",
     "filter": "Filter connections",
     "empty": "No connections yet",
-    "emptyHint": "Connection management arrives in Phase 1."
+    "emptyHint": "Create a connection to browse a database.",
+    "enterPassword": "Enter password",
+    "prod": "PROD",
+    "ro": "RO",
+    "openConnection": "Open connection",
+    "closeConnection": "Close connection",
+    "editConnection": "Edit connection…",
+    "duplicateConnection": "Duplicate connection",
+    "connectionInfo": "Connection info",
+    "deleteConnection": "Delete connection",
+    "deleteConnectionConfirm": "Delete the connection “{{name}}”? Saved credentials are removed too. The database itself is not touched.",
+    "copyName": "Copy name",
+    "nameCopied": "Name copied",
+    "copyDDL": "Copy DDL",
+    "ddlCopied": "DDL copied",
+    "openList": "Open object list",
+    "noObjects": "(empty)",
+    "newConnection": "New connection",
+    "newGroup": "New group",
+    "renameGroup": "Rename group",
+    "deleteGroup": "Delete group",
+    "deleteGroupConfirm": "Delete the group “{{name}}”? Its connections move to the top level.",
+    "groupName": "Group name"
   },
   "workspace": {
     "welcome": "Welcome",
     "closeTab": "Close tab",
     "welcomeTitle": "Welcome to DBStudio Web",
-    "welcomeBody": "This is the Phase 0 foundation: authentication, roles, the workspace layout and theming. Connections, the navigator and the SQL editor arrive in the next phases.",
-    "nextSteps": "What's next",
-    "users": "Users"
+    "welcomeBody": "Create a connection to MySQL, MariaDB or PostgreSQL, then browse its databases, schemas and objects in the navigator on the left. Select an object to see its properties and DDL on the right.",
+    "users": "Users",
+    "settings": "Settings"
   },
   "infoPane": {
     "title": "Information",
@@ -56,10 +81,20 @@
   },
   "user": {
     "menu": "Account menu",
-    "role": { "admin": "Admin", "developer": "Developer", "viewer": "Viewer" },
-    "manageUsers": "Manage users"
+    "role": {
+      "admin": "Admin",
+      "developer": "Developer",
+      "viewer": "Viewer"
+    },
+    "manageUsers": "Manage users",
+    "settings": "Settings"
   },
-  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "admin": {
     "usersTitle": "Users",
     "email": "Email",
@@ -68,5 +103,167 @@
     "created": "Created",
     "you": "you"
   },
-  "common": { "loading": "Loading…", "error": "Something went wrong", "retry": "Retry" }
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "refresh": "Refresh",
+    "copy": "Copy",
+    "copyFailed": "Could not copy to the clipboard",
+    "yes": "Yes",
+    "no": "No",
+    "close": "Close"
+  },
+  "errors": {
+    "code": "Error code"
+  },
+  "connection": {
+    "newTitle": "New connection",
+    "editTitle": "Edit connection",
+    "chooseEngine": "Choose a database engine",
+    "engineLater": "Coming later",
+    "tabs": {
+      "general": "General",
+      "advanced": "Advanced",
+      "ssl": "SSL",
+      "ssh": "SSH"
+    },
+    "uri": "Connection URI",
+    "uriHint": "Paste e.g. postgres://user@host:5432/db to fill in the fields",
+    "parse": "Fill in",
+    "name": "Connection name",
+    "color": "Color",
+    "group": "Group",
+    "noGroup": "(none)",
+    "filePath": "File path",
+    "host": "Host",
+    "port": "Port",
+    "username": "User name",
+    "password": "Password",
+    "savePassword": "Save password",
+    "database": "Database",
+    "databaseHint": "Optional. Leave empty to see all databases.",
+    "safety": "Safety",
+    "production": "Production connection (red band, confirm every change)",
+    "readOnly": "Read-only",
+    "connectTimeout": "Connect timeout (s)",
+    "queryTimeout": "Query timeout (s)",
+    "queryTimeoutHint": "0 means no limit",
+    "keepAlive": "Keep-alive interval (s)",
+    "encoding": "Encoding",
+    "initSql": "Initial SQL",
+    "initSqlHint": "Runs on every new session",
+    "sslMode": "SSL mode",
+    "ssl": {
+      "disable": "Disabled",
+      "prefer": "Prefer",
+      "require": "Require (no verification)",
+      "verify-ca": "Verify CA",
+      "verify-full": "Verify CA and host name"
+    },
+    "sslCa": "CA certificate",
+    "sslCert": "Client certificate",
+    "sslKey": "Client key",
+    "passphrase": "Passphrase",
+    "sshEnable": "Use SSH tunnel",
+    "sshHost": "SSH host",
+    "sshPort": "SSH port",
+    "sshAuth": "Authentication",
+    "sshAuthType": {
+      "password": "Password",
+      "key": "Private key"
+    },
+    "privateKey": "Private key",
+    "secretSaved": "Saved (hidden)",
+    "loadFile": "Load file…",
+    "clearSecret": "Clear",
+    "secretWillBeCleared": "Will be removed on save",
+    "test": "Test connection",
+    "testOk": "Connected: {{version}} ({{ms}} ms)",
+    "passwordTitle": "Password required",
+    "passwordFor": "Enter the password for {{user}}@{{host}}. It is kept in server memory for this session only.",
+    "connect": "Connect"
+  },
+  "importExport": {
+    "title": "Import / export connections",
+    "description": "The file is encrypted with a passphrase you choose.",
+    "export": "Export",
+    "import": "Import",
+    "includeSecrets": "Include saved passwords and keys",
+    "passphrase": "Passphrase",
+    "passphraseHint": "At least 8 characters",
+    "download": "Download file",
+    "file": "File",
+    "chooseFile": "Choose file…",
+    "fileChosen": "File loaded",
+    "badFile": "This is not a DBStudio connections file.",
+    "imported_one": "Imported {{count}} connection",
+    "imported_other": "Imported {{count}} connections"
+  },
+  "objectTypes": {
+    "table": "Tables",
+    "view": "Views",
+    "materializedView": "Materialized Views",
+    "function": "Functions",
+    "procedure": "Procedures",
+    "trigger": "Triggers",
+    "event": "Events",
+    "sequence": "Sequences",
+    "index": "Indexes",
+    "package": "Packages",
+    "synonym": "Synonyms",
+    "user": "Users",
+    "role": "Roles",
+    "collection": "Collections",
+    "key": "Keys"
+  },
+  "objects": {
+    "filter": "Filter objects",
+    "count_one": "{{count}} object",
+    "count_other": "{{count}} objects",
+    "viewMode": "View mode",
+    "mode": {
+      "grid": "Icons",
+      "list": "List",
+      "detail": "Details"
+    }
+  },
+  "info": {
+    "general": "General",
+    "columns": "Columns",
+    "ddl": "DDL",
+    "name": "Name",
+    "type": "Type",
+    "schema": "Schema",
+    "table": "Table",
+    "arguments": "Arguments",
+    "rows": "Rows",
+    "size": "Size",
+    "engine": "Engine",
+    "comment": "Comment",
+    "created": "Created",
+    "updated": "Updated",
+    "null": "Null",
+    "server": "Server",
+    "version": "Version",
+    "uptime": "Uptime",
+    "charset": "Character set",
+    "collation": "Collation",
+    "currentUser": "Current user",
+    "openToSee": "Open the connection to see server details.",
+    "productionNote": "Production connection: every change asks for confirmation.",
+    "ssl": "SSL",
+    "ssh": "SSH tunnel"
+  },
+  "settings": {
+    "networkTitle": "Network policy",
+    "networkBody": "Controls which hosts the server may connect to. Enter IP addresses or CIDR ranges, one per line. Blocked ranges always win. If the allow list is empty, every host that is not blocked is allowed.",
+    "block": "Blocked ranges",
+    "allow": "Allowed ranges",
+    "allowPlaceholder": "Empty: allow all",
+    "saved": "Settings saved"
+  }
 }

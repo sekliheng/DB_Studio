@@ -1,8 +1,10 @@
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels';
 import { Workspace } from '@/features/workspace/Workspace';
 import { useServerSocket } from '@/lib/useServerSocket';
-import { InfoPane } from './InfoPane';
-import { Navigator } from './Navigator';
+import { InfoPane } from '@/features/info/InfoPane';
+import { Navigator } from '@/features/navigator/Navigator';
+import { DialogHost } from '@/features/connections/DialogHost';
+import { Toaster } from '@/components/Toaster';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 
@@ -45,6 +47,8 @@ export function AppShell() {
         </Panel>
       </Group>
       <StatusBar socket={socket} />
+      <DialogHost />
+      <Toaster />
     </div>
   );
 }

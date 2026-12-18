@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LogOut, Monitor, Moon, Sun, Users } from 'lucide-react';
+import { LogOut, Monitor, Moon, Settings, Sun, Users } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { hasRole } from '@dbstudio/shared';
 import {
@@ -72,10 +72,23 @@ export function UserMenu() {
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onSelect={() =>
-                openTab({ kind: 'admin-users', title: 'workspace.users' }, { singleton: true })
+                openTab(
+                  { kind: 'admin-users', title: 'workspace.users', translate: true },
+                  { singleton: true },
+                )
               }
             >
               <Users /> {t('user.manageUsers')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() =>
+                openTab(
+                  { kind: 'admin-settings', title: 'workspace.settings', translate: true },
+                  { singleton: true },
+                )
+              }
+            >
+              <Settings /> {t('user.settings')}
             </DropdownMenuItem>
           </>
         )}

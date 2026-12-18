@@ -1,9 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { Home, Users, X } from 'lucide-react';
+import { FolderOpen, Home, Settings, Users, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type TabKind } from '@/stores/workspace';
 
-const ICONS: Record<TabKind, typeof Home> = { welcome: Home, 'admin-users': Users };
+const ICONS: Record<TabKind, typeof Home> = {
+  welcome: Home,
+  'admin-users': Users,
+  'admin-settings': Settings,
+  objects: FolderOpen,
+};
 
 export function TabBar() {
   const { t } = useTranslation();
@@ -34,7 +39,9 @@ export function TabBar() {
             )}
           >
             <Icon className="size-3.5 shrink-0" />
-            <span className="truncate">{t(tab.title)}</span>
+            <span className="truncate" title={tab.translate ? undefined : tab.title}>
+              {tab.translate ? t(tab.title) : tab.title}
+            </span>
             <button
               type="button"
               aria-label={t('workspace.closeTab')}

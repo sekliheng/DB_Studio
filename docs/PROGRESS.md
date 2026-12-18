@@ -6,7 +6,7 @@ Legend: [x] done · [ ] to do · [~] partial
 
 - [x] pnpm + Turborepo monorepo (`apps/web`, `apps/server`, `apps/worker`, `packages/shared|drivers|sql-tools`)
 - [x] TypeScript strict everywhere (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`)
-- [x] ESLint 10 flat config + typescript-eslint + react-hooks; Prettier; `pnpm ci` script
+- [x] ESLint 10 flat config + typescript-eslint + react-hooks; Prettier; `pnpm check` script
 - [x] Docker test DBs with seed data: MySQL 8.4, MariaDB 11.4, PostgreSQL 16, MongoDB 7, Redis 7 (core);
       SQL Server 2022, Oracle 23ai Free (`heavy` profile). Every SQL engine has the `shop` schema plus 1M-row `big_events`.
       All seven verified seeded on 2026-12-18.
@@ -25,20 +25,29 @@ Legend: [x] done · [ ] to do · [~] partial
 - [x] OpenAPI document at `/api/openapi.json`
 - [x] Tests: 27 unit/integration (Vitest) + 5 Playwright e2e; full gate via `pnpm check`
 
-## Phase 1: Connections & navigator
+## Phase 1: Connections & navigator ✅
 
-- [ ] MySQL adapter (`mysql2`) + PostgreSQL adapter (`pg`, `pg-query-stream`) implementing `DatabaseDriver`
-- [ ] Driver integration tests against Docker DBs (MySQL, MariaDB-as-MySQL, Postgres)
-- [ ] Connections table (encrypted secrets, groups, colors, production flag, read-only), CRUD API
-- [ ] Test connection with readable errors; URI paste & parse; duplicate; import/export (encrypted JSON)
-- [ ] Network policy (admin allow/block CIDRs, metadata IPs blocked by default) + connect rate limit
-- [ ] Session pool (user × connection × session key), idle timeout, keep-alive
-- [ ] SSH tunnel (password / key + passphrase); SSL (CA/cert/key upload)
-- [ ] Connection dialog (General / Advanced / SSL / SSH tabs)
-- [ ] Navigator tree, lazy loaded, filter, context menus (Open, Refresh, Copy DDL, …)
-- [ ] Object list view (grid/list/detail) with row counts, size, comment
-- [ ] Info pane: properties + DDL viewer; connection info (version, uptime, charset)
-- [ ] E2E: create connection → browse tree → view DDL
+- [x] MySQL adapter (`mysql2`, also used for MariaDB with flavor-specific differences) and PostgreSQL
+      adapter (`pg`): server info, databases/schemas/objects for every object type, table structure, DDL
+- [x] Driver integration tests against Docker MySQL, MariaDB and Postgres (29 tests)
+- [x] Connections table with AES-256-GCM secrets (AAD = connection id), groups, colors, drag-and-drop
+      ordering, production flag, read-only; CRUD + duplicate API; secrets never returned (`has…` flags only)
+- [x] Test connection with readable errors (DB code + message); URI paste & parse; import/export as a
+      passphrase-encrypted file (scrypt + AES-GCM), secrets optional
+- [x] Network policy (admin allow/block CIDRs; cloud metadata ranges blocked by default; DNS resolved
+      once and the checked IP is what we connect to) + test-connection rate limit; admin Settings tab
+- [x] Session pool keyed by user × connection × session key (× database for engines whose sessions
+      are database-scoped), idle reaper, one automatic reconnect on lost connections; unsaved
+      passwords held in memory only
+- [x] SSH tunnel (password or key + passphrase) via `ssh2`; SSL modes disable/prefer/require/verify-ca/
+      verify-full with CA/cert/key upload (SNI set when connecting by resolved IP)
+- [x] Connection dialog (General / Advanced / SSL / SSH tabs), password prompt for unsaved passwords
+- [x] Navigator tree, lazy loaded, filter, context menus (open/close, edit, duplicate, info, refresh,
+      delete with confirmation, copy name, copy DDL, open object list)
+- [x] Object list view (icons/list/details) with row counts, size, engine, comment, sortable columns
+- [x] Info pane: object properties, columns, DDL viewer with copy; connection info (version, uptime,
+      charset, collation, current user)
+- [x] Tests: 47 unit, 35 integration (drivers + server incl. SSH tunnel and reconnect), 10 Playwright e2e
 
 ## Phase 2: SQL editor
 
@@ -115,3 +124,8 @@ Legend: [x] done · [ ] to do · [~] partial
 - Running every database at once needs about 8 GB of Docker memory. With the default 4 GB, run the
   core set, or stop it before starting the `heavy` profile.
 - Toolbar buttons for future phases are shown disabled with a "Coming in phase N" tooltip.
+- Phase 1 leaves for later: streaming and explain in the drivers (Phase 2), `buildAlterTable` (Phase 4),
+  zod response schemas for the metadata routes (they validate params and query only).
+- SSH tunnels are opened per pooled session rather than shared per connection; fine at current scale.
+- Viewers can browse connections shared with them later (Phase 10), but cannot create connections.
+- Only connections are drag-and-drop reorderable; groups keep alphabetical order.

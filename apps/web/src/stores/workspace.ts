@@ -2,12 +2,14 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 /** Each feature adds its own tab kind (query, table-data, designer, …) in later phases. */
-export type TabKind = 'welcome' | 'admin-users';
+export type TabKind = 'welcome' | 'admin-users' | 'admin-settings' | 'objects';
 
 export interface WorkspaceTab {
   id: string;
   kind: TabKind;
+  /** An i18n key when `translate` is true, else literal text (e.g. an object name). */
   title: string;
+  translate?: boolean;
   /** Feature-specific state needed to restore the tab after reload. */
   state?: Record<string, unknown>;
 }
@@ -22,7 +24,12 @@ interface WorkspaceState {
   reset(): void;
 }
 
-const WELCOME: WorkspaceTab = { id: 'welcome', kind: 'welcome', title: 'workspace.welcome' };
+const WELCOME: WorkspaceTab = {
+  id: 'welcome',
+  kind: 'welcome',
+  title: 'workspace.welcome',
+  translate: true,
+};
 
 /**
  * Open tabs survive reloads ("workspace restore"). The storage key is per user, set by
@@ -34,12 +41,14 @@ export const useWorkspace = create<WorkspaceState>()(
       tabs: [WELCOME],
       activeId: WELCOME.id,
       openTab(tab, opts) {
-        if (opts?.singleton) {
-          const existing = get().tabs.find((t) => t.kind === tab.kind);
-          if (existing) {
-            set({ activeId: existing.id });
-            return existing.id;
-          }
+        const existing = opts?.singleton
+          ? get().tabs.find((t) => t.kind === tab.kind)
+          : tab.id
+            ? get().tabs.find((t) => t.id === tab.id)
+            : undefined;
+        if (existing) {
+          set({ activeId: existing.id });
+          return existing.id;
         }
         const id = tab.id ?? `${tab.kind}-${crypto.randomUUID().slice(0, 8)}`;
         set((s) => ({ tabs: [...s.tabs, { ...tab, id }], activeId: id }));
@@ -58,7 +67,17 @@ export const useWorkspace = create<WorkspaceState>()(
       activate: (id) => set({ activeId: id }),
       reset: () => set({ tabs: [WELCOME], activeId: WELCOME.id }),
     }),
-    { name: 'dbs-workspace:anonymous', version: 1, skipHydration: true },
+    {
+      name: 'dbs-workspace:anonymous',
+      version: 2,
+      skipHydration: true,
+      // v1 tabs had no translate flag; all of them used i18n keys.
+      migrate: (persisted, version) => {
+        const s = persisted as Pick<WorkspaceState, 'tabs' | 'activeId'>;
+        if (version < 2) s.tabs = s.tabs.map((t) => ({ ...t, translate: true }));
+        return s as WorkspaceState;
+      },
+    },
   ),
 );
 

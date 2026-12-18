@@ -14,7 +14,10 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
+import { hasRole } from '@dbstudio/shared';
 import { Tooltip } from '@/components/ui/tooltip';
+import { useMe } from '@/features/auth/hooks';
+import { useNavigator } from '@/stores/navigator';
 import { UserMenu } from './UserMenu';
 
 interface ToolbarItem {
@@ -22,6 +25,14 @@ interface ToolbarItem {
   icon: LucideIcon;
   /** Phase that delivers this tool; shown in the tooltip until then. */
   phase: number;
+}
+
+/** Tools that already work. Each returns its click handler, or null when the user may not use it. */
+function useActions(): Record<string, (() => void) | null> {
+  const setDialog = useNavigator((s) => s.setDialog);
+  const { data: me } = useMe();
+  const canWrite = me ? hasRole(me.role, 'developer') : false;
+  return { connection: canWrite ? () => setDialog({ kind: 'connection' }) : null };
 }
 
 const ITEMS: ToolbarItem[] = [
@@ -41,6 +52,7 @@ const ITEMS: ToolbarItem[] = [
 
 export function Toolbar() {
   const { t } = useTranslation();
+  const actions = useActions();
   return (
     <header
       className="flex h-14 shrink-0 items-center gap-1 border-b bg-panel px-2"
@@ -64,21 +76,36 @@ export function Toolbar() {
         <span className="text-sm font-semibold">{t('app.name')}</span>
       </div>
       <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
-        {ITEMS.map(({ key, icon: Icon, phase }) => (
-          <Tooltip key={key} content={t('toolbar.comingIn', { phase })}>
-            {/* span wrapper so the tooltip still works on a disabled button */}
-            <span tabIndex={0} className="rounded-md">
+        {ITEMS.map(({ key, icon: Icon, phase }) => {
+          const action = actions[key];
+          if (action)
+            return (
               <button
+                key={key}
                 type="button"
-                disabled
-                className="flex h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[11px] text-muted-foreground disabled:opacity-60"
+                onClick={action}
+                className="flex h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[11px] text-foreground hover:bg-accent"
               >
                 <Icon className="size-5" strokeWidth={1.6} />
                 {t(`toolbar.${key}`)}
               </button>
-            </span>
-          </Tooltip>
-        ))}
+            );
+          return (
+            <Tooltip key={key} content={t('toolbar.comingIn', { phase })}>
+              {/* span wrapper so the tooltip still works on a disabled button */}
+              <span tabIndex={0} className="rounded-md">
+                <button
+                  type="button"
+                  disabled
+                  className="flex h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[11px] text-muted-foreground disabled:opacity-60"
+                >
+                  <Icon className="size-5" strokeWidth={1.6} />
+                  {t(`toolbar.${key}`)}
+                </button>
+              </span>
+            </Tooltip>
+          );
+        })}
       </nav>
       <UserMenu />
     </header>

@@ -20,6 +20,13 @@ import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { userRoutes } from './routes/users.js';
 import { wsRoutes } from './ws/index.js';
+import { connectionRoutes } from './routes/connections.js';
+import { metaRoutes } from './routes/meta.js';
+import { adminRoutes } from './routes/admin.js';
+import { registerBuiltinDrivers } from '@dbstudio/drivers';
+import { ConnectionService } from './services/connections.js';
+import { NetworkPolicyService } from './services/network.js';
+import { SessionPool } from './services/pool.js';
 import { APP_VERSION } from './version.js';
 
 declare module 'fastify' {
@@ -29,6 +36,9 @@ declare module 'fastify' {
     db: AppDb;
     sessions: SessionStore;
     secrets: SecretBox;
+    connections: ConnectionService;
+    network: NetworkPolicyService;
+    pool: SessionPool;
   }
 }
 
@@ -64,8 +74,18 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   app.decorate('appDb', appDb);
   app.decorate('db', appDb.db);
   app.decorate('sessions', new SessionStore(appDb.db, config.SESSION_TTL_HOURS * 3600_000));
-  app.decorate('secrets', new SecretBox(config.APP_MASTER_KEY));
-  app.addHook('onClose', async () => appDb.close());
+  const secrets = new SecretBox(config.APP_MASTER_KEY);
+  app.decorate('secrets', secrets);
+  registerBuiltinDrivers();
+  const connectionService = new ConnectionService(appDb.db, secrets);
+  const network = new NetworkPolicyService(appDb.db);
+  app.decorate('connections', connectionService);
+  app.decorate('network', network);
+  app.decorate('pool', new SessionPool({ connections: connectionService, network, log: app.log }));
+  app.addHook('onClose', async () => {
+    await app.pool.closeAll();
+    await appDb.close();
+  });
 
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(cookie);
@@ -83,6 +103,9 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(healthRoutes);
       await api.register(authRoutes);
       await api.register(userRoutes);
+      await api.register(connectionRoutes);
+      await api.register(metaRoutes);
+      await api.register(adminRoutes);
       api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: '/api' },

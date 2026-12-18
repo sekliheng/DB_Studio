@@ -1,11 +1,15 @@
-import { useWorkspace, type TabKind } from '@/stores/workspace';
+import { useWorkspace, type TabKind, type WorkspaceTab } from '@/stores/workspace';
 import { UsersTab } from '@/features/admin/UsersTab';
+import { SettingsTab } from '@/features/admin/SettingsTab';
+import { ObjectListTab, type ObjectListState } from '@/features/objects/ObjectListTab';
 import { TabBar } from './TabBar';
 import { WelcomeTab } from './WelcomeTab';
 
-const VIEWS: Record<TabKind, () => React.JSX.Element> = {
+const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
   'admin-users': UsersTab,
+  'admin-settings': SettingsTab,
+  objects: ({ tab }) => <ObjectListTab state={tab.state as unknown as ObjectListState} />,
 };
 
 export function Workspace() {
@@ -18,7 +22,7 @@ export function Workspace() {
     <section className="flex h-full flex-col bg-background">
       <TabBar />
       <div role="tabpanel" className="min-h-0 flex-1 overflow-auto">
-        {View && <View />}
+        {View && active && <View key={active.id} tab={active} />}
       </div>
     </section>
   );

@@ -31,5 +31,12 @@ export const ERROR_CODES = {
   REGISTRATION_CLOSED: 'REGISTRATION_CLOSED',
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   INTERNAL: 'INTERNAL_ERROR',
+  /** A database returned an error; see `dbError`. */
+  DB_ERROR: 'DB_ERROR',
+  /** The connection does not save its password; ask the user and call /open. */
+  PASSWORD_REQUIRED: 'PASSWORD_REQUIRED',
+  /** Target host is refused by the admin network policy. */
+  NETWORK_BLOCKED: 'NETWORK_BLOCKED',
+  NOT_SUPPORTED: 'NOT_SUPPORTED',
 } as const;
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

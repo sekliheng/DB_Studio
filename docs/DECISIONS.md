@@ -68,3 +68,38 @@ configuration is needed.
 
 Tabs persist under `dbs-workspace:<userId>`. That is enough for "reopen my tabs after reload".
 Moving it server-side for cross-device restore is a Phase 10 collaboration item.
+
+### D12: Shared DB types live in `@dbstudio/shared` (Phase 1)
+
+`ObjectSummary`, `TableStructure`, `ServerInfo`, `QueryResult` and friends are part of the API
+contract, so they live in `packages/shared/src/db.ts`; `packages/drivers` re-exports them. The web app
+never imports the drivers package.
+
+### D13: Secret fields use undefined / null / string semantics (Phase 1)
+
+In connection create/update bodies a secret that is omitted keeps the stored value, `null` clears it,
+and a string replaces it. The API only ever returns `hasPassword`-style booleans.
+
+### D14: Resolve, check, then connect to the IP (Phase 1)
+
+The network policy resolves the host name once, checks every address against the allow/block lists
+and connects to the address it checked (with TLS SNI still set to the host name). This closes the DNS
+rebinding gap where a name resolves to a safe IP at check time and to a metadata IP at connect time.
+SSH tunnel targets are checked the same way.
+
+### D15: Postgres sessions are database-scoped (Phase 1)
+
+A Postgres connection cannot switch database, so the pool key includes the database for engines with
+`capabilities.databaseScopedSessions`. MySQL switches with `USE` on one session.
+
+### D16: Unsaved passwords are held in server memory per user (Phase 1)
+
+When "save password" is off the API returns `PASSWORD_REQUIRED`; the UI asks once and the server keeps
+the password in memory (keyed by user + connection) until logout, restart or connection close. It is
+never written to the app DB.
+
+### D17: Each driver session runs one statement at a time (Phase 1)
+
+The navigator fires several metadata requests at once. `PgSession` queues them itself (pg's implicit
+queue is deprecated); mysql2 queues per connection already. A cancel uses a separate connection, so it
+is never stuck behind the queue.

@@ -8,6 +8,10 @@ pnpm lint
 pnpm typecheck
 pnpm build
 pnpm test
+if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
+  # Needs the Docker test databases: pnpm db:up
+  pnpm test:integration
+fi
 if [[ "${SKIP_E2E:-}" != "1" ]]; then
   pnpm test:e2e
 fi

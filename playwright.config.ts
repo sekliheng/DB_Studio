@@ -32,7 +32,7 @@ export default defineConfig({
       },
     },
     {
-      command: `pnpm --filter @dbstudio/web exec vite --port ${WEB_PORT} --strictPort`,
+      command: `pnpm --filter @dbstudio/web exec vite --port ${WEB_PORT} --strictPort --bypass-lock`,
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,

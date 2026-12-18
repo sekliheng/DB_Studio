@@ -41,7 +41,10 @@ services:
       MYSQL_PASSWORD: dbstudio_pw
     command: ['--event-scheduler=ON', '--log-bin-trust-function-creators=1']
     ports: ['127.0.0.1:13306:3306']
-    volumes: ['./seed/mysql:/docker-entrypoint-initdb.d:ro', 'mysql:/var/lib/mysql']
+    volumes:
+      - './seed/mysql:/docker-entrypoint-initdb.d:ro'
+      - './seed/mysql-only/02-grants.sql:/docker-entrypoint-initdb.d/02-grants.sql:ro'
+      - 'mysql:/var/lib/mysql'
     healthcheck:
       test:
         [
@@ -111,6 +114,25 @@ services:
     volumes: ['./seed/redis:/seed:ro']
     entrypoint: ['sh', '/seed/seed.sh']
     restart: 'no'
+
+  # SSH bastion for tunnel tests: tunnel / tunnel_pw on 127.0.0.1:12222, can reach the DB containers.
+  sshd:
+    image: lscr.io/linuxserver/openssh-server:latest
+    environment:
+      USER_NAME: tunnel
+      USER_PASSWORD: tunnel_pw
+      PASSWORD_ACCESS: 'true'
+      DOCKER_MODS: linuxserver/mods:openssh-server-ssh-tunnel
+    ports: ['127.0.0.1:12222:2222']
+    healthcheck:
+      {
+        test:
+          [
+            'CMD-SHELL',
+            'grep -q "^AllowTcpForwarding yes" /config/sshd/sshd_config && nc -z localhost 2222',
+          ],
+        <<: *health,
+      }
 
   # ---------- heavy profile ----------
   mssql:

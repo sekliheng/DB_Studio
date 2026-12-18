@@ -167,11 +167,28 @@ Legend: [x] done · [ ] to do · [~] partial
   profiles reuse the uploaded file until it expires (24 h); progress has no total row count
   (counting large tables first would be slow); scheduling profiles comes with Phase 9
 
-## Phase 7: Sync & backup
+## Phase 7: Sync & backup ✅
 
-- [ ] Structure sync (diff engine in `sql-tools`), side-by-side DDL diff, deployment script
-- [ ] Data sync by PK with row-level diff
-- [ ] Backup/restore (native tools with fallback), storage dir or S3
+- [x] Structure sync: compare two databases/schemas of the same engine family (tables, views,
+      materialized views, routines, triggers, events, sequences); differences tree with checkboxes;
+      side-by-side DDL diff (shared `DiffViewer`); deployment script in dependency order with SQL
+      preview, confirmation for drops and data-losing changes, execute as a job or download (D47)
+- [x] Data sync by primary key between any two SQL connections: insert/update/delete counts per
+      table, row-level diff of the first 100 differences, sync script download, apply in batches
+      with per-statement error log; comparing never changes the target (D48)
+- [x] Backup & restore: gzipped SQL scripts made by the driver (unqualified, foreign keys and
+      sequence ownership after the tables), kept in the file store until deleted; Backups tab with
+      restore, download and delete; restore of chosen objects into the same or another
+      database/schema of the same engine, optional drop-first (D49)
+- [x] Saved profiles for structure sync, data sync and backups (Jobs tab)
+- [x] Fixes found on the way: SQLite trigger bodies were split at inner semicolons by the script
+      splitter (query editor and imports too); MySQL routine scripts get `DELIMITER` wrapping
+- [x] Tests: schema-compare and value-normalization unit tests; 17 integration tests (PostgreSQL,
+      MySQL, SQLite, SQL Server, Oracle); 3 Playwright tests
+- Known issues: no native `mysqldump`/`pg_dump` and no S3 storage yet (D49); structure sync needs
+  the same engine family (use Data Transfer across engines); PostgreSQL views whose column list
+  changes cannot be replaced in place (D29); SQL Server restores unqualified objects into the
+  login's default schema; data sync needs a primary key on the source table
 
 ## Phase 8: Modeling & visual query builder
 

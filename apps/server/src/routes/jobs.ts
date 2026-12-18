@@ -5,6 +5,7 @@ import { defaultTypeMap, fromGeneric } from '@dbstudio/drivers';
 import {
   ERROR_CODES,
   importInspectSchema,
+  JOB_KINDS,
   jobSpecSchema,
   MAX_UPLOAD_BYTES,
   saveProfileSchema,
@@ -207,7 +208,7 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
     '/profiles',
     {
       schema: {
-        querystring: z.object({ kind: z.enum(['export', 'import', 'transfer']).optional() }),
+        querystring: z.object({ kind: z.enum(JOB_KINDS).optional() }),
       },
     },
     async (req) => {

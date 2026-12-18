@@ -2,6 +2,14 @@ import { z } from 'zod';
 import type { ApiError } from './errors.js';
 import { columnDefSchema } from './design.js';
 import { filterNodeSchema, sortSchema } from './data.js';
+import {
+  backupSpecSchema,
+  dataSyncSpecSchema,
+  jobEndpointSchema,
+  restoreSpecSchema,
+  structureSyncSpecSchema,
+  type DataSyncResult,
+} from './sync.js';
 
 /* ------------------------------------------------------------------------------------------
  * Background jobs: export, import and data transfer. Jobs run on the server, report progress
@@ -13,7 +21,15 @@ const name = z.string().min(1).max(256);
 const optName = z.string().max(256).optional();
 const id = z.uuid();
 
-export const JOB_KINDS = ['export', 'import', 'transfer'] as const;
+export const JOB_KINDS = [
+  'export',
+  'import',
+  'transfer',
+  'structureSync',
+  'dataSync',
+  'backup',
+  'restore',
+] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
 export const JOB_STATUSES = [
@@ -238,7 +254,7 @@ export type ImportSpecInput = z.input<typeof importSpecSchema>;
 
 /* ---------------------------------------- transfer ---------------------------------------- */
 
-const endpointSchema = z.object({ connectionId: id, database: optName, schema: optName });
+const endpointSchema = jobEndpointSchema;
 
 export const transferSpecSchema = z.object({
   source: endpointSchema,
@@ -295,6 +311,10 @@ export const jobSpecSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('export'), spec: exportSpecSchema }),
   z.object({ kind: z.literal('import'), spec: importSpecSchema }),
   z.object({ kind: z.literal('transfer'), spec: transferSpecSchema }),
+  z.object({ kind: z.literal('structureSync'), spec: structureSyncSpecSchema }),
+  z.object({ kind: z.literal('dataSync'), spec: dataSyncSpecSchema }),
+  z.object({ kind: z.literal('backup'), spec: backupSpecSchema }),
+  z.object({ kind: z.literal('restore'), spec: restoreSpecSchema }),
 ]);
 export type JobSpec = z.infer<typeof jobSpecSchema>;
 
@@ -353,6 +373,13 @@ export interface JobSummary {
   file?: StoredFile;
   /** Saved profile this job was started from. */
   profileId?: string;
+  /** Kind-specific outcome: data sync counts and samples, the backup created. */
+  result?: JobResult;
+}
+
+export interface JobResult {
+  dataSync?: DataSyncResult;
+  backupId?: string;
 }
 
 export interface JobDetail extends JobSummary {

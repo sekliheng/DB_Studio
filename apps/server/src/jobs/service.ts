@@ -11,10 +11,10 @@ import {
   type JobKind,
   type JobLogEntry,
   type JobPreview,
+  type JobResult,
   type JobSpec,
   type JobStatus,
   type JobSummary,
-  type Role,
 } from '@dbstudio/shared';
 import type { AppDb } from '../db/client.js';
 import { files, jobs, type JobRow } from '../db/schema.js';
@@ -55,7 +55,7 @@ export interface JobServiceDeps {
 }
 
 /**
- * Runs export, import and transfer jobs inside the server process: a FIFO queue with bounded
+ * Runs export, import, transfer, sync, backup and restore jobs inside the server process: a FIFO queue with bounded
  * concurrency, progress as `update` events (forwarded over the WebSocket), and the job's state,
  * capped log and output file kept in the app DB. Jobs left running by a restart are marked
  * `interrupted`.
@@ -87,7 +87,8 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
   /** What the job would do, and whether it needs confirmation. */
   async preview(user: JobUser, job: JobSpec): Promise<JobPreview> {
     const exec = EXECUTORS[job.kind];
-    this.#checkRole(user.role, job.kind);
+    if (exec.writes(job.spec as never) && !hasRole(user.role, 'developer'))
+      throw new HttpError(403, ERROR_CODES.FORBIDDEN, 'Viewers can read data but not change it');
     // Previews use the connection's shared browsing session (no job session to close).
     return exec.preview(this.#context(user), job.spec as never);
   }
@@ -185,11 +186,6 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
 
   /* ---------------------------------------- internals ---------------------------------------- */
 
-  #checkRole(role: Role, kind: JobKind) {
-    if (kind !== 'export' && !hasRole(role, 'developer'))
-      throw new HttpError(403, ERROR_CODES.FORBIDDEN, 'Viewers can export data but not change it');
-  }
-
   async #row(ownerId: string, id: string): Promise<JobRow> {
     const [row] = await this.deps.db
       .select()
@@ -221,6 +217,7 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
       error: (row.error as ApiError['error'] | null) ?? undefined,
       file,
       profileId: row.profileId ?? undefined,
+      result: (row.result as JobResult | null) ?? undefined,
     };
   }
 
@@ -273,6 +270,7 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
       signal: a?.abort.signal ?? new AbortController().signal,
       files: deps.files,
       connections: deps.connections,
+      db: deps.db,
       log: add,
       progress: a?.progress ?? { done: 0, failed: 0, items: [] },
       changed: () => a && this.#emit(a),
@@ -306,6 +304,7 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
       const result = await exec.run(ctx, a.row.spec as never);
       if (a.abort.signal.aborted) throw new HttpError(499, ERROR_CODES.CANCELLED, 'Cancelled');
       a.row.fileId = result?.fileId ?? null;
+      a.row.result = result?.result ?? null;
       const status: JobStatus = a.progress.failed > 0 ? 'failed' : 'succeeded';
       if (status === 'failed')
         a.row.error = {
@@ -342,6 +341,7 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
         log: a.log,
         error: a.row.error ?? null,
         fileId: a.row.fileId ?? null,
+        result: a.row.result ?? null,
       })
       .where(eq(jobs.id, a.row.id));
     this.#emit(a, true);

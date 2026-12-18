@@ -34,7 +34,7 @@
 | `@dbstudio/drivers`   | shared                     | `DatabaseDriver` interface, registry, and one adapter per engine (from Phase 1).             |
 | `@dbstudio/sql-tools` | shared                     | Statement splitter (done), formatter, autocomplete metadata, schema diff engine.             |
 | `@dbstudio/server`    | shared, drivers, sql-tools | HTTP + WS API, auth, session pool, app DB.                                                   |
-| `@dbstudio/worker`    | shared, drivers, sql-tools | Scheduled jobs (Phase 9). Import/export/transfer run in the server's JobService (D43).       |
+| `@dbstudio/worker`    | shared, drivers, sql-tools | Scheduled jobs (Phase 9). Import/export/transfer/sync/backup run in the server's JobService. |
 | `@dbstudio/web`       | shared                     | The UI. It never imports drivers; it only knows `capabilities` sent by the server.           |
 
 ## The driver interface

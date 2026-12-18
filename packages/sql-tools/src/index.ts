@@ -6,3 +6,5 @@ export * from './format.js';
 export * from './keywords.js';
 export * from './complete.js';
 export * from './editable.js';
+export * from './schema-compare.js';
+export * from './script.js';

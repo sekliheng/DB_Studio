@@ -42,7 +42,11 @@
       "import": "Import Wizard…",
       "export": "Export Wizard…",
       "transfer": "Data Transfer…",
-      "jobs": "Jobs"
+      "jobs": "Jobs",
+      "structureSync": "Structure Synchronization…",
+      "dataSync": "Data Synchronization…",
+      "newBackup": "New Backup…",
+      "backups": "Backups"
     }
   },
   "navigator": {
@@ -1034,5 +1038,109 @@
       "failed": "Failed",
       "skipped": "Skipped"
     }
+  },
+  "sync": {
+    "structureTitle": "Structure Synchronization",
+    "dataTitle": "Data Synchronization",
+    "structureHint": "Compare the objects of two databases or schemas of the same engine, then deploy the differences you choose to the target.",
+    "dataHint": "Compare table rows by primary key, review what differs, then apply the changes to the target. Comparing changes nothing.",
+    "steps": {
+      "compare": "Compare"
+    },
+    "deploy": "Deploy",
+    "apply": "Apply changes",
+    "comparing": "Comparing…",
+    "summary": "{{differing}} different, {{identical}} identical",
+    "showIdentical": "Show identical objects",
+    "differences": "Differences",
+    "status": {
+      "different": "Different",
+      "sourceOnly": "Only in source (create)",
+      "targetOnly": "Only in target (drop)",
+      "identical": "Identical"
+    },
+    "types": {
+      "table": "Table",
+      "view": "View",
+      "materializedView": "Materialized view",
+      "function": "Function",
+      "procedure": "Procedure",
+      "trigger": "Trigger",
+      "event": "Event",
+      "sequence": "Sequence"
+    },
+    "typesPlural": {
+      "table": "Tables",
+      "view": "Views",
+      "materializedView": "Materialized views",
+      "function": "Functions",
+      "procedure": "Procedures",
+      "trigger": "Triggers",
+      "event": "Events",
+      "sequence": "Sequences"
+    },
+    "include": "Deploy {{name}}",
+    "pickItem": "Select an object to see its source and target DDL side by side.",
+    "structurePreviewNote": "The deployment script, in the order it runs. Objects only in the target are dropped last.",
+    "downloadScript": "Download script",
+    "operations": "Operations per table",
+    "ops": {
+      "insert": "Insert",
+      "update": "Update",
+      "delete": "Delete"
+    },
+    "opFor": "{{op}} rows of {{table}}",
+    "compare": "Compare",
+    "compareAgain": "Compare again",
+    "stale": "The tables or options changed since this comparison; compare again.",
+    "dataResults": "Comparison by table",
+    "identical": "Identical",
+    "rowDiffs": "Differing rows in {{table}}",
+    "pickTable": "Select a table to see its differing rows.",
+    "noRowDiffs": "No differences.",
+    "rowDiffList": "Differing rows",
+    "samplesCapped": "Showing the first {{n}} differences; the script has them all.",
+    "dataPreviewNote": "The first statements of the sync script. Applying compares again and runs the changes in batches, one transaction per batch.",
+    "filterObjects": "Filter objects",
+    "menu": {
+      "data": "Data Synchronization…",
+      "structure": "Structure Synchronization…"
+    }
+  },
+  "backup": {
+    "title": "Backup",
+    "tabTitle": "Backups",
+    "menu": "Backup…",
+    "hint": "A backup is a compressed SQL script kept on the server until you delete it. It can be restored into this or another database of the same engine.",
+    "steps": {
+      "objects": "Objects"
+    },
+    "allObjects": "All objects (tables, views, routines, triggers, sequences…)",
+    "name": "Name",
+    "namePlaceholder": "Connection, schema and date",
+    "includeData": "Include table data",
+    "formatNote": "Tables are created without foreign keys, filled, then the foreign keys are added, so the backup restores in any order.",
+    "start": "Back up",
+    "new": "New backup",
+    "none": "No backups yet. Right-click a database or schema and choose Backup…, or use New backup.",
+    "filterConnection": "Connection",
+    "allConnections": "All connections",
+    "location": "Database / schema",
+    "objects": "Objects",
+    "noData": "(no data)",
+    "size": "Size",
+    "created": "Created",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete backup",
+    "deleteConfirm": "Delete the backup \"{{name}}\"? Its file is removed from the server."
+  },
+  "restore": {
+    "title": "Restore {{name}}",
+    "action": "Restore",
+    "hint": "Choose where to restore. This {{engine}} backup restores into a connection of the same engine.",
+    "includeData": "Restore table data",
+    "dropExisting": "Drop existing objects first (destructive)",
+    "start": "Restore",
+    "previewNote": "The first statements of the restore, in the order they run."
   }
 }

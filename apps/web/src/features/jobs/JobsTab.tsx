@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ArchiveRestore,
   ArrowLeftRight,
+  DatabaseBackup,
   Download,
+  GitCompareArrows,
+  Rows3,
   FileDown,
   FileUp,
   Pencil,
@@ -25,6 +29,10 @@ const KIND_ICON: Record<JobKind, typeof FileDown> = {
   export: FileDown,
   import: FileUp,
   transfer: ArrowLeftRight,
+  structureSync: GitCompareArrows,
+  dataSync: Rows3,
+  backup: DatabaseBackup,
+  restore: ArchiveRestore,
 };
 
 /** Background jobs with live progress and logs, and the saved wizard profiles. */

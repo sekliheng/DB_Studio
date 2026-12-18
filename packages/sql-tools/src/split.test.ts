@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { splitStatements } from './split.js';
+import { scriptStatement } from './script.js';
 
 const sqls = (s: string) => splitStatements(s).map((x) => x.sql);
 
@@ -100,5 +101,42 @@ SELECT 2 FROM dual;`;
   it('treats backslashes literally outside MySQL', () => {
     expect(split("SELECT 'a\\'; SELECT 2", 'sqlite')).toEqual(["SELECT 'a\\'", 'SELECT 2']);
     expect(split("SELECT 'a\\'; SELECT 2", 'mysql')).toEqual(["SELECT 'a\\'; SELECT 2"]);
+  });
+
+  it('keeps a SQLite trigger body together', () => {
+    const sql =
+      'CREATE TABLE t (a int);\nCREATE TRIGGER tr AFTER INSERT ON t BEGIN\n  UPDATE t SET a = CASE WHEN a > 1 THEN 1 ELSE 2 END;\n  DELETE FROM t;\nEND;\nSELECT 1;';
+    expect(splitStatements(sql, 'sqlite').map((s) => s.sql)).toEqual([
+      'CREATE TABLE t (a int)',
+      'CREATE TRIGGER tr AFTER INSERT ON t BEGIN\n  UPDATE t SET a = CASE WHEN a > 1 THEN 1 ELSE 2 END;\n  DELETE FROM t;\nEND',
+      'SELECT 1',
+    ]);
+    // BEGIN as a transaction statement is not a block.
+    expect(splitStatements('BEGIN; SELECT 1; COMMIT;', 'sqlite')).toHaveLength(3);
+  });
+});
+
+describe('scriptStatement', () => {
+  const dialects = ['mysql', 'postgres', 'sqlite', 'mssql', 'oracle'] as const;
+  it.each(dialects)('round-trips through splitStatements (%s)', (d) => {
+    const stmts =
+      d === 'oracle'
+        ? ['CREATE TABLE t (a NUMBER)', 'CREATE OR REPLACE PROCEDURE p AS BEGIN NULL; END;']
+        : d === 'mssql'
+          ? ['CREATE TABLE t (a int)', 'CREATE PROCEDURE p AS BEGIN SELECT 1; SELECT 2; END']
+          : d === 'sqlite'
+            ? [
+                'CREATE TABLE t (a int)',
+                'CREATE TRIGGER tr AFTER INSERT ON t BEGIN DELETE FROM t; END',
+              ]
+            : d === 'postgres'
+              ? [
+                  'CREATE TABLE t (a int)',
+                  'CREATE FUNCTION f() RETURNS int AS $$ BEGIN RETURN 1; END $$ LANGUAGE plpgsql',
+                ]
+              : ['CREATE TABLE t (a int)', 'CREATE PROCEDURE p() BEGIN SELECT 1; SELECT 2; END'];
+    const all = [...stmts, "INSERT INTO t VALUES ('a;b')"];
+    const script = all.map((s) => scriptStatement(s, d)).join('');
+    expect(splitStatements(script, d).map((s) => s.sql)).toEqual(all);
   });
 });

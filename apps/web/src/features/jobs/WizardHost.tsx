@@ -11,7 +11,20 @@ const TransferWizard = lazy(() =>
   import('./TransferWizard').then((m) => ({ default: m.TransferWizard })),
 );
 
-/** Renders the open import / export / transfer wizard. */
+const StructureSyncWizard = lazy(() =>
+  import('@/features/sync/StructureSyncWizard').then((m) => ({ default: m.StructureSyncWizard })),
+);
+const DataSyncWizard = lazy(() =>
+  import('@/features/sync/DataSyncWizard').then((m) => ({ default: m.DataSyncWizard })),
+);
+const BackupWizard = lazy(() =>
+  import('@/features/sync/BackupWizard').then((m) => ({ default: m.BackupWizard })),
+);
+const RestoreWizard = lazy(() =>
+  import('@/features/sync/RestoreWizard').then((m) => ({ default: m.RestoreWizard })),
+);
+
+/** Renders the open job wizard. */
 export function WizardHost() {
   const wizard = useJobsUi((s) => s.wizard);
   const close = useJobsUi((s) => s.closeWizard);
@@ -21,6 +34,10 @@ export function WizardHost() {
       {wizard.kind === 'export' && <ExportWizard init={wizard} onClose={close} />}
       {wizard.kind === 'import' && <ImportWizard init={wizard} onClose={close} />}
       {wizard.kind === 'transfer' && <TransferWizard init={wizard} onClose={close} />}
+      {wizard.kind === 'structureSync' && <StructureSyncWizard init={wizard} onClose={close} />}
+      {wizard.kind === 'dataSync' && <DataSyncWizard init={wizard} onClose={close} />}
+      {wizard.kind === 'backup' && <BackupWizard init={wizard} onClose={close} />}
+      {wizard.kind === 'restore' && <RestoreWizard init={wizard} onClose={close} />}
     </Suspense>
   );
 }

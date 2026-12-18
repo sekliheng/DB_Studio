@@ -26,3 +26,4 @@ export function registerBuiltinDrivers(): void {
   registerDriver(createOracleDriver());
 }
 export * from './common/type-map.js';
+export { diffTables, isDestructiveDelta } from './common/table-diff.js';

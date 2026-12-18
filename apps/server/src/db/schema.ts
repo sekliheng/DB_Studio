@@ -169,7 +169,7 @@ export const files = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 256 }).notNull(),
     size: bigint('size', { mode: 'number' }).notNull().default(0),
-    /** 'upload' or 'export'. */
+    /** 'upload', 'export' or 'backup'. */
     origin: varchar('origin', { length: 16 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
@@ -193,6 +193,8 @@ export const jobs = pgTable(
     log: jsonb('log').notNull().default([]),
     error: jsonb('error'),
     fileId: uuid('file_id').references(() => files.id, { onDelete: 'set null' }),
+    /** JobResult: data sync counts, the backup created. */
+    result: jsonb('result'),
     profileId: uuid('profile_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp('started_at', { withTimezone: true }),
@@ -202,6 +204,34 @@ export const jobs = pgTable(
 );
 
 /** Saved wizard settings that can be run again (and scheduled in Phase 9). */
+/** Backups created by backup jobs; the SQL dump itself is a kept file in the file store. */
+export const backups = pgTable(
+  'backups',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Kept when the connection is deleted, so the backup can still be restored elsewhere. */
+    connectionId: uuid('connection_id').references(() => connections.id, { onDelete: 'set null' }),
+    connectionName: varchar('connection_name', { length: 200 }).notNull(),
+    engine: varchar('engine', { length: 32 }).notNull(),
+    database: varchar('database', { length: 256 }),
+    schema: varchar('schema', { length: 256 }),
+    name: varchar('name', { length: 200 }).notNull(),
+    /** BackupObject[] in restore order. */
+    objects: jsonb('objects').notNull(),
+    includeData: boolean('include_data').notNull(),
+    fileId: uuid('file_id')
+      .notNull()
+      .references(() => files.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('backups_owner_idx').on(t.ownerId, t.createdAt)],
+);
+
+export type BackupRow = typeof backups.$inferSelect;
+
 export const jobProfiles = pgTable(
   'job_profiles',
   {

@@ -33,6 +33,9 @@ export function safeFileName(name: string): string {
  * Uploaded import sources and generated exports. Bytes live in `<dir>/<id>` (no user-chosen path
  * ever reaches the file system); the name, owner and expiry are rows in the app DB.
  */
+/** Expiry of files kept until deleted (backups). */
+export const KEEP_FOREVER = new Date('9999-12-31T00:00:00Z');
+
 export class FileStore {
   readonly #dir: string;
   readonly #timer: NodeJS.Timeout;
@@ -96,7 +99,12 @@ export class FileStore {
   }
 
   /** Register a finished export written to `tempFile` (moved into the store). */
-  async adopt(ownerId: string, name: string, tempFile: string): Promise<StoredFile> {
+  async adopt(
+    ownerId: string,
+    name: string,
+    tempFile: string,
+    opts: { origin?: 'export' | 'backup'; keep?: boolean } = {},
+  ): Promise<StoredFile> {
     const { size } = await stat(tempFile);
     const [row] = await this.db
       .insert(files)
@@ -104,8 +112,9 @@ export class FileStore {
         ownerId,
         name: safeFileName(name),
         size,
-        origin: 'export',
-        expiresAt: new Date(Date.now() + this.ttl.exportHours * HOUR),
+        origin: opts.origin ?? 'export',
+        // Backups are kept until deleted.
+        expiresAt: opts.keep ? KEEP_FOREVER : new Date(Date.now() + this.ttl.exportHours * HOUR),
       })
       .returning();
     await rename(tempFile, this.pathOf(row!.id));

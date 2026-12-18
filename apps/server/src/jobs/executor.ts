@@ -1,6 +1,11 @@
 import type { DatabaseDriver, DriverSession } from '@dbstudio/drivers';
 import type {
+  BackupSpec,
+  DataSyncSpec,
   ExportSpec,
+  JobResult,
+  RestoreSpec,
+  StructureSyncSpec,
   ImportSpec,
   JobItem,
   JobLogEntry,
@@ -8,11 +13,16 @@ import type {
   Role,
   TransferSpec,
 } from '@dbstudio/shared';
+import type { AppDb } from '../db/client.js';
 import type { ConnectionService } from '../services/connections.js';
 import type { FileStore } from '../services/files.js';
 import { exportExecutor } from './export.js';
 import { importExecutor } from './import.js';
 import { transferExecutor } from './transfer.js';
+import { backupExecutor } from '../sync/backup.js';
+import { dataSyncExecutor } from '../sync/data.js';
+import { restoreExecutor } from '../sync/restore.js';
+import { structureSyncExecutor } from '../sync/structure.js';
 
 export interface JobUser {
   id: string;
@@ -27,6 +37,7 @@ export interface JobRun {
   signal: AbortSignal;
   files: FileStore;
   connections: ConnectionService;
+  db: AppDb;
   log(level: JobLogEntry['level'], message: string, detail?: string): void;
   /** Mutable progress; call `changed()` after updating it. */
   progress: { done: number; total?: number; failed: number; items: JobItem[] };
@@ -46,16 +57,26 @@ export interface JobRun {
 
 export interface Executor<S> {
   title(spec: S): string;
+  /** Whether the job changes a database (viewers may only run jobs that do not). */
+  writes(spec: S): boolean;
   preview(ctx: JobRun, spec: S): Promise<JobPreview>;
-  run(ctx: JobRun, spec: S): Promise<{ fileId?: string } | void>;
+  run(ctx: JobRun, spec: S): Promise<{ fileId?: string; result?: JobResult } | void>;
 }
 
 export const EXECUTORS: {
   export: Executor<ExportSpec>;
   import: Executor<ImportSpec>;
   transfer: Executor<TransferSpec>;
+  structureSync: Executor<StructureSyncSpec>;
+  dataSync: Executor<DataSyncSpec>;
+  backup: Executor<BackupSpec>;
+  restore: Executor<RestoreSpec>;
 } = {
   export: exportExecutor,
   import: importExecutor,
   transfer: transferExecutor,
+  structureSync: structureSyncExecutor,
+  dataSync: dataSyncExecutor,
+  backup: backupExecutor,
+  restore: restoreExecutor,
 };

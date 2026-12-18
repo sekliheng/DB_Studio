@@ -25,7 +25,7 @@ import { selectionTarget } from '@/features/navigator/selection';
 import { openObjectList } from '@/features/navigator/actions';
 import { useCapabilities, useConnections } from '@/features/connections/api';
 import { toast } from '@/lib/toast';
-import { openJobsTab, openWizard } from '@/features/jobs/actions';
+import { openBackupsTab, openJobsTab, openWizard } from '@/features/jobs/actions';
 import i18n from '@/i18n';
 import type { ObjectType } from '@dbstudio/shared';
 import {
@@ -91,7 +91,19 @@ function useActions(): Record<string, (() => void) | null> {
       ? () =>
           openWizard({ kind: 'transfer', ...selectionTarget(useNavigator.getState().selection) })
       : null,
+    'tool:structureSync': canWrite
+      ? () =>
+          openWizard({
+            kind: 'structureSync',
+            ...selectionTarget(useNavigator.getState().selection),
+          })
+      : null,
+    'tool:dataSync': () =>
+      openWizard({ kind: 'dataSync', ...selectionTarget(useNavigator.getState().selection) }),
     'tool:jobs': openJobsTab,
+    'tool:newBackup': () =>
+      openWizard({ kind: 'backup', ...selectionTarget(useNavigator.getState().selection) }),
+    'tool:backups': openBackupsTab,
     query: () =>
       openQueryTab({ ...selectionTarget(useNavigator.getState().selection), side: 'saved' }),
   };
@@ -111,8 +123,13 @@ const ITEMS: ToolbarItem[] = [
     menu: ['procedure', 'trigger', 'event', 'sequence', 'materializedView', 'index'],
   },
   { key: 'query', icon: FileCode2, phase: 2 },
-  { key: 'data', icon: ArrowLeftRight, phase: 6, tools: ['import', 'export', 'transfer', 'jobs'] },
-  { key: 'backup', icon: HardDriveDownload, phase: 7 },
+  {
+    key: 'data',
+    icon: ArrowLeftRight,
+    phase: 6,
+    tools: ['import', 'export', 'transfer', 'structureSync', 'dataSync', 'jobs'],
+  },
+  { key: 'backup', icon: HardDriveDownload, phase: 7, tools: ['newBackup', 'backups'] },
   { key: 'automation', icon: CalendarClock, phase: 9 },
   { key: 'model', icon: Network, phase: 8 },
   { key: 'charts', icon: BarChart3, phase: 9 },

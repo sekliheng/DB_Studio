@@ -11,3 +11,10 @@ export function openJobsTab(): void {
     .getState()
     .openTab({ kind: 'jobs', title: 'jobs.tabTitle', translate: true }, { singleton: true });
 }
+
+/** Open (or focus) the Backups tab. */
+export function openBackupsTab(): void {
+  useWorkspace
+    .getState()
+    .openTab({ kind: 'backups', title: 'backup.tabTitle', translate: true }, { singleton: true });
+}

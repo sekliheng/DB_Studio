@@ -21,14 +21,29 @@ export interface SplitStatement {
  */
 export function splitStatements(script: string, dialect?: Dialect): SplitStatement[] {
   if (dialect === 'mssql' || dialect === 'oracle') return splitBlocks(script, dialect);
-  return splitSimple(script, dialect === undefined || dialect === 'mysql' || dialect === 'mariadb');
+  return splitSimple(
+    script,
+    dialect === undefined || dialect === 'mysql' || dialect === 'mariadb',
+    0,
+    dialect === 'sqlite',
+  );
 }
 
-function splitSimple(script: string, backslash: boolean, offset = 0): SplitStatement[] {
+/** SQLite `CREATE TRIGGER … BEGIN …; …; END`: semicolons inside the body do not end it. */
+const SQLITE_TRIGGER = /^\s*CREATE\s+(TEMP\s+|TEMPORARY\s+)?TRIGGER\b/i;
+
+function splitSimple(
+  script: string,
+  backslash: boolean,
+  offset = 0,
+  triggerBlocks = false,
+): SplitStatement[] {
   const out: SplitStatement[] = [];
   let delimiter = ';';
   let i = 0;
   let stmtStart = 0;
+  /** BEGIN/CASE … END nesting inside a SQLite trigger. */
+  let depth = 0;
   const n = script.length;
 
   const push = (end: number, next: number) => {
@@ -84,7 +99,16 @@ function splitSimple(script: string, backslash: boolean, offset = 0): SplitState
         continue;
       }
     }
-    if (script.startsWith(delimiter, i)) {
+    if (triggerBlocks && /[A-Za-z_]/.test(ch) && !/[\w$]/.test(script[i - 1] ?? ' ')) {
+      const word = /^[A-Za-z_]\w*/.exec(script.slice(i, i + 64))![0].toUpperCase();
+      if (word === 'BEGIN' || word === 'CASE') {
+        if (depth > 0 || SQLITE_TRIGGER.test(stripLeadingComments(script.slice(stmtStart, i))))
+          depth++;
+      } else if (word === 'END' && depth > 0) depth--;
+      i += word.length;
+      continue;
+    }
+    if (script.startsWith(delimiter, i) && depth === 0) {
       push(i, i + delimiter.length);
       i += delimiter.length;
       continue;

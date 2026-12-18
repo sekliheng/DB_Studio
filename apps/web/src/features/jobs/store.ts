@@ -16,7 +16,11 @@ export type WizardRequest =
       profile?: JobProfile;
     })
   | (EndpointInit & { kind: 'import'; table?: string; profile?: JobProfile })
-  | (EndpointInit & { kind: 'transfer'; tables?: string[]; profile?: JobProfile });
+  | (EndpointInit & { kind: 'transfer'; tables?: string[]; profile?: JobProfile })
+  | (EndpointInit & { kind: 'structureSync'; profile?: JobProfile })
+  | (EndpointInit & { kind: 'dataSync'; tables?: string[]; profile?: JobProfile })
+  | (EndpointInit & { kind: 'backup'; profile?: JobProfile })
+  | { kind: 'restore'; backupId?: string; profile?: JobProfile };
 
 interface JobsUi {
   wizard: WizardRequest | null;
@@ -24,7 +28,7 @@ interface JobsUi {
   closeWizard(): void;
 }
 
-/** Which import / export / transfer wizard is open, and what it starts with. */
+/** Which job wizard is open, and what it starts with. */
 export const useJobsUi = create<JobsUi>((set) => ({
   wizard: null,
   openWizard: (wizard) => set({ wizard }),

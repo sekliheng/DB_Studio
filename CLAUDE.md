@@ -53,8 +53,8 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 | -------------------- | ----------------------------------------------------------------------------- |
 | `apps/web`           | React 19 + Vite + Tailwind v4. Features in `src/features/<name>/`             |
 | `apps/server`        | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/` |
-| `apps/worker`        | BullMQ consumers (Phase 9 scheduler). Import/export/transfer jobs run in the  |
-|                      | server: `apps/server/src/jobs/` (D43)                                         |
+| `apps/worker`        | BullMQ consumers (Phase 9 scheduler). Import/export/transfer/sync/backup jobs |
+|                      | run in the server: `apps/server/src/jobs/` and `src/sync/` (D43, D47–D49)     |
 | `apps/desktop`       | Electron shell: `src/main.ts`, staging/bundling in `scripts/bundle.mjs`       |
 | `packages/shared`    | zod schemas and types shared by web and server: the API contract              |
 | `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                           |

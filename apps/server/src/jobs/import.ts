@@ -207,6 +207,7 @@ async function runSql(ctx: JobRun, spec: ImportSpec, path: string) {
 }
 
 export const importExecutor: Executor<ImportSpec> = {
+  writes: () => true,
   title(spec) {
     return `Import ${spec.fileName ?? spec.format.toUpperCase()} into ${spec.target.table}`;
   },

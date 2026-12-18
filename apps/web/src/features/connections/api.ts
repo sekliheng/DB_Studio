@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   ConnectionGroup,
   ConnectionInput,
@@ -239,19 +239,32 @@ export function useSchemas(id: string, database: string | undefined, enabled: bo
   });
 }
 
-export function useObjects(id: string, path: ObjectPath, type: ObjectType, enabled: boolean) {
-  return useQuery({
-    queryKey: [...connKeys.meta(id), 'objects', path.database ?? '', path.schema ?? '', type],
-    queryFn: async () =>
-      (
-        await api<{ objects: ObjectSummary[] }>(
-          'GET',
-          `/connections/${id}/meta/objects${qs({ database: path.database, schema: path.schema, type })}`,
-        )
-      ).objects,
-    enabled,
-    staleTime: 5 * 60_000,
+const objectsQuery = (id: string, path: ObjectPath, type: ObjectType) => ({
+  queryKey: [...connKeys.meta(id), 'objects', path.database ?? '', path.schema ?? '', type],
+  queryFn: async () =>
+    (
+      await api<{ objects: ObjectSummary[] }>(
+        'GET',
+        `/connections/${id}/meta/objects${qs({ database: path.database, schema: path.schema, type })}`,
+      )
+    ).objects,
+  staleTime: 5 * 60_000,
+});
+
+/** The objects of several types (shares the cache with `useObjects`). */
+export function useObjectsOfTypes(
+  id: string,
+  path: ObjectPath,
+  types: ObjectType[],
+  enabled: boolean,
+) {
+  return useQueries({
+    queries: types.map((type) => ({ ...objectsQuery(id, path, type), enabled })),
   });
+}
+
+export function useObjects(id: string, path: ObjectPath, type: ObjectType, enabled: boolean) {
+  return useQuery({ ...objectsQuery(id, path, type), enabled });
 }
 
 export function useDDL(id: string, ref: ObjectRef | undefined) {

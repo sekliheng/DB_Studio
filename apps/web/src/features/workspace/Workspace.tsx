@@ -13,6 +13,9 @@ const QueryTab = lazy(() => import('@/features/query/QueryTab'));
 const DataTab = lazy(() => import('@/features/data/DataTab'));
 const DesignerTab = lazy(() => import('@/features/designers/DesignerTab'));
 const JobsTab = lazy(() => import('@/features/jobs/JobsTab').then((m) => ({ default: m.JobsTab })));
+const BackupsTab = lazy(() =>
+  import('@/features/sync/BackupsTab').then((m) => ({ default: m.BackupsTab })),
+);
 
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
@@ -23,6 +26,7 @@ const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element
   data: ({ tab }) => <DataTab tab={tab} />,
   designer: ({ tab }) => <DesignerTab tab={tab} />,
   jobs: () => <JobsTab />,
+  backups: () => <BackupsTab />,
 };
 
 export function Workspace() {

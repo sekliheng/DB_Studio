@@ -91,6 +91,7 @@ async function streamPart(
 }
 
 export const exportExecutor: Executor<ExportSpec> = {
+  writes: () => false,
   title(spec) {
     const what =
       spec.source.kind === 'query'

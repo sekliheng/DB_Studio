@@ -234,6 +234,7 @@ function destructive(spec: TransferSpec, existing: Set<string>, tables: Prepared
 }
 
 export const transferExecutor: Executor<TransferSpec> = {
+  writes: () => true,
   title(spec) {
     const n = spec.tables.length;
     return `Transfer ${n === 1 ? spec.tables[0]!.name : `${n} tables`}`;

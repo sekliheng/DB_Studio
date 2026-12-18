@@ -1,0 +1,71 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+/** Each feature adds its own tab kind (query, table-data, designer, …) in later phases. */
+export type TabKind = 'welcome' | 'admin-users';
+
+export interface WorkspaceTab {
+  id: string;
+  kind: TabKind;
+  title: string;
+  /** Feature-specific state needed to restore the tab after reload. */
+  state?: Record<string, unknown>;
+}
+
+interface WorkspaceState {
+  tabs: WorkspaceTab[];
+  activeId: string | null;
+  /** Opens a tab, or focuses it if a singleton tab of that kind already exists. */
+  openTab(tab: Omit<WorkspaceTab, 'id'> & { id?: string }, opts?: { singleton?: boolean }): string;
+  closeTab(id: string): void;
+  activate(id: string): void;
+  reset(): void;
+}
+
+const WELCOME: WorkspaceTab = { id: 'welcome', kind: 'welcome', title: 'workspace.welcome' };
+
+/**
+ * Open tabs survive reloads ("workspace restore"). The storage key is per user, set by
+ * `bindWorkspaceToUser` after login, so two accounts on one browser keep separate layouts.
+ */
+export const useWorkspace = create<WorkspaceState>()(
+  persist(
+    (set, get) => ({
+      tabs: [WELCOME],
+      activeId: WELCOME.id,
+      openTab(tab, opts) {
+        if (opts?.singleton) {
+          const existing = get().tabs.find((t) => t.kind === tab.kind);
+          if (existing) {
+            set({ activeId: existing.id });
+            return existing.id;
+          }
+        }
+        const id = tab.id ?? `${tab.kind}-${crypto.randomUUID().slice(0, 8)}`;
+        set((s) => ({ tabs: [...s.tabs, { ...tab, id }], activeId: id }));
+        return id;
+      },
+      closeTab(id) {
+        set((s) => {
+          const idx = s.tabs.findIndex((t) => t.id === id);
+          if (idx === -1) return s;
+          const tabs = s.tabs.filter((t) => t.id !== id);
+          let activeId = s.activeId;
+          if (activeId === id) activeId = tabs[Math.min(idx, tabs.length - 1)]?.id ?? null;
+          return { tabs, activeId };
+        });
+      },
+      activate: (id) => set({ activeId: id }),
+      reset: () => set({ tabs: [WELCOME], activeId: WELCOME.id }),
+    }),
+    { name: 'dbs-workspace:anonymous', version: 1, skipHydration: true },
+  ),
+);
+
+export async function bindWorkspaceToUser(userId: string): Promise<void> {
+  const name = `dbs-workspace:${userId}`;
+  useWorkspace.persist.setOptions({ name });
+  // Restore the saved layout if there is one; resetting first would overwrite it.
+  if (localStorage.getItem(name)) await useWorkspace.persist.rehydrate();
+  else useWorkspace.getState().reset();
+}

@@ -1,0 +1,72 @@
+{
+  "app": { "name": "DBStudio Web", "tagline": "Database management in your browser" },
+  "auth": {
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "signOut": "Sign out",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account…",
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Display name",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "setupTitle": "Set up DBStudio Web",
+    "setupHint": "Create the first account. It becomes the administrator of this installation.",
+    "registrationClosed": "Registration is closed. Ask an administrator for an account.",
+    "passwordHint": "At least 8 characters"
+  },
+  "toolbar": {
+    "connection": "Connection",
+    "newQuery": "New Query",
+    "table": "Table",
+    "view": "View",
+    "function": "Function",
+    "user": "User",
+    "other": "Other",
+    "query": "Query",
+    "backup": "Backup",
+    "automation": "Automation",
+    "model": "Model",
+    "charts": "Charts",
+    "comingIn": "Coming in phase {{phase}}"
+  },
+  "navigator": {
+    "title": "Connections",
+    "filter": "Filter connections",
+    "empty": "No connections yet",
+    "emptyHint": "Connection management arrives in Phase 1."
+  },
+  "workspace": {
+    "welcome": "Welcome",
+    "closeTab": "Close tab",
+    "welcomeTitle": "Welcome to DBStudio Web",
+    "welcomeBody": "This is the Phase 0 foundation: authentication, roles, the workspace layout and theming. Connections, the navigator and the SQL editor arrive in the next phases.",
+    "nextSteps": "What's next",
+    "users": "Users"
+  },
+  "infoPane": {
+    "title": "Information",
+    "empty": "Select an object to see its properties and DDL."
+  },
+  "status": {
+    "noConnection": "No connection",
+    "live": "Server connected",
+    "offline": "Server offline"
+  },
+  "user": {
+    "menu": "Account menu",
+    "role": { "admin": "Admin", "developer": "Developer", "viewer": "Viewer" },
+    "manageUsers": "Manage users"
+  },
+  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "admin": {
+    "usersTitle": "Users",
+    "email": "Email",
+    "name": "Name",
+    "role": "Role",
+    "created": "Created",
+    "you": "you"
+  },
+  "common": { "loading": "Loading…", "error": "Something went wrong", "retry": "Retry" }
+}

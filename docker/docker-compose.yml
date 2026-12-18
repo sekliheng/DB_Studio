@@ -1,0 +1,171 @@
+# DBStudio Web — test databases and app infrastructure.
+# All ports bind to 127.0.0.1 only. Credentials here are for local testing ONLY.
+#
+#   docker compose -f docker/docker-compose.yml up -d                    # core set
+#   docker compose -f docker/docker-compose.yml --profile heavy up -d    # + SQL Server, Oracle
+#
+# SQL Server and Oracle each need ~2 GB RAM; they live in the "heavy" profile so the core set
+# fits in Docker Desktop's default 4 GB.
+name: dbstudio
+
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 60
+
+services:
+  # ---------- app infrastructure ----------
+  appdb:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dbstudio_app
+      POSTGRES_PASSWORD: dbstudio_app
+      POSTGRES_DB: dbstudio_app
+    ports: ['127.0.0.1:15433:5432']
+    volumes: [appdb:/var/lib/postgresql/data]
+    healthcheck: { test: ['CMD-SHELL', 'pg_isready -U dbstudio_app'], <<: *health }
+
+  jobs-redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports: ['127.0.0.1:6380:6379']
+    volumes: [jobsredis:/data]
+    healthcheck: { test: ['CMD', 'redis-cli', 'ping'], <<: *health }
+
+  # ---------- test databases ----------
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pw
+      MYSQL_USER: dbstudio
+      MYSQL_PASSWORD: dbstudio_pw
+    command: ['--event-scheduler=ON', '--log-bin-trust-function-creators=1']
+    ports: ['127.0.0.1:13306:3306']
+    volumes: ['./seed/mysql:/docker-entrypoint-initdb.d:ro', 'mysql:/var/lib/mysql']
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mysql -udbstudio -pdbstudio_pw -e "SELECT 1 FROM shop.seed_done" >/dev/null 2>&1',
+        ]
+      <<: *health
+
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root_pw
+      MARIADB_USER: dbstudio
+      MARIADB_PASSWORD: dbstudio_pw
+    command: ['--event-scheduler=ON', '--log-bin-trust-function-creators=1']
+    ports: ['127.0.0.1:13307:3306']
+    volumes: ['./seed/mysql:/docker-entrypoint-initdb.d:ro', 'mariadb:/var/lib/mysql']
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mariadb -udbstudio -pdbstudio_pw -e "SELECT 1 FROM shop.seed_done" >/dev/null 2>&1',
+        ]
+      <<: *health
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dbstudio
+      POSTGRES_PASSWORD: dbstudio_pw
+      POSTGRES_DB: dbstudio
+    ports: ['127.0.0.1:15432:5432']
+    volumes: ['./seed/postgres:/docker-entrypoint-initdb.d:ro', 'postgres:/var/lib/postgresql/data']
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'psql -U dbstudio -d dbstudio -tAc "SELECT 1 FROM shop.seed_done" | grep -q 1',
+        ]
+      <<: *health
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: dbstudio
+      MONGO_INITDB_ROOT_PASSWORD: dbstudio_pw
+      MONGO_INITDB_DATABASE: shop
+    ports: ['127.0.0.1:27018:27017']
+    volumes: ['./seed/mongo:/docker-entrypoint-initdb.d:ro', 'mongo:/data/db']
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mongosh -u dbstudio -p dbstudio_pw --quiet --eval "db.getSiblingDB(\"shop\").seed_done.countDocuments()" | grep -q 1',
+        ]
+      <<: *health
+
+  redis:
+    image: redis:7.4-alpine
+    ports: ['127.0.0.1:16379:6379']
+    volumes: [redis:/data]
+    healthcheck: { test: ['CMD', 'redis-cli', 'ping'], <<: *health }
+
+  redis-seed:
+    image: redis:7.4-alpine
+    depends_on: { redis: { condition: service_healthy } }
+    volumes: ['./seed/redis:/seed:ro']
+    entrypoint: ['sh', '/seed/seed.sh']
+    restart: 'no'
+
+  # ---------- heavy profile ----------
+  mssql:
+    profiles: [heavy]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64 # no arm64 image; runs under Rosetta on Apple Silicon
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: 'Dbstudio_pw1!'
+      MSSQL_PID: Developer
+    ports: ['127.0.0.1:11433:1433']
+    volumes: [mssql:/var/opt/mssql]
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Dbstudio_pw1!' -Q 'SELECT 1' -b -o /dev/null",
+        ]
+      <<: *health
+
+  mssql-seed:
+    profiles: [heavy]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    depends_on: { mssql: { condition: service_healthy } }
+    volumes: ['./seed/mssql:/seed:ro']
+    entrypoint: ['sh', '/seed/seed.sh']
+    restart: 'no'
+
+  oracle:
+    profiles: [heavy]
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      ORACLE_PASSWORD: Dbstudio_pw1
+      APP_USER: shop
+      APP_USER_PASSWORD: shop_pw
+    ports: ['127.0.0.1:11521:1521']
+    volumes: ['./seed/oracle:/container-entrypoint-initdb.d:ro', 'oracle:/opt/oracle/oradata']
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'echo "select ''SEED''||''OK'' from seed_done;" | sqlplus -s shop/shop_pw@localhost/FREEPDB1 | grep -q SEEDOK',
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 90
+
+volumes:
+  appdb:
+  jobsredis:
+  mysql:
+  mariadb:
+  postgres:
+  mongo:
+  redis:
+  mssql:
+  oracle:

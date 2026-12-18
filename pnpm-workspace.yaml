@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+  '@node-rs/argon2': true
+  better-sqlite3: true
+  msgpackr-extract: true
+  cpu-features: false
+  ssh2: true

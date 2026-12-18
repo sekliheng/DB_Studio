@@ -1,0 +1,86 @@
+import { useTranslation } from 'react-i18next';
+import {
+  BarChart3,
+  Braces,
+  CalendarClock,
+  Eye,
+  FileCode2,
+  HardDriveDownload,
+  Network,
+  Plug,
+  Shapes,
+  SquarePen,
+  Table2,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
+import { Tooltip } from '@/components/ui/tooltip';
+import { UserMenu } from './UserMenu';
+
+interface ToolbarItem {
+  key: string;
+  icon: LucideIcon;
+  /** Phase that delivers this tool; shown in the tooltip until then. */
+  phase: number;
+}
+
+const ITEMS: ToolbarItem[] = [
+  { key: 'connection', icon: Plug, phase: 1 },
+  { key: 'newQuery', icon: SquarePen, phase: 2 },
+  { key: 'table', icon: Table2, phase: 3 },
+  { key: 'view', icon: Eye, phase: 4 },
+  { key: 'function', icon: Braces, phase: 4 },
+  { key: 'user', icon: UserRound, phase: 4 },
+  { key: 'other', icon: Shapes, phase: 4 },
+  { key: 'query', icon: FileCode2, phase: 2 },
+  { key: 'backup', icon: HardDriveDownload, phase: 7 },
+  { key: 'automation', icon: CalendarClock, phase: 9 },
+  { key: 'model', icon: Network, phase: 8 },
+  { key: 'charts', icon: BarChart3, phase: 9 },
+];
+
+export function Toolbar() {
+  const { t } = useTranslation();
+  return (
+    <header
+      className="flex h-14 shrink-0 items-center gap-1 border-b bg-panel px-2"
+      role="toolbar"
+      aria-label="Main toolbar"
+    >
+      <div className="mr-2 flex items-center gap-2 pl-1 pr-3">
+        <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+          <svg
+            viewBox="0 0 24 24"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            aria-hidden
+          >
+            <ellipse cx="12" cy="6" rx="7" ry="3" />
+            <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
+          </svg>
+        </div>
+        <span className="text-sm font-semibold">{t('app.name')}</span>
+      </div>
+      <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
+        {ITEMS.map(({ key, icon: Icon, phase }) => (
+          <Tooltip key={key} content={t('toolbar.comingIn', { phase })}>
+            {/* span wrapper so the tooltip still works on a disabled button */}
+            <span tabIndex={0} className="rounded-md">
+              <button
+                type="button"
+                disabled
+                className="flex h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[11px] text-muted-foreground disabled:opacity-60"
+              >
+                <Icon className="size-5" strokeWidth={1.6} />
+                {t(`toolbar.${key}`)}
+              </button>
+            </span>
+          </Tooltip>
+        ))}
+      </nav>
+      <UserMenu />
+    </header>
+  );
+}

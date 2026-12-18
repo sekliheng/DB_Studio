@@ -1,0 +1,93 @@
+import Fastify, { type FastifyInstance } from 'fastify';
+import cookie from '@fastify/cookie';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import websocket from '@fastify/websocket';
+import swagger from '@fastify/swagger';
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod';
+import type { AppConfig } from './config.js';
+import { openAppDb, type AppDb, type AppDbHandle } from './db/client.js';
+import { SessionStore } from './auth/sessions.js';
+import { SecretBox } from './security/crypto.js';
+import { errorsPlugin } from './plugins/errors.js';
+import { authPlugin } from './plugins/auth.js';
+import { healthRoutes } from './routes/health.js';
+import { authRoutes } from './routes/auth.js';
+import { userRoutes } from './routes/users.js';
+import { wsRoutes } from './ws/index.js';
+import { APP_VERSION } from './version.js';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    config: AppConfig;
+    appDb: AppDbHandle;
+    db: AppDb;
+    sessions: SessionStore;
+    secrets: SecretBox;
+  }
+}
+
+/** Fields pino must never print. */
+const REDACT = [
+  'req.headers.cookie',
+  'req.headers.authorization',
+  'res.headers["set-cookie"]',
+  '*.password',
+  '*.passwordHash',
+  '*.privateKey',
+  '*.passphrase',
+];
+
+export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger:
+      config.LOG_LEVEL === 'silent'
+        ? false
+        : { level: config.LOG_LEVEL, redact: { paths: REDACT, censor: '[redacted]' } },
+    trustProxy: true,
+    bodyLimit: 10 * 1024 * 1024,
+  }).withTypeProvider<ZodTypeProvider>();
+
+  // JSON-only bodies: with SameSite=Strict cookies this closes the cross-site form-post CSRF vector.
+  app.removeContentTypeParser('text/plain');
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  const appDb = await openAppDb(config.APP_DB_URL);
+  await appDb.migrate();
+  app.decorate('config', config);
+  app.decorate('appDb', appDb);
+  app.decorate('db', appDb.db);
+  app.decorate('sessions', new SessionStore(appDb.db, config.SESSION_TTL_HOURS * 3600_000));
+  app.decorate('secrets', new SecretBox(config.APP_MASTER_KEY));
+  app.addHook('onClose', async () => appDb.close());
+
+  await app.register(helmet, { contentSecurityPolicy: false });
+  await app.register(cookie);
+  await app.register(rateLimit, { global: false });
+  await app.register(websocket);
+  await app.register(errorsPlugin);
+  await app.register(authPlugin);
+  await app.register(swagger, {
+    openapi: { info: { title: 'DBStudio Web API', version: APP_VERSION } },
+    transform: jsonSchemaTransform,
+  });
+
+  await app.register(
+    async (api) => {
+      await api.register(healthRoutes);
+      await api.register(authRoutes);
+      await api.register(userRoutes);
+      api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
+    },
+    { prefix: '/api' },
+  );
+  await app.register(wsRoutes);
+
+  return app;
+}

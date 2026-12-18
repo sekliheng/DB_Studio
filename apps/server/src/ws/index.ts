@@ -1,5 +1,11 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { clientMessageSchema, ERROR_CODES, hasRole, type ServerMessage } from '@dbstudio/shared';
+import {
+  clientMessageSchema,
+  ERROR_CODES,
+  hasRole,
+  type JobSummary,
+  type ServerMessage,
+} from '@dbstudio/shared';
 import { toApiErrorBody } from '../errors.js';
 
 /**
@@ -19,7 +25,16 @@ export const wsRoutes: FastifyPluginAsync = async (app) => {
     const runs = new Set<string>();
     send({ type: 'hello', userId: user.id });
 
-    socket.on('close', () => app.runner.cancelAll(user.id, runs));
+    // Background job progress for this user's jobs.
+    const onJob = (ownerId: string, job: JobSummary) => {
+      if (ownerId === user.id) send({ type: 'job.update', job });
+    };
+    app.jobs.on('update', onJob);
+
+    socket.on('close', () => {
+      app.jobs.off('update', onJob);
+      app.runner.cancelAll(user.id, runs);
+    });
     socket.on('message', (raw) => {
       let parsed;
       try {

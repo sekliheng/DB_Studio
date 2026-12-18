@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { loadConfig } from '../config.js';
 import { buildApp } from '../app.js';
@@ -9,6 +11,7 @@ export async function testApp(env: Record<string, string> = {}): Promise<Fastify
     APP_MASTER_KEY: randomBytes(32).toString('base64'),
     APP_DB_URL: 'pglite://memory',
     LOG_LEVEL: 'silent',
+    FILES_DIR: join(tmpdir(), `dbstudio-files-${randomBytes(6).toString('hex')}`),
     ...env,
   });
   const app = await buildApp(config);

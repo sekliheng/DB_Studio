@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   integer,
   index,
@@ -158,6 +159,68 @@ export const snippets = pgTable(
   (t) => [index('snippets_owner_idx').on(t.ownerId)],
 );
 
+/** Uploaded files (import sources) and generated files (exports), stored under FILES_DIR. */
+export const files = pgTable(
+  'files',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 256 }).notNull(),
+    size: bigint('size', { mode: 'number' }).notNull().default(0),
+    /** 'upload' or 'export'. */
+    origin: varchar('origin', { length: 16 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('files_owner_idx').on(t.ownerId), index('files_expires_idx').on(t.expiresAt)],
+);
+
+export const jobs = pgTable(
+  'jobs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: varchar('kind', { length: 32 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    spec: jsonb('spec').notNull(),
+    status: varchar('status', { length: 16 }).notNull(),
+    /** done/total/failed/items: the live JobSummary progress fields. */
+    progress: jsonb('progress').notNull(),
+    log: jsonb('log').notNull().default([]),
+    error: jsonb('error'),
+    fileId: uuid('file_id').references(() => files.id, { onDelete: 'set null' }),
+    profileId: uuid('profile_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (t) => [index('jobs_owner_idx').on(t.ownerId, t.createdAt)],
+);
+
+/** Saved wizard settings that can be run again (and scheduled in Phase 9). */
+export const jobProfiles = pgTable(
+  'job_profiles',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: varchar('kind', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    spec: jsonb('spec').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('job_profiles_owner_idx').on(t.ownerId)],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type ConnectionRow = typeof connections.$inferSelect;
 export type ConnectionGroupRow = typeof connectionGroups.$inferSelect;
+export type FileRow = typeof files.$inferSelect;
+export type JobRow = typeof jobs.$inferSelect;
+export type JobProfileRow = typeof jobProfiles.$inferSelect;

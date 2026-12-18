@@ -324,3 +324,61 @@ streaming, cancel, transactions, explain, DML generation), and each engine has a
 containers are not running; `IT_REQUIRE_HEAVY=1` makes the integration suites fail instead.
 User and privilege management for SQL Server and Oracle is deferred (hidden through
 `capabilities.userManagement`) to the Phase 9 server-tools work.
+
+### D43: Import, export and transfer jobs run inside the server process (Phase 6)
+
+Jobs need the connection pool, the decrypted connection secrets, SSH tunnels and the network policy,
+all of which live in the server. Moving them to the BullMQ worker would mean a second copy of that
+machinery with access to the master key, and the desktop app has no Redis. So `JobService`
+(`apps/server/src/jobs/`) runs jobs in the server: a FIFO queue with `JOB_CONCURRENCY` (default 2)
+slots, an `AbortController` per job for Cancel, progress pushed as `job.update` WebSocket messages
+(throttled to 4/s) and the state, a log capped at 500 entries and the output file saved in the app
+DB (`jobs`, `files`, `job_profiles`). Jobs still running when the server stops are marked
+`interrupted` at the next start. Each running job opens its own pooled sessions (`job:<id>:<role>`),
+closed when it ends. The worker app stays for the Phase 9 scheduler, which will call the server to
+start jobs rather than run them itself.
+
+### D44: File store and file formats
+
+Uploads go to `PUT /api/files` as a raw `application/octet-stream` body streamed to disk (no
+multipart, no buffering; 2 GB limit) under `FILES_DIR/<uuid>`; the name and owner are rows, so no
+user text reaches the file system. Uploads expire after `UPLOAD_TTL_HOURS` (24), exports after
+`EXPORT_TTL_HOURS` (168). Libraries: `csv-parse` (streaming), `exceljs` (streaming reader and
+writer; sheet names are read from the workbook part with `yauzl`, because streaming readers only
+see them when that part comes first in the zip), `stream-json` (arrays at a path, a single object
+or JSON Lines), `saxes` (streaming XML), `iconv-lite` (encodings), `yazl` (zip). JSON and XML records
+have no fixed columns: the field list is the keys seen in the first 200 records and later new keys
+are skipped with a warning. Several tables exported to a one-table format (CSV, JSON, …) become one
+file each in a zip; Excel gets one sheet per table (split at 1,048,575 rows) and SQL one script.
+SQL exports are built by the source driver's own INSERT builder, so they run on the same engine.
+
+### D45: Import semantics
+
+Values from files are sent as text literals and the database converts them to the column type,
+except NULLs, booleans (by the column's generic type) and `0x…` hex for binary columns; dates are
+normalized to ISO using the chosen day/month order, and decimal commas are converted. Rows are
+written in batches (`batchSize`, default 500) with one transaction per batch. With "continue on
+errors" a failed batch is retried row by row so only bad rows are skipped; each is logged with the
+row's values, and the job stops after `maxErrors`. Modes: append (multi-row INSERT), update and
+delete (by key columns, default the primary key), upsert (UPDATE by key, then INSERT the rows it
+did not find: portable across engines, unlike MERGE / ON CONFLICT), copy (DELETE every row, then
+append). Copy and delete count as destructive and, like production targets, need confirmation.
+After loading explicit values into identity/serial columns the driver moves the counter past them
+(`buildAfterLoad`: PostgreSQL `setval`, Oracle `START WITH LIMIT VALUE`; MySQL, SQLite and SQL Server
+do it themselves; SQL Server inserts use `IDENTITY_INSERT`). SQL script imports split the file as it
+streams in (every statement but the last in the buffer is complete) and run each statement in
+auto-commit mode; scripts always need confirmation because they can do anything.
+
+### D46: Data transfer rules
+
+Types map through engine-neutral kinds (`packages/drivers/src/common/type-map.ts`); the wizard shows
+the default target type for each source type and sends only the user's overrides, which keep the
+source column's size when the chosen type takes one. Same-engine copies keep engine details
+(defaults, collations, table options, checks, index methods, generated columns, which are then not
+copied as data). Cross-engine copies keep names, types, nullability, primary keys, plain indexes
+and uniques, foreign keys, comments and only literal defaults; expression indexes, checks and
+generated expressions are dropped with a warning. Auto-increment and serial columns become identity
+columns (a serial's sequence does not exist on the target). Triggers are never copied. Tables are
+created parents-first; foreign keys are added with ALTER TABLE after all data is loaded, except on
+SQLite, which cannot add them later and gets them in CREATE TABLE. Each batch is one transaction;
+"drop target" and "empty target" on existing tables are destructive and need confirmation.

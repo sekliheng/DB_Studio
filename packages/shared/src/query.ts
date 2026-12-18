@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { JobSummary } from './jobs.js';
 import type { ApiError } from './errors.js';
 import type { CellValue, ResultColumn } from './db.js';
 
@@ -99,7 +100,9 @@ export type ServerMessage =
       cancelled: boolean;
       inTransaction: boolean;
     }
-  | { type: 'tx.result'; requestId: string; inTransaction: boolean; error?: ApiError['error'] };
+  | { type: 'tx.result'; requestId: string; inTransaction: boolean; error?: ApiError['error'] }
+  /** A background job changed (progress, status, log). */
+  | { type: 'job.update'; job: JobSummary };
 
 /* ------------------------------------------------------------------------------------------
  * REST: history, saved queries, snippets, explain

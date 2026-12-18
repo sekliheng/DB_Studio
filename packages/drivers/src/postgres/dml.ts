@@ -29,6 +29,23 @@ export const pgDialect: DmlDialect = {
   asText: (col) => `${col}::text`,
   ilike: 'ILIKE',
   insertDefaults: (table) => `INSERT INTO ${table} DEFAULT VALUES`,
+  // GENERATED ALWAYS identity columns accept explicit values only with OVERRIDING SYSTEM VALUE.
+  insertRows: (target, columns, rows, defs) =>
+    defs.some((c) => c?.identity === 'always')
+      ? `INSERT INTO ${target} ${columns} OVERRIDING SYSTEM VALUE VALUES ${rows.join(',\n  ')}`
+      : undefined,
+  afterLoad: (table, columns) => {
+    const target = pgDdl.qualify(table);
+    return columns
+      .filter((c) => c.identity || c.autoIncrement)
+      .map((c) => {
+        const col = pgQuoteIdent(c.name);
+        return (
+          `SELECT setval(pg_get_serial_sequence(${quoteLiteral(target)}, ${quoteLiteral(c.name)}), ` +
+          `GREATEST(COALESCE(MAX(${col}), 0), 1), MAX(${col}) IS NOT NULL) FROM ${target}`
+        );
+      });
+  },
 };
 
 export const pgDataSql = dataSqlGenerator(pgDialect);

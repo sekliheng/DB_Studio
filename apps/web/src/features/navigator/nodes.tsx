@@ -33,6 +33,7 @@ import type {
 } from '@dbstudio/shared';
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { DataMenuItems } from '@/features/jobs/NavigatorItems';
 import { EngineBadge } from '@/components/EngineBadge';
 import { ApiRequestError } from '@/lib/api';
 import { useNavigator } from '@/stores/navigator';
@@ -336,6 +337,9 @@ function DatabaseNode({
           <ContextMenuItem onSelect={() => void copyText(database, t('navigator.nameCopied'))}>
             <Copy /> {t('navigator.copyName')}
           </ContextMenuItem>
+          {caps.kind === 'sql' && !caps.schemas && (
+            <DataMenuItems connectionId={conn.id} database={database} canWrite={canDesign} />
+          )}
           <ContextMenuItem
             onSelect={() => void qc.invalidateQueries({ queryKey: ['meta', conn.id] })}
           >
@@ -415,6 +419,12 @@ function SchemaNode({
           <ContextMenuItem onSelect={() => void copyText(schema, t('navigator.nameCopied'))}>
             <Copy /> {t('navigator.copyName')}
           </ContextMenuItem>
+          <DataMenuItems
+            connectionId={conn.id}
+            database={database}
+            schema={schema}
+            canWrite={canDesign}
+          />
         </>
       }
     >
@@ -598,6 +608,16 @@ function ObjectNode({
             <ContextMenuItem onSelect={() => void copyDDL(conn.id, object)}>
               <FileCode2 /> {t('navigator.copyDDL')}
             </ContextMenuItem>
+            {hasData && (
+              <DataMenuItems
+                connectionId={conn.id}
+                database={object.database}
+                schema={object.schema}
+                table={object.name}
+                isTable={object.type === 'table'}
+                canWrite={cmd.canWrite}
+              />
+            )}
             {designable && (
               <>
                 <ContextMenuSeparator />

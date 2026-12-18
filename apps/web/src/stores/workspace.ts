@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 
 /** Each feature adds its own tab kind (query, table-data, designer, …) in later phases. */
 export type TabKind =
-  'welcome' | 'admin-users' | 'admin-settings' | 'objects' | 'query' | 'data' | 'designer';
+  'welcome' | 'admin-users' | 'admin-settings' | 'objects' | 'query' | 'data' | 'designer' | 'jobs';
 
 export interface WorkspaceTab {
   id: string;

@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileCode2, FolderOpen, Home, PencilRuler, Settings, Sheet, Users, X } from 'lucide-react';
+import {
+  FileCode2,
+  FolderOpen,
+  Home,
+  ListChecks,
+  PencilRuler,
+  Settings,
+  Sheet,
+  Users,
+  X,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type TabKind } from '@/stores/workspace';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -15,6 +25,7 @@ const ICONS: Record<TabKind, typeof Home> = {
   query: FileCode2,
   data: Sheet,
   designer: PencilRuler,
+  jobs: ListChecks,
 };
 
 export function TabBar() {

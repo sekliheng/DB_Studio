@@ -9,6 +9,7 @@ import type {
   ColumnDef,
   ExplainResult,
   IndexDef,
+  WriteValue,
   ObjectPath,
   ObjectRef,
   ObjectSummary,
@@ -27,9 +28,9 @@ import type {
   PrivilegeCatalog,
   ObjectDefinition,
 } from '@dbstudio/shared';
-import type { SelectPageInput } from './common/dml.js';
+import type { SelectInput, SelectPageInput } from './common/dml.js';
 
-export type { SelectPageInput } from './common/dml.js';
+export type { SelectInput, SelectPageInput } from './common/dml.js';
 export type {
   CellValue,
   CompletionTable,
@@ -199,6 +200,18 @@ export interface DataSqlGenerator {
   buildCount(q: { table: TableTarget; filter?: FilterNode; where?: string }): string;
   /** Statements for grid edits; `columns` (from getTableStructure) guides value rendering. */
   buildRowChanges(table: TableTarget, changes: RowChange[], columns?: ColumnDef[]): string[];
+  /** Unpaged SELECT for streaming a whole table or a filtered part of it. */
+  buildSelect(q: SelectInput): string;
+  /** Multi-row INSERTs for a bulk load (`columns`: the target's definitions, when known). */
+  buildInsertRows(
+    table: TableTarget,
+    names: string[],
+    rows: WriteValue[][],
+    columns?: ColumnDef[],
+  ): string[];
+  buildDeleteAll(table: TableTarget): string;
+  /** After loading explicit key values: move identity/serial counters past them. */
+  buildAfterLoad(table: TableTarget, columns: ColumnDef[]): string[];
 }
 
 /* ------------------------------------------------------------------------------------------

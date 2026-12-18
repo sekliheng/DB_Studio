@@ -44,6 +44,19 @@ export interface DmlDialect {
    * SQL Server and Oracle use OFFSET … FETCH.
    */
   page?(order: string, offset: number, limit: number): string;
+  /** Most rows one multi-row INSERT may carry (SQL Server: 1000). Default 500. */
+  maxInsertRows?: number;
+  /** Multi-row INSERT for engines without `VALUES (…), (…)` (Oracle: INSERT ALL). */
+  insertRows?(
+    target: string,
+    columns: string,
+    rows: string[],
+    defs: (ColumnDef | undefined)[],
+  ): string | undefined;
+  /** Statements around inserts that give identity columns explicit values (SQL Server). */
+  identityInsert?(target: string, on: boolean): string;
+  /** After a bulk load with explicit key values: move identity/serial counters past them. */
+  afterLoad?(table: TableTarget, columns: ColumnDef[]): string[];
 }
 
 export interface SelectPageInput {
@@ -211,4 +224,59 @@ export function buildRowChanges(
         return [`DELETE FROM ${target} WHERE ${keyCondition(d, ch.key, cols)}${suffix}`];
     }
   });
+}
+
+export interface SelectInput {
+  table: TableTarget;
+  /** Columns to read; all when omitted. */
+  columns?: string[];
+  filter?: FilterNode;
+  where?: string;
+  sort?: SortSpec[];
+}
+
+/** An unpaged SELECT for streaming a whole table (export, transfer). */
+export function buildSelect(d: DmlDialect, q: SelectInput): string {
+  const cols = q.columns?.length ? q.columns.map((c) => d.quoteIdent(c)).join(', ') : '*';
+  const order = q.sort?.length
+    ? ` ORDER BY ${q.sort.map((s) => `${d.quoteIdent(s.column)}${s.dir === 'desc' ? ' DESC' : ''}`).join(', ')}`
+    : '';
+  return `SELECT ${cols} FROM ${d.qualify(q.table)}${whereClause(d, q.filter, q.where)}${order}`;
+}
+
+/**
+ * Multi-row INSERT statements for a bulk load, `maxInsertRows` rows each. `columns` are the
+ * target's column definitions for the named columns (identity handling and value rendering).
+ */
+export function buildInsertRows(
+  d: DmlDialect,
+  table: TableTarget,
+  names: string[],
+  rows: WriteValue[][],
+  columns: ColumnDef[] = [],
+): string[] {
+  if (!rows.length) return [];
+  const cols = new Map(columns.map((c) => [c.name, c]));
+  const defs = names.map((n) => cols.get(n));
+  const target = d.qualify(table);
+  const list = `(${names.map((n) => d.quoteIdent(n)).join(', ')})`;
+  const size = Math.max(1, d.maxInsertRows ?? 500);
+  const out: string[] = [];
+  for (let i = 0; i < rows.length; i += size) {
+    const values = rows
+      .slice(i, i + size)
+      .map((r) => `(${r.map((v, j) => literal(d, v, defs[j])).join(', ')})`);
+    out.push(
+      d.insertRows?.(target, list, values, defs) ??
+        `INSERT INTO ${target} ${list} VALUES ${values.join(',\n  ')}`,
+    );
+  }
+  const identity = d.identityInsert && defs.some((c) => c?.identity || c?.autoIncrement);
+  return identity
+    ? [d.identityInsert!(target, true), ...out, d.identityInsert!(target, false)]
+    : out;
+}
+
+export function buildDeleteAll(d: DmlDialect, table: TableTarget): string {
+  return `DELETE FROM ${d.qualify(table)}`;
 }

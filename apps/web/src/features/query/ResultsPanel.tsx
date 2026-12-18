@@ -8,9 +8,11 @@ import {
   MessageSquare,
   Pencil,
   Table2,
+  FileDown,
 } from 'lucide-react';
 import { simpleSelectSource, type Dialect } from '@dbstudio/sql-tools';
 import { Grid } from '@/components/grid/Grid';
+import { openWizard } from '@/features/jobs/actions';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { cn } from '@/lib/utils';
@@ -178,6 +180,25 @@ function ResultView({
         <span className="ml-auto truncate font-mono" title={result.sql}>
           {result.sql.replace(/\s+/g, ' ').slice(0, 120)}
         </span>
+        {result.done && target && result.columns.length > 0 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-5 px-1.5 text-[11px]"
+            data-testid="result-export"
+            onClick={() =>
+              openWizard({
+                kind: 'export',
+                connectionId: target.connectionId,
+                database: target.database,
+                schema: target.schema,
+                query: { sql: result.sql, name: 'query' },
+              })
+            }
+          >
+            <FileDown /> {t('jobs.exportResult')}
+          </Button>
+        )}
         {toggle}
       </div>
     </div>

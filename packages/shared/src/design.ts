@@ -156,7 +156,7 @@ const opt = <T extends z.ZodTypeAny>(s: T) => s.optional();
 
 const pathShape = { database: opt(str), schema: opt(str) };
 
-const columnSchema = z.object({
+export const columnDefSchema = z.object({
   name: str.min(1),
   dataType: str.min(1),
   length: opt(z.number().int()),
@@ -201,7 +201,7 @@ const fkAction = z.enum(['NO ACTION', 'RESTRICT', 'CASCADE', 'SET NULL', 'SET DE
 export const tableStructureSchema: z.ZodType<TableStructure> = z.object({
   ...pathShape,
   name: str.min(1),
-  columns: z.array(columnSchema).max(4096),
+  columns: z.array(columnDefSchema).max(4096),
   primaryKey: opt(z.object({ name: opt(str), columns: z.array(str).max(64) })),
   indexes: z.array(indexSchema).max(1000),
   foreignKeys: z

@@ -1,5 +1,13 @@
 import type { DataSqlGenerator } from '../types.js';
-import { buildCount, buildRowChanges, buildSelectPage, type DmlDialect } from './dml.js';
+import {
+  buildCount,
+  buildDeleteAll,
+  buildInsertRows,
+  buildRowChanges,
+  buildSelect,
+  buildSelectPage,
+  type DmlDialect,
+} from './dml.js';
 
 /** Wrap a dialect into the driver's DataSqlGenerator methods. */
 export function dataSqlGenerator(d: DmlDialect): DataSqlGenerator {
@@ -7,6 +15,11 @@ export function dataSqlGenerator(d: DmlDialect): DataSqlGenerator {
     buildSelectPage: (q) => buildSelectPage(d, q),
     buildCount: (q) => buildCount(d, q),
     buildRowChanges: (table, changes, columns) => buildRowChanges(d, table, changes, columns),
+    buildSelect: (q) => buildSelect(d, q),
+    buildInsertRows: (table, names, rows, columns) =>
+      buildInsertRows(d, table, names, rows, columns),
+    buildDeleteAll: (table) => buildDeleteAll(d, table),
+    buildAfterLoad: (table, columns) => d.afterLoad?.(table, columns) ?? [],
   };
 }
 

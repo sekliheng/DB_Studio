@@ -25,3 +25,4 @@ export function registerBuiltinDrivers(): void {
   registerDriver(createMssqlDriver());
   registerDriver(createOracleDriver());
 }
+export * from './common/type-map.js';

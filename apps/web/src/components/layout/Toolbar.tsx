@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowLeftRight,
   BarChart3,
   Braces,
   CalendarClock,
@@ -24,6 +25,7 @@ import { selectionTarget } from '@/features/navigator/selection';
 import { openObjectList } from '@/features/navigator/actions';
 import { useCapabilities, useConnections } from '@/features/connections/api';
 import { toast } from '@/lib/toast';
+import { openJobsTab, openWizard } from '@/features/jobs/actions';
 import i18n from '@/i18n';
 import type { ObjectType } from '@dbstudio/shared';
 import {
@@ -41,6 +43,8 @@ interface ToolbarItem {
   phase: number;
   /** Object types offered in a dropdown instead of one action. */
   menu?: ObjectType[];
+  /** Other actions offered in a dropdown (keys of the action map). */
+  tools?: string[];
 }
 
 /** Tools that already work. Each returns its click handler, or null when the user may not use it. */
@@ -78,6 +82,16 @@ function useActions(): Record<string, (() => void) | null> {
       ).map((type) => [`list:${type}`, list(type)]),
     ),
     newQuery,
+    'tool:import': canWrite
+      ? () => openWizard({ kind: 'import', ...selectionTarget(useNavigator.getState().selection) })
+      : null,
+    'tool:export': () =>
+      openWizard({ kind: 'export', ...selectionTarget(useNavigator.getState().selection) }),
+    'tool:transfer': canWrite
+      ? () =>
+          openWizard({ kind: 'transfer', ...selectionTarget(useNavigator.getState().selection) })
+      : null,
+    'tool:jobs': openJobsTab,
     query: () =>
       openQueryTab({ ...selectionTarget(useNavigator.getState().selection), side: 'saved' }),
   };
@@ -97,6 +111,7 @@ const ITEMS: ToolbarItem[] = [
     menu: ['procedure', 'trigger', 'event', 'sequence', 'materializedView', 'index'],
   },
   { key: 'query', icon: FileCode2, phase: 2 },
+  { key: 'data', icon: ArrowLeftRight, phase: 6, tools: ['import', 'export', 'transfer', 'jobs'] },
   { key: 'backup', icon: HardDriveDownload, phase: 7 },
   { key: 'automation', icon: CalendarClock, phase: 9 },
   { key: 'model', icon: Network, phase: 8 },
@@ -140,7 +155,31 @@ export function Toolbar() {
         <span className="text-sm font-semibold">{appName}</span>
       </div>
       <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
-        {ITEMS.map(({ key, icon: Icon, phase, menu }) => {
+        {ITEMS.map(({ key, icon: Icon, phase, menu, tools }) => {
+          if (tools)
+            return (
+              <DropdownMenu key={key}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[11px] text-foreground hover:bg-accent"
+                  >
+                    <Icon className="size-5" strokeWidth={1.6} />
+                    {t(`toolbar.${key}`)}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  {tools.map((tool) => {
+                    const run = actions[`tool:${tool}`];
+                    return (
+                      <DropdownMenuItem key={tool} disabled={!run} onSelect={() => run?.()}>
+                        {t(`toolbar.tools.${tool}`)}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
           if (menu)
             return (
               <DropdownMenu key={key}>

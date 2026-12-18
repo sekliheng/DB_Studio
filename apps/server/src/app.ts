@@ -23,6 +23,9 @@ import { authPlugin } from './plugins/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { userRoutes } from './routes/users.js';
+import { FileStore } from './services/files.js';
+import { JobService } from './jobs/service.js';
+import { jobRoutes } from './routes/jobs.js';
 import { wsRoutes } from './ws/index.js';
 import { connectionRoutes } from './routes/connections.js';
 import { metaRoutes } from './routes/meta.js';
@@ -48,6 +51,8 @@ declare module 'fastify' {
     sqliteFiles: SqliteFilePolicy;
     pool: SessionPool;
     runner: QueryRunner;
+    files: FileStore;
+    jobs: JobService;
   }
 }
 
@@ -107,7 +112,25 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     'runner',
     new QueryRunner({ db: appDb.db, pool, connections: connectionService, log: app.log }),
   );
+  const fileStore = new FileStore(appDb.db, config.FILES_DIR, {
+    uploadHours: config.UPLOAD_TTL_HOURS,
+    exportHours: config.EXPORT_TTL_HOURS,
+  });
+  await fileStore.init();
+  app.decorate('files', fileStore);
+  const jobService = new JobService({
+    db: appDb.db,
+    pool,
+    connections: connectionService,
+    files: fileStore,
+    log: app.log,
+    concurrency: config.JOB_CONCURRENCY,
+  });
+  await jobService.init();
+  app.decorate('jobs', jobService);
   app.addHook('onClose', async () => {
+    await app.jobs.close();
+    app.files.close();
     await app.pool.closeAll();
     await appDb.close();
   });
@@ -134,6 +157,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(queryRoutes);
       await api.register(dataRoutes);
       await api.register(designRoutes);
+      await api.register(jobRoutes);
       api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: '/api' },

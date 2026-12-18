@@ -33,6 +33,13 @@ const envSchema = z.object({
    * ";"). Ignored in desktop mode, where any file the user can read is allowed.
    */
   SQLITE_DIRS: z.string().default('./data/sqlite'),
+  /** Uploaded import files and finished exports. */
+  FILES_DIR: z.string().default('./data/files'),
+  /** Hours an uploaded file / a finished export is kept. */
+  UPLOAD_TTL_HOURS: z.coerce.number().positive().default(24),
+  EXPORT_TTL_HOURS: z.coerce.number().positive().default(168),
+  /** Jobs that run at the same time (others wait in the queue). */
+  JOB_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(2),
   /** Drizzle migrations folder; defaults to the one next to the server package. */
   APP_MIGRATIONS_DIR: z.string().optional(),
 });

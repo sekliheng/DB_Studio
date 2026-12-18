@@ -50,6 +50,7 @@ function startServer(userData: string, masterKey: string): Promise<Ready> {
         APP_MODE: 'desktop',
         APP_MASTER_KEY: masterKey,
         APP_DB_URL: `pglite://${join(userData, 'appdb')}`,
+        FILES_DIR: join(userData, 'files'),
         APP_MIGRATIONS_DIR: join(resources, 'drizzle'),
         STATIC_DIR: join(resources, 'web'),
         LOG_LEVEL: process.env.DBSTUDIO_LOG_LEVEL ?? 'warn',
@@ -121,6 +122,10 @@ async function boot() {
   const userData = app.getPath('userData');
   // The page never needs camera, notifications, etc.
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  // Exports download through the normal Save dialog, starting in the Downloads folder.
+  session.defaultSession.on('will-download', (_e, item) => {
+    item.setSaveDialogOptions({ defaultPath: join(app.getPath('downloads'), item.getFilename()) });
+  });
   try {
     const { key, protectedByKeychain } = loadMasterKey(userData);
     if (!protectedByKeychain)

@@ -5,6 +5,8 @@ import { InfoPane } from '@/features/info/InfoPane';
 import { Navigator } from '@/features/navigator/Navigator';
 import { DialogHost } from '@/features/connections/DialogHost';
 import { Toaster } from '@/components/Toaster';
+import { WizardHost } from '@/features/jobs/WizardHost';
+import { useJobUpdates } from '@/features/jobs/api';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 
@@ -16,6 +18,7 @@ function ResizeHandle() {
 
 export function AppShell() {
   const socket = useServerSocket(true);
+  useJobUpdates();
   const layout = useDefaultLayout({ id: 'dbs-shell', storage: localStorage });
 
   return (
@@ -48,6 +51,7 @@ export function AppShell() {
       </Group>
       <StatusBar socket={socket} />
       <DialogHost />
+      <WizardHost />
       <Toaster />
     </div>
   );

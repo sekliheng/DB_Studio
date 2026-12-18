@@ -88,3 +88,55 @@ describe('data viewer SQL', () => {
     expect(() => pgDataSql.buildRowChanges(table, [{ kind: 'delete', key: {} }])).toThrow(/key/);
   });
 });
+
+describe('bulk load SQL', () => {
+  const cols = [
+    {
+      name: 'id',
+      dataType: 'int',
+      nullable: false,
+      autoIncrement: true,
+      identity: 'always' as const,
+    },
+    { name: 'name', dataType: 'text', nullable: true },
+  ];
+  const rows = [
+    [1, "O'Brien"],
+    [2, null],
+  ];
+
+  it('builds multi-row inserts in chunks with engine identity handling', async () => {
+    const { mssqlDataSql } = await import('../mssql/dml.js');
+    const { oracleDataSql } = await import('../oracle/dml.js');
+    expect(pgDataSql.buildInsertRows(table, ['id', 'name'], rows, cols)).toEqual([
+      `INSERT INTO shop.customers (id, name) OVERRIDING SYSTEM VALUE VALUES (1, 'O''Brien'),\n  (2, NULL)`,
+    ]);
+    expect(mysqlDataSql.buildInsertRows(table, ['name'], [['a'], ['b']])).toEqual([
+      "INSERT INTO `shop`.`customers` (`name`) VALUES ('a'),\n  ('b')",
+    ]);
+    const ms = mssqlDataSql.buildInsertRows(table, ['id', 'name'], rows, cols);
+    expect(ms[0]).toBe('SET IDENTITY_INSERT [shop].[customers] ON');
+    expect(ms[2]).toBe('SET IDENTITY_INSERT [shop].[customers] OFF');
+    const many = Array.from({ length: 250 }, (_, i) => [i]);
+    const ora = oracleDataSql.buildInsertRows(table, ['id'], many);
+    expect(ora).toHaveLength(3);
+    expect(ora[0]).toMatch(/^INSERT ALL\n {2}INTO "shop"."customers" \("id"\) VALUES \(0\)/);
+    expect(ora[0]).toMatch(/SELECT 1 FROM DUAL$/);
+  });
+
+  it('selects whole tables and resets counters after a load', () => {
+    expect(
+      pgDataSql.buildSelect({
+        table,
+        columns: ['id'],
+        where: 'id > 1',
+        sort: [{ column: 'id', dir: 'desc' }],
+      }),
+    ).toBe('SELECT id FROM shop.customers WHERE id > 1 ORDER BY id DESC');
+    expect(pgDataSql.buildDeleteAll(table)).toBe('DELETE FROM shop.customers');
+    expect(pgDataSql.buildAfterLoad(table, cols)[0]).toContain(
+      `setval(pg_get_serial_sequence('shop.customers', 'id')`,
+    );
+    expect(mysqlDataSql.buildAfterLoad(table, cols)).toEqual([]);
+  });
+});

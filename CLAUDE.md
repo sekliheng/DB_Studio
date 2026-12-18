@@ -53,7 +53,8 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 | -------------------- | ----------------------------------------------------------------------------- |
 | `apps/web`           | React 19 + Vite + Tailwind v4. Features in `src/features/<name>/`             |
 | `apps/server`        | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/` |
-| `apps/worker`        | BullMQ consumers. Queue names in `src/queues.ts`                              |
+| `apps/worker`        | BullMQ consumers (Phase 9 scheduler). Import/export/transfer jobs run in the  |
+|                      | server: `apps/server/src/jobs/` (D43)                                         |
 | `apps/desktop`       | Electron shell: `src/main.ts`, staging/bundling in `scripts/bundle.mjs`       |
 | `packages/shared`    | zod schemas and types shared by web and server: the API contract              |
 | `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                           |
@@ -81,6 +82,8 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
    a fresh clone before `pnpm typecheck` in a single app.
 10. Record any non-obvious choice in `docs/DECISIONS.md`; update `docs/PROGRESS.md` at the end of
     each phase and commit.
+
+Uploaded files and exports live in `FILES_DIR` (default `apps/server/data/files`, D44).
 
 SQLite needs no container: `pnpm dev` allows files under `apps/server/data/sqlite` (`SQLITE_DIRS`,
 D39); the desktop app opens any file. Driver tests create their own temporary databases.

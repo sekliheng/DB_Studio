@@ -152,9 +152,20 @@ Legend: [x] done · [ ] to do · [~] partial
 
 ## Phase 6: Import / Export / Transfer
 
-- [ ] Import wizard (CSV/TSV/TXT/XLSX/JSON/XML/SQL/table) with mapping, modes, preview, error log
-- [ ] Export wizard (CSV/TSV/XLSX/JSON/XML/SQL/Markdown/HTML), streamed to file
-- [ ] Data transfer incl. cross-engine type mapping; worker jobs; WS progress; saved profiles
+- [x] Import wizard: CSV/TSV, fixed width, Excel, JSON/JSON Lines, XML, SQL scripts; encodings,
+      header/first row, date order, decimal comma; type detection; new or existing table; field
+      mapping; append/update/upsert/delete/copy; batches with per-row error log; SQL preview (D45)
+- [x] Export wizard: tables (columns, WHERE) or a query result to CSV/TSV/Excel/JSON/JSON Lines/
+      XML/SQL/Markdown/HTML, streamed to a file; several tables zipped or as sheets (D44)
+- [x] Data transfer between connections and engines: editable type mapping, create/drop/empty
+      target, indexes, foreign keys (parents first), identity counters, batches (D46)
+- [x] Background jobs in the server with live WebSocket progress, Cancel, logs and downloads;
+      Jobs tab; saved profiles that run again (D43); file store with expiry (D44)
+- [x] Entry points: navigator menus (Export/Import Wizard, Dump SQL File, Data Transfer), toolbar
+      Data menu, Export on query results, jobs count in the status bar; desktop Save dialog
+- Known issues: import from "another table/connection" is the Data Transfer wizard; import
+  profiles reuse the uploaded file until it expires (24 h); progress has no total row count
+  (counting large tables first would be slow); scheduling profiles comes with Phase 9
 
 ## Phase 7: Sync & backup
 

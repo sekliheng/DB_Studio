@@ -16,6 +16,8 @@ export const mssqlDialect: DmlDialect = {
   page: (order, offset, limit) =>
     `${order || ' ORDER BY (SELECT NULL)'} OFFSET ${offset} ROWS FETCH NEXT ${limit} ROWS ONLY`,
   insertDefaults: (table) => `INSERT INTO ${table} DEFAULT VALUES`,
+  maxInsertRows: 1000,
+  identityInsert: (target, on) => `SET IDENTITY_INSERT ${target} ${on ? 'ON' : 'OFF'}`,
 };
 
 export const mssqlDataSql = dataSqlGenerator(mssqlDialect);

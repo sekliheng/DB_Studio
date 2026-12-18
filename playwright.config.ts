@@ -37,6 +37,7 @@ export default defineConfig({
         ALLOW_REGISTRATION: 'true',
         AUTH_RATE_LIMIT: '1000',
         SQLITE_DIRS: E2E_SQLITE_DIR,
+        FILES_DIR: join(tmpdir(), 'dbstudio-e2e-files'),
       },
     },
     {

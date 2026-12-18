@@ -10,6 +10,8 @@ export interface TableDraft extends Omit<TableStructure, 'columns'> {
 }
 
 export const isMysqlFamily = (e: Engine | undefined) => e === 'mysql' || e === 'mariadb';
+/** SQLite: no index methods, no comments, both stored and virtual generated columns. */
+export const isSqlite = (e: Engine | undefined) => e === 'sqlite';
 
 export function emptyTable(
   path: { database?: string; schema?: string },
@@ -25,7 +27,8 @@ export function emptyTable(
         dataType: mysql ? 'int' : 'integer',
         nullable: false,
         autoIncrement: mysql || undefined,
-        identity: mysql ? undefined : 'byDefault',
+        // SQLite: an INTEGER PRIMARY KEY numbers new rows by itself.
+        identity: mysql || isSqlite(engine) ? undefined : 'byDefault',
       },
     ],
     primaryKey: { columns: ['id'] },

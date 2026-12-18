@@ -254,4 +254,6 @@ export interface DatabaseDriver extends DdlGenerator, DataSqlGenerator {
     session: DriverSession,
     key: { name: string; host?: string },
   ): Promise<PrivilegeGrant[]>;
+  /** Extra designer warnings (translation keys) for an ALTER, e.g. SQLite table rebuilds. */
+  alterTableWarnings?(diff: TableDiff): string[];
 }

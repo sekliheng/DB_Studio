@@ -105,7 +105,7 @@ export function TableDesigner({ tab }: WorkspaceTabLike) {
             className="flex min-h-0 flex-1 flex-col"
           >
             <TabsList>
-              {TABS.map((k) => (
+              {TABS.filter((k) => !(k === 'comment' && conn?.engine === 'sqlite')).map((k) => (
                 <TabsTrigger key={k} value={k}>
                   {t(`designer.tabs.${k}`)}
                 </TabsTrigger>

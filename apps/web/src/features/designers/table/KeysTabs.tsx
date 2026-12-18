@@ -9,7 +9,7 @@ import {
   RowsEditor,
   type RowColumn,
 } from '../RowsEditor';
-import { isMysqlFamily, type TableDraft } from './model';
+import { isMysqlFamily, isSqlite, type TableDraft } from './model';
 
 type Props = { draft: TableDraft; onChange(d: TableDraft): void; engine: Engine | undefined };
 
@@ -73,19 +73,23 @@ export function IndexesTab({ draft, onChange, engine, uniques }: Props & { uniqu
           />
         ),
       },
-      {
-        key: 'method',
-        header: t('designer.index.method'),
-        width: '7rem',
-        render: (r, u) => (
-          <CellSelect
-            label={t('designer.index.method')}
-            value={r.method ?? ''}
-            options={methods}
-            onChange={(v) => u({ method: v || undefined })}
-          />
-        ),
-      },
+      ...(isSqlite(engine)
+        ? []
+        : ([
+            {
+              key: 'method',
+              header: t('designer.index.method'),
+              width: '7rem',
+              render: (r, u) => (
+                <CellSelect
+                  label={t('designer.index.method')}
+                  value={r.method ?? ''}
+                  options={methods}
+                  onChange={(v) => u({ method: v || undefined })}
+                />
+              ),
+            },
+          ] as RowColumn<IndexDef>[])),
     );
     if (!mysql)
       columns.push({

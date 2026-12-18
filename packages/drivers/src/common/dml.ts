@@ -30,6 +30,11 @@ export interface DmlDialect {
   singleRowSuffix?: string;
   /** `INSERT` with no values. */
   insertDefaults(table: string): string;
+  /**
+   * Engines without a DEFAULT keyword in VALUES/SET (SQLite): the column's default expression.
+   * Inserts then leave such columns out instead.
+   */
+  defaultExpression?(column?: ColumnDef): string;
 }
 
 export interface SelectPageInput {
@@ -49,7 +54,7 @@ export function literal(d: DmlDialect, v: WriteValue, column?: ColumnDef): strin
   if (typeof v === 'boolean') return d.boolean(v);
   if (typeof v === 'string') return d.string(v);
   if (Array.isArray(v)) return d.array?.(v, column) ?? d.string(JSON.stringify(v));
-  if ('$default' in v && v.$default === true) return 'DEFAULT';
+  if ('$default' in v && v.$default === true) return d.defaultExpression?.(column) ?? 'DEFAULT';
   if ('$binary' in v && typeof v.$binary === 'string') return d.binary(v.$binary);
   return d.string(JSON.stringify(v));
 }
@@ -168,7 +173,9 @@ export function buildRowChanges(
   return changes.flatMap((ch) => {
     switch (ch.kind) {
       case 'insert': {
-        const entries = Object.entries(ch.values);
+        const isDefault = (v: WriteValue) =>
+          typeof v === 'object' && v !== null && '$default' in v && Boolean(d.defaultExpression);
+        const entries = Object.entries(ch.values).filter(([, v]) => !isDefault(v));
         if (!entries.length) return [d.insertDefaults(target)];
         return [
           `INSERT INTO ${target} (${entries.map(([k]) => d.quoteIdent(k)).join(', ')}) VALUES (${entries

@@ -30,6 +30,8 @@ import { adminRoutes } from './routes/admin.js';
 import { registerBuiltinDrivers } from '@dbstudio/drivers';
 import { ConnectionService } from './services/connections.js';
 import { NetworkPolicyService } from './services/network.js';
+import { SqliteFilePolicy } from './services/sqlite-files.js';
+import { delimiter } from 'node:path';
 import { SessionPool } from './services/pool.js';
 import { APP_VERSION } from './version.js';
 import { staticWebApp } from './plugins/static.js';
@@ -43,6 +45,7 @@ declare module 'fastify' {
     secrets: SecretBox;
     connections: ConnectionService;
     network: NetworkPolicyService;
+    sqliteFiles: SqliteFilePolicy;
     pool: SessionPool;
     runner: QueryRunner;
   }
@@ -87,7 +90,18 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const network = new NetworkPolicyService(appDb.db);
   app.decorate('connections', connectionService);
   app.decorate('network', network);
-  const pool = new SessionPool({ connections: connectionService, network, log: app.log });
+  const sqliteFiles = new SqliteFilePolicy(
+    config.APP_MODE === 'desktop'
+      ? 'any'
+      : config.SQLITE_DIRS.split(delimiter).filter((d) => d.trim()),
+  );
+  app.decorate('sqliteFiles', sqliteFiles);
+  const pool = new SessionPool({
+    connections: connectionService,
+    network,
+    sqliteFiles,
+    log: app.log,
+  });
   app.decorate('pool', pool);
   app.decorate(
     'runner',

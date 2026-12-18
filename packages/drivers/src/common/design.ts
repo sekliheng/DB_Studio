@@ -25,6 +25,7 @@ export function buildDesign(driver: DatabaseDriver, action: DesignAction, databa
       const delta = diffTables(diff);
       if (delta.orderChanged && !driver.capabilities.columnReorder)
         warnings.push('columnOrderIgnored');
+      warnings.push(...(driver.alterTableWarnings?.(diff) ?? []));
       return {
         statements: driver.buildAlterTable(diff),
         destructive: isDestructiveDelta(delta),

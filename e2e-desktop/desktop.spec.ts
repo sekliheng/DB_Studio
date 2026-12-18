@@ -63,6 +63,34 @@ test('connects to PostgreSQL and browses its databases', async () => {
   ).toBeVisible();
 });
 
+test('creates a SQLite database anywhere through the native file dialog', async () => {
+  const file = join(userData, 'picked.db');
+  // Stand in for the user choosing a location in the save dialog.
+  await app.evaluate(({ dialog }, path) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath: path })) as never;
+  }, file);
+  const page = await app.firstWindow();
+  await page.getByRole('button', { name: 'New connection' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /SQLite/ }).click();
+  await dialog.getByRole('button', { name: 'New…' }).click();
+  await expect(dialog.getByLabel('File path')).toHaveValue(file);
+  await expect(dialog.getByLabel('Create the file if it does not exist')).toBeChecked();
+  await expect(dialog.getByLabel('Connection name')).toHaveValue('picked.db');
+  await dialog.getByRole('button', { name: 'Test connection' }).click();
+  await expect(dialog.getByText(/Connected: SQLite 3\./)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  await page
+    .getByRole('treeitem')
+    .filter({ has: page.getByText('picked.db', { exact: true }) })
+    .getByRole('button', { name: 'Expand' })
+    .click();
+  await expect(
+    page.getByRole('treeitem').filter({ has: page.getByText('main', { exact: true }) }),
+  ).toBeVisible();
+});
+
 test('keeps data in the user data folder and the master key out of plain text', async () => {
   const files = await app.evaluate(({ app: a }) => {
     const fs = process.getBuiltinModule('node:fs');

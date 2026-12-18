@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Checkbox, Field, Select, Textarea } from '@/components/ui/form';
+import { desktopBridge } from '@/lib/desktop';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EngineBadge } from '@/components/EngineBadge';
@@ -126,6 +127,17 @@ function ConnectionEditor({
       set(k, e.target.value as never),
   });
   const isFile = f.engine === 'sqlite';
+  const desktop = desktopBridge();
+  const pickFile = async (mode: 'open' | 'create') => {
+    const path = await desktop?.pickSqliteFile(mode);
+    if (path)
+      setForm({
+        ...f,
+        filePath: path,
+        createIfMissing: mode === 'create' ? true : f.createIfMissing,
+        name: f.name || (path.split(/[\\/]/).pop() ?? ''),
+      });
+  };
 
   const parseUri = () => {
     try {
@@ -205,8 +217,34 @@ function ConnectionEditor({
               </Select>
             </Field>
             {isFile ? (
-              <Field label={t('connection.filePath')} htmlFor="conn-filePath">
-                <Input {...text('filePath')} placeholder="/data/app.db" />
+              <Field
+                label={t('connection.filePath')}
+                htmlFor="conn-filePath"
+                hint={t('connection.filePathHint')}
+              >
+                <div className="flex gap-2">
+                  <Input {...text('filePath')} placeholder={t('connection.filePathPlaceholder')} />
+                  {desktop && (
+                    <>
+                      <Button type="button" variant="outline" onClick={() => void pickFile('open')}>
+                        {t('connection.browseFile')}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void pickFile('create')}
+                      >
+                        {t('connection.newFile')}
+                      </Button>
+                    </>
+                  )}
+                </div>
+                <Checkbox
+                  className="mt-1"
+                  label={t('connection.createIfMissing')}
+                  checked={f.createIfMissing}
+                  onChange={(e) => set('createIfMissing', e.target.checked)}
+                />
               </Field>
             ) : (
               <>

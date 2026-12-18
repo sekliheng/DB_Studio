@@ -5,6 +5,7 @@ import { CellCheck, CellNumber, CellText, RowsEditor, type RowColumn } from '../
 import { Field, formInput } from '../Shell';
 import {
   isMysqlFamily,
+  isSqlite,
   renameColumn,
   SCALED,
   SIZED,
@@ -27,6 +28,8 @@ export function FieldsTab({
   const [sel, setSel] = useState(0);
   const pk = new Set(draft.primaryKey?.columns ?? []);
   const mysql = isMysqlFamily(engine);
+  // SQLite has no column comments and supports stored and virtual generated columns.
+  const sqlite = isSqlite(engine);
   const listId = `types-${engine}`;
 
   const setColumns = (columns: DraftColumn[]) => {
@@ -145,17 +148,21 @@ export function FieldsTab({
         />
       ),
     },
-    {
-      key: 'comment',
-      header: t('designer.field.comment'),
-      render: (c, u) => (
-        <CellText
-          label={t('designer.field.comment')}
-          value={c.comment}
-          onChange={(v) => u({ comment: v || undefined })}
-        />
-      ),
-    },
+    ...(sqlite
+      ? []
+      : [
+          {
+            key: 'comment',
+            header: t('designer.field.comment'),
+            render: (c: DraftColumn, u: (p: Partial<DraftColumn>) => void) => (
+              <CellText
+                label={t('designer.field.comment')}
+                value={c.comment}
+                onChange={(v) => u({ comment: v || undefined })}
+              />
+            ),
+          },
+        ]),
   ];
 
   const cur = draft.columns[sel];
@@ -285,7 +292,10 @@ export function FieldsTab({
               onChange={(e) =>
                 update({
                   generated: e.target.value
-                    ? { expression: e.target.value, stored: cur.generated?.stored ?? !mysql }
+                    ? {
+                        expression: e.target.value,
+                        stored: cur.generated?.stored ?? !(mysql || sqlite),
+                      }
                     : undefined,
                 })
               }
@@ -294,7 +304,7 @@ export function FieldsTab({
           <Field label={t('designer.field.stored')}>
             <input
               type="checkbox"
-              disabled={!cur.generated || !mysql}
+              disabled={!cur.generated || !(mysql || sqlite)}
               checked={Boolean(cur.generated?.stored)}
               onChange={(e) =>
                 cur.generated &&

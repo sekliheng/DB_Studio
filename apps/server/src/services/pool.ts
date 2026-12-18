@@ -11,6 +11,7 @@ import { ERROR_CODES, type Engine } from '@dbstudio/shared';
 import { HttpError } from '../errors.js';
 import { toDriverConfig, type ConnectionService } from './connections.js';
 import type { NetworkPolicyService } from './network.js';
+import type { SqliteFilePolicy } from './sqlite-files.js';
 import { openTunnel, type Tunnel } from './tunnels.js';
 
 export interface OpenedSession {
@@ -19,18 +20,30 @@ export interface OpenedSession {
   tunnel?: Tunnel;
 }
 
+export interface ConnectPolicy {
+  network: NetworkPolicyService;
+  sqliteFiles: SqliteFilePolicy;
+}
+
 /**
  * Connect with the network policy applied: the DB host (or SSH host) is resolved and checked,
  * and the driver connects to the checked address, with the original name kept for TLS (SNI).
+ * SQLite files are checked against the allowed folders instead.
  */
 export async function connectWithPolicy(
-  network: NetworkPolicyService,
+  policy: ConnectPolicy,
   config: ConnectionConfig,
 ): Promise<OpenedSession> {
+  const { network } = policy;
   const driver = getDriver(config.engine);
   let tunnel: Tunnel | undefined;
-  let runtime = config;
-  if (config.engine !== 'sqlite') {
+  let runtime: ConnectionConfig;
+  if (config.engine === 'sqlite') {
+    runtime = {
+      ...config,
+      filePath: policy.sqliteFiles.check(config.filePath, config.options?.createIfMissing === true),
+    };
+  } else {
     const host = config.host || '127.0.0.1';
     const port = config.port ?? 0;
     if (config.ssh) {
@@ -82,6 +95,7 @@ export class SessionPool {
     private readonly deps: {
       connections: ConnectionService;
       network: NetworkPolicyService;
+      sqliteFiles: SqliteFilePolicy;
       log: FastifyBaseLogger;
     },
     private readonly opts: { idleMs: number } = { idleMs: 10 * 60_000 },
@@ -127,7 +141,7 @@ export class SessionPool {
         password,
       });
       if (dbPart) config.database = dbPart;
-      const opened = await connectWithPolicy(this.deps.network, config);
+      const opened = await connectWithPolicy(this.deps, config);
       const entry: Entry = { ...opened, key, userId, connectionId, lastUsed: Date.now(), busy: 0 };
       this.#entries.set(key, entry);
       return entry;

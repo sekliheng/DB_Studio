@@ -72,3 +72,18 @@ export const PG_TYPES = [
   'integer[]',
   'text[]',
 ];
+
+/** SQLite type names (any name is accepted; these map cleanly to its storage classes). */
+export const SQLITE_TYPES = [
+  'integer',
+  'real',
+  'text',
+  'blob',
+  'numeric',
+  'boolean',
+  'date',
+  'datetime',
+  'varchar',
+  'decimal',
+  'json',
+];

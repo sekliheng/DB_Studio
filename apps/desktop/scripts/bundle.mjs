@@ -49,16 +49,17 @@ const serverResult = await build({
   },
   logLevel: 'warning',
 });
-await build({
-  entryPoints: [join(desktop, 'src/main.ts')],
-  outfile: join(out, 'main.cjs'),
-  bundle: true,
-  platform: 'node',
-  format: 'cjs',
-  target: 'node22',
-  external: ['electron'],
-  logLevel: 'warning',
-});
+for (const name of ['main', 'preload'])
+  await build({
+    entryPoints: [join(desktop, `src/${name}.ts`)],
+    outfile: join(out, `${name}.cjs`),
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    target: 'node22',
+    external: ['electron'],
+    logLevel: 'warning',
+  });
 
 // 3. Static assets: the built web app and the app-DB migrations.
 for (const [from, to] of [

@@ -79,6 +79,9 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 10. Record any non-obvious choice in `docs/DECISIONS.md`; update `docs/PROGRESS.md` at the end of
     each phase and commit.
 
+SQLite needs no container: `pnpm dev` allows files under `apps/server/data/sqlite` (`SQLITE_DIRS`,
+D39); the desktop app opens any file. Driver tests create their own temporary databases.
+
 ## Test DB credentials (local only)
 
 | Engine     | Host port | User / password             | DB / schema               |
@@ -90,5 +93,6 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 | Oracle 23  | 11521     | shop / shop_pw              | service FREEPDB1          |
 | MongoDB 7  | 27018     | dbstudio / dbstudio_pw      | shop (authSource admin)   |
 | Redis 7    | 16379     | (none)                      | db 0                      |
+| SQLite     | (file)    | (none)                      | files in `SQLITE_DIRS`    |
 | App DB     | 15433     | dbstudio_app / dbstudio_app | dbstudio_app              |
 | Jobs Redis | 6380      | (none)                      |                           |

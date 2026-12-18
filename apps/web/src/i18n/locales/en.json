@@ -155,6 +155,11 @@
     "group": "Group",
     "noGroup": "(none)",
     "filePath": "File path",
+    "filePathHint": "Absolute path of the database file on the machine running DBStudio.",
+    "filePathPlaceholder": "/path/to/database.db",
+    "createIfMissing": "Create the file if it does not exist",
+    "browseFile": "Browse…",
+    "newFile": "New…",
     "host": "Host",
     "port": "Port",
     "username": "User name",
@@ -663,6 +668,10 @@
       "autoIncrement": "Auto increment",
       "unlogged": "Unlogged",
       "tablespace": "Tablespace",
+      "strict": "STRICT",
+      "strictHint": "Enforce column types (SQLite 3.37+).",
+      "withoutRowid": "WITHOUT ROWID",
+      "withoutRowidHint": "Store rows in primary-key order; needs a primary key.",
       "partitionBy": "Partitioned by",
       "partitionHint": "Partitioning is shown for reference; change it with SQL."
     },
@@ -781,7 +790,8 @@
       "columnsRequired": "Choose at least one column."
     },
     "warnings": {
-      "columnOrderIgnored": "This engine cannot reorder existing columns; the new order is ignored."
+      "columnOrderIgnored": "This engine cannot reorder existing columns; the new order is ignored.",
+      "tableRebuilt": "SQLite cannot make this change in place: the table is copied to a new table with the new structure, then the old one is replaced. Indexes and triggers are re-created. This can take a while on large tables."
     }
   }
 }

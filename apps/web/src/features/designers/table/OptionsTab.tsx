@@ -3,7 +3,7 @@ import { ExternalLink, Plus } from 'lucide-react';
 import type { Engine } from '@dbstudio/shared';
 import { Button } from '@/components/ui/button';
 import { Field, formInput } from '../Shell';
-import { isMysqlFamily, type TableDraft } from './model';
+import { isMysqlFamily, isSqlite, type TableDraft } from './model';
 
 type Props = { draft: TableDraft; onChange(d: TableDraft): void; engine: Engine | undefined };
 
@@ -70,6 +70,19 @@ export function OptionsTab({ draft, onChange, engine }: Props) {
             </select>
           </Field>
           <Field label={t('designer.options.autoIncrement')}>{text('autoIncrement')}</Field>
+        </>
+      ) : isSqlite(engine) ? (
+        <>
+          {(['strict', 'withoutRowid'] as const).map((k) => (
+            <Field key={k} label={t(`designer.options.${k}`)} hint={t(`designer.options.${k}Hint`)}>
+              <input
+                type="checkbox"
+                aria-label={t(`designer.options.${k}`)}
+                checked={opt(k) === 'true'}
+                onChange={(e) => set(k, e.target.checked ? 'true' : '')}
+              />
+            </Field>
+          ))}
         </>
       ) : (
         <>

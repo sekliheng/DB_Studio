@@ -172,7 +172,10 @@ export const connectionRoutes: FastifyPluginAsyncZod = async (app) => {
         readOnly: input.readOnly,
       });
       const started = performance.now();
-      const opened = await connectWithPolicy(app.network, config);
+      const opened = await connectWithPolicy(
+        { network: app.network, sqliteFiles: app.sqliteFiles },
+        config,
+      );
       try {
         const info = await opened.driver.getServerInfo(opened.session);
         return {

@@ -10,6 +10,7 @@ import {
   type UtilityProcess,
 } from 'electron';
 import { loadMasterKey } from './master-key.js';
+import { registerIpc } from './ipc.js';
 import { buildMenu } from './menu.js';
 import { windowState } from './window-state.js';
 
@@ -91,6 +92,7 @@ async function createWindow(url: string, userData: string) {
       sandbox: true,
       nodeIntegration: false,
       spellcheck: false,
+      preload: join(appRoot, 'preload.cjs'),
     },
   });
   if (state.maximized) win.maximize();
@@ -136,6 +138,7 @@ async function boot() {
       expirationDate: Math.floor(Date.now() / 1000) + 365 * 24 * 3600,
     });
     Menu.setApplicationMenu(buildMenu({ dataDir: userData, homepage: HOMEPAGE }));
+    registerIpc(() => new URL(url).origin);
     await createWindow(url, userData);
     app.on('second-instance', () => {
       if (!win) return;

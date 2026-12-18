@@ -28,6 +28,11 @@ const envSchema = z.object({
   APP_MODE: z.enum(['server', 'desktop']).default('server'),
   /** Serve the built web app from this folder (desktop and single-process deployments). */
   STATIC_DIR: z.string().optional(),
+  /**
+   * Folders SQLite connections may open files in, separated by the OS path delimiter (":" or
+   * ";"). Ignored in desktop mode, where any file the user can read is allowed.
+   */
+  SQLITE_DIRS: z.string().default('./data/sqlite'),
   /** Drizzle migrations folder; defaults to the one next to the server package. */
   APP_MIGRATIONS_DIR: z.string().optional(),
 });

@@ -31,6 +31,10 @@ export interface ConnectionForm {
   savePassword: boolean;
   database: string;
   filePath: string;
+  /** SQLite: create the database file when it does not exist. */
+  createIfMissing: boolean;
+  /** Engine extras kept as loaded (e.g. from a pasted URI). */
+  engineOptions: Record<string, string | number | boolean>;
   isProduction: boolean;
   readOnly: boolean;
   connectTimeoutSec: string;
@@ -66,6 +70,8 @@ export function emptyForm(engine: Engine): ConnectionForm {
     savePassword: true,
     database: '',
     filePath: '',
+    createIfMissing: false,
+    engineOptions: {},
     isProduction: false,
     readOnly: false,
     connectTimeoutSec: '10',
@@ -104,6 +110,8 @@ export function formFromConnection(c: PublicConnection): ConnectionForm {
     savePassword: c.savePassword,
     database: c.database ?? '',
     filePath: c.filePath ?? '',
+    createIfMissing: c.advanced.engineOptions?.createIfMissing === true,
+    engineOptions: c.advanced.engineOptions ?? {},
     isProduction: c.isProduction,
     readOnly: c.readOnly,
     connectTimeoutSec: sec(c.advanced.connectTimeoutMs),
@@ -136,6 +144,13 @@ function secretOut(s: SecretState): string | null | undefined {
 const ms = (v: string) => (v.trim() === '' ? undefined : Math.round(Number(v) * 1000));
 const num = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
+function engineOptionsOut(f: ConnectionForm) {
+  const { createIfMissing: _, ...rest } = f.engineOptions;
+  const out =
+    f.engine === 'sqlite' && f.createIfMissing ? { ...rest, createIfMissing: true } : rest;
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function formToInput(f: ConnectionForm): ConnectionInput {
   return {
     name: f.name.trim() || f.host || f.engine,
@@ -157,6 +172,7 @@ export function formToInput(f: ConnectionForm): ConnectionInput {
       keepAliveIntervalMs: ms(f.keepAliveSec),
       encoding: f.encoding.trim() || undefined,
       initSql: f.initSql.trim() || undefined,
+      engineOptions: engineOptionsOut(f),
     },
     ssl: {
       mode: f.sslMode,
@@ -182,6 +198,7 @@ export function applyUri(f: ConnectionForm, uri: ParsedConnectionUri): Connectio
   return {
     ...f,
     engine: uri.engine,
+    engineOptions: uri.engineOptions ?? f.engineOptions,
     host: uri.host ?? f.host,
     port: uri.port != null ? String(uri.port) : f.port,
     username: uri.username ?? f.username,

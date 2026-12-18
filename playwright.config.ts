@@ -1,8 +1,14 @@
 import { randomBytes } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const API_PORT = 4100;
 const WEB_PORT = 5174;
+/** The only folder the e2e server lets SQLite connections open (same path in every worker). */
+export const E2E_SQLITE_DIR = join(tmpdir(), 'dbstudio-e2e-sqlite');
+mkdirSync(E2E_SQLITE_DIR, { recursive: true });
 
 export default defineConfig({
   testDir: './e2e',
@@ -30,6 +36,7 @@ export default defineConfig({
         LOG_LEVEL: 'warn',
         ALLOW_REGISTRATION: 'true',
         AUTH_RATE_LIMIT: '1000',
+        SQLITE_DIRS: E2E_SQLITE_DIR,
       },
     },
     {

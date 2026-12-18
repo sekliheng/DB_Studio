@@ -254,3 +254,32 @@ The web build and migrations ship as `extraResources` (plain files), PGlite and 
 unpacked from the asar. Native modules are N-API (argon2) or optional (cpu-features), so there is no
 Electron rebuild. Installers are built on each OS for that OS and are unsigned until certificates
 are added; auto-update can come with signing.
+
+### D38: SQLite through Node's built-in `node:sqlite` (added after Phase 4)
+
+The SQLite driver uses `node:sqlite` (`DatabaseSync`) instead of `better-sqlite3`. It ships with
+Node 22.5+ and Electron's Node, so there is no native module to rebuild for Electron or per OS. It
+is marked experimental in Node 22 (a one-time `ExperimentalWarning` on stderr); the API surface used
+is small and wrapped in `packages/drivers/src/sqlite/session.ts`. The calls are synchronous: rows
+are read in batches of 500 with an event-loop turn in between, which is where Stop takes effect.
+
+SQLite stores no constraint names, check catalog or generated-column expressions, so the reader
+parses them from the stored `CREATE TABLE` text; foreign keys get derived names (`fk_<table>_<n>`).
+Table edits use `ALTER TABLE` when SQLite can do them in place (rename table/column, add a nullable
+or defaulted column, drop an unconstrained column, index/trigger changes) and otherwise the
+standard table rebuild: create the new shape under a temporary name, copy rows, drop, rename, and
+re-create indexes and triggers. It runs in the designer's transaction with
+`defer_foreign_keys` and `legacy_alter_table` on, and the preview shows a `tableRebuilt` warning.
+The database list is `main` plus attached databases; `main` is left out of generated SQL.
+SQLite has no `DEFAULT` keyword in `VALUES`/`SET`, so "set to default" in the grid leaves the
+column out of an INSERT and writes the column's default expression in an UPDATE.
+
+### D39: Which SQLite files the server may open
+
+A SQLite connection opens a file on the machine running the server, so in server mode paths are
+limited to `SQLITE_DIRS` (default `./data/sqlite`, several folders separated by `:` or `;`). Paths
+must be absolute; symlinks and `..` are resolved before the check, and the resolved path is what
+the driver opens. A missing file is an error unless the connection has "Create the file if it does
+not exist" (`advanced.engineOptions.createIfMissing`). The desktop app runs as the signed-in OS user,
+so it allows any path and adds native Browse… / New… file dialogs through a sandboxed preload
+bridge (`window.dbstudioDesktop`); its IPC handler only answers the local server's page.

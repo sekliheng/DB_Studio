@@ -127,9 +127,22 @@ Legend: [x] done · [ ] to do · [~] partial
 - [x] Tests: server desktop-mode tests; Playwright Electron smoke tests (`e2e-desktop/`), also run
       against the packaged macOS app
 
+## SQLite connections ✅ (added after the desktop app)
+
+- [x] SQLite driver on `node:sqlite`: queries, batched streaming with Stop, EXPLAIN QUERY PLAN tree,
+      transactions, read-only connections, `main` + attached databases (D38)
+- [x] Catalog: tables, views, triggers, indexes; structure incl. checks, generated columns, partial
+      and expression indexes, foreign keys; DDL; autocomplete columns
+- [x] Designers: table create/alter (in-place `ALTER TABLE` or table rebuild with a warning; STRICT /
+      WITHOUT ROWID options; no comment or index-method fields), views,
+      triggers, indexes; data editing (grid, form, copy-as) with SQLite literals
+- [x] Server file policy `SQLITE_DIRS`; "Create the file if it does not exist"; desktop Browse… /
+      New… native dialogs (D39)
+- [x] Tests: 20 driver tests (no Docker needed), policy tests, 4 Playwright tests, 1 desktop test
+
 ## Phase 5: More engines
 
-- [ ] SQL Server, Oracle (thin), SQLite, MariaDB adapters with capability flags
+- [ ] SQL Server, Oracle (thin), MariaDB-specific adapter work with capability flags (SQLite done)
 - [ ] Full e2e suite against each engine
 
 ## Phase 6: Import / Export / Transfer
@@ -195,6 +208,9 @@ Legend: [x] done · [ ] to do · [~] partial
   Installers must be built on each target OS (native argon2 binaries are installed per platform).
 - The desktop app does not run the BullMQ worker; background jobs (Phase 6+) need an in-process
   runner there (D36).
+- SQLite: Stop takes effect between row batches, so one long step (a big sort before the first row)
+  runs to completion. Node 22 prints a one-time `ExperimentalWarning` for `node:sqlite` (D38).
+  SQLite has no users, routines, events or sequences; those buttons are hidden for it.
 - Designers: PostgreSQL `CREATE OR REPLACE VIEW` cannot remove or reorder view columns; the database
   error explains it, and the user can drop and recreate (D31). Column order changes on PostgreSQL
   tables are ignored with a warning. Partitioning is shown read-only.

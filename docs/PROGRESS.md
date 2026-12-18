@@ -73,14 +73,27 @@ Legend: [x] done · [ ] to do · [~] partial
 - [ ] Moved: editing results of single-table SELECTs → Phase 3 (needs the editing grid);
       exporting results → Phase 6 (export wizard)
 
-## Phase 3: Data viewer/editor
+## Phase 3: Data viewer/editor ✅
 
-- [ ] Virtualized grid with server-side paging (1M rows smooth), on-demand total count
-- [ ] Filter builder + raw WHERE; multi-column sort; column hide/reorder/pin/width memory
-- [ ] Inline editing with pending-change buffer, SQL preview, apply in transaction
-- [ ] Form view; FK lookup popup; cell editors (text, date, enum, bool, JSON, BLOB)
-- [ ] Copy as TSV/CSV/INSERT/UPDATE/JSON/Markdown; paste from Excel; find & replace
-- [ ] Read-only when no PK or connection is read-only
+- [x] Data tab per table/view (double-click in the navigator, or "Open data"): server-side paging
+      (100–5,000 rows per page, stable order by primary key), virtualized rows and columns, total
+      count on demand. The 1,000,000-row `big_events` table pages in a few milliseconds.
+- [x] Filter builder (AND/OR groups, 17 operators, per-condition enable) and raw WHERE (checked for
+      `;` and unbalanced parentheses); multi-column sort (click / Shift+click headers)
+- [x] Columns: hide, reorder, pin (sticky), widths remembered per table; layout saved with the tab
+- [x] Inline editing with a pending-change buffer (edited / inserted / deleted highlights, undo),
+      add / duplicate / delete rows, Set NULL / empty / DEFAULT; Apply shows the SQL preview and runs
+      everything in one transaction; a stale row (0 rows matched) rolls the whole batch back
+- [x] Deletes and production connections need confirmation (enforced by the server)
+- [x] Form view and a row detail side panel; FK lookup dialog with search; cell editors for text,
+      date, time, date-time picker, enum, boolean, JSON (validate / format), BLOB (hex view, image
+      preview, download, upload)
+- [x] Copy / Copy as TSV, CSV, JSON, Markdown, INSERT, UPDATE; paste from spreadsheets (adds rows
+      as needed); find & replace in the loaded rows
+- [x] Read-only with a reason banner: no primary key / NOT NULL unique key, read-only connection,
+      Viewer role, views
+- [x] Editing results of single-table SELECTs in the SQL editor (moved from Phase 2)
+- [x] Closing a tab with unapplied edits asks first
 
 ## Phase 4: Designers
 
@@ -145,3 +158,10 @@ Legend: [x] done · [ ] to do · [~] partial
 - SSH tunnels are opened per pooled session rather than shared per connection; fine at current scale.
 - Viewers can browse connections shared with them later (Phase 10), but cannot create connections.
 - Only connections are drag-and-drop reorderable; groups keep alphabetical order.
+- Data viewer: find & replace works on the loaded page only; deep pages of huge tables use OFFSET
+  (fine to tens of millions of rows, slower beyond). Keyset paging can come with the Phase 10
+  performance pass.
+- MySQL string literals double backslashes, which assumes the server is not in
+  `NO_BACKSLASH_ESCAPES` mode; PostgreSQL literals assume `standard_conforming_strings = on`
+  (the default). Both are recorded in D25.
+- The PostgreSQL driver does not yet apply `timeoutMs` (row count uses it on MySQL only).

@@ -83,7 +83,7 @@ export async function openPgSession(config: ConnectionConfig): Promise<PgSession
 export class PgSession implements DriverSession {
   readonly id = randomUUID();
   #broken = false;
-  #typeNames: Map<number, string> | undefined;
+  #typeNames: Promise<Map<number, string>> | undefined;
   readonly #running = new Set<string>();
   /** pg runs one query at a time per client; queue callers explicitly instead of relying on pg's deprecated implicit queue. */
   #tail: Promise<unknown> = Promise.resolve();
@@ -150,13 +150,18 @@ export class PgSession implements DriverSession {
   }
 
   async #typeName(oid: number): Promise<string> {
-    if (!this.#typeNames) {
-      const r = await this.client.query<{ oid: number; name: string }>(
+    // One shared load: several columns ask at once on the first result.
+    this.#typeNames ??= this.client
+      .query<{ oid: number; name: string }>(
         'SELECT oid::int AS oid, format_type(oid, NULL) AS name FROM pg_type',
-      );
-      this.#typeNames = new Map(r.rows.map((x) => [x.oid, x.name]));
+      )
+      .then((r) => new Map(r.rows.map((x) => [x.oid, x.name])));
+    try {
+      return (await this.#typeNames).get(oid) ?? String(oid);
+    } catch (err) {
+      this.#typeNames = undefined;
+      throw err;
     }
-    return this.#typeNames.get(oid) ?? String(oid);
   }
 
   query(sql: string, params: unknown[] = [], opts: QueryOptions = {}): Promise<QueryResult> {

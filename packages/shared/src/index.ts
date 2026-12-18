@@ -7,3 +7,4 @@ export * from './db.js';
 export * from './connections.js';
 export * from './uri.js';
 export * from './query.js';
+export * from './data.js';

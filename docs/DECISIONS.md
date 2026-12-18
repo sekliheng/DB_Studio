@@ -140,3 +140,38 @@ Larger dumps belong to the Import wizard (Phase 6), which uploads and streams on
 
 EXPLAIN ANALYZE executes the statement. For writes the driver wraps it in a transaction (or a savepoint
 inside an open one) and rolls back. On production connections it still asks for confirmation.
+
+### D24: The browser describes data edits; the driver writes the SQL (Phase 3)
+
+The data viewer sends structured requests (`packages/shared/src/data.ts`): filter trees, sort,
+page, and row changes (`insert` / `update` by key / `delete` by key). Each driver turns them into SQL
+through a small dialect object (`common/dml.ts` + `mysql/dml.ts`, `postgres/dml.ts`), so no
+engine-specific SQL lives in the web app. The only SQL the user types is the raw WHERE condition.
+
+### D25: Values are rendered as literals, not bind parameters (Phase 3)
+
+The SQL Preview must show exactly what runs, so filter values and edited cells are rendered as
+escaped literals per engine (numbers bare, strings quoted, binary as hex, PostgreSQL arrays as array
+literals, `{ $default: true }` as DEFAULT). Text typed into a filter is always a string literal and
+the database converts it to the column type, which works for numbers, dates and booleans alike.
+
+### D26: Rows are identified by their primary key as loaded (Phase 3)
+
+UPDATE and DELETE use the primary key (or the first unique key whose columns are all NOT NULL),
+with the values loaded from the database, plus `LIMIT 1` on MySQL. If a statement does not affect
+exactly one row, the server rolls back the whole batch and returns `ROW_CONFLICT`. Tables without such
+a key are read-only. Edits are applied on the data tab's own session (key = tab id); editable query
+results use `<tab>:edit`, so they never mix with a transaction the user opened in the editor.
+
+### D27: One page at a time, editing blocks paging (Phase 3)
+
+The grid shows one server page (default 500 rows, up to 5,000) instead of an infinite scroll, which
+keeps pending edits addressable by row index and memory bounded. Paging, sorting and refresh are
+disabled while edits are pending: apply or discard first. Pending edits live in a store keyed by
+tab, so switching tabs keeps them; closing the tab asks first.
+
+### D28: Editable query results (Phase 3)
+
+A result is editable when its statement is a SELECT of plain columns (or `*`) from exactly one table,
+with no joins, grouping, DISTINCT, aliases or expressions (`simpleSelectSource` in `sql-tools`). After
+applying, the SELECT runs again so defaults and triggers show the stored values.

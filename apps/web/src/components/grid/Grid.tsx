@@ -1,4 +1,12 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { CellValue, ResultColumn } from '@dbstudio/shared';
 import { cn } from '@/lib/utils';
@@ -12,8 +20,20 @@ export interface GridColumn extends Pick<ResultColumn, 'name' | 'dataType'> {
   family?: ResultColumn['family'];
 }
 
+export interface GridApi {
+  focus(): void;
+  scrollTo(pos: CellPos): void;
+}
+
 export interface GridProps {
   columns: GridColumn[];
+  /** The first N columns stay visible while scrolling sideways. */
+  pinned?: number;
+  /** Column widths by name (controlled); resizing reports through onColumnResize. */
+  widths?: Record<string, number>;
+  onColumnResize?(name: string, width: number): void;
+  apiRef?: Ref<GridApi>;
+  onPaste?(e: React.ClipboardEvent, sel: GridSelection | null): void;
   rowCount: number;
   /** Row values; undefined renders a loading placeholder (server-side paging). */
   getRow(index: number): CellValue[] | undefined;
@@ -61,7 +81,9 @@ export function Grid(props: GridProps) {
   const nullDisplay = useSettings((s) => s.nullDisplay);
   const rowHeight = ROW_HEIGHT[density];
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [widths, setWidths] = useState<Record<string, number>>({});
+  const [ownWidths, setOwnWidths] = useState<Record<string, number>>({});
+  const widths = props.widths ?? ownWidths;
+  const pinned = Math.min(props.pinned ?? 0, columns.length);
   const [ownSel, setOwnSel] = useState<GridSelection | null>(null);
   const sel = props.selection !== undefined ? props.selection : ownSel;
   const setSel = (s: GridSelection | null) => {
@@ -70,9 +92,20 @@ export function Grid(props: GridProps) {
   };
 
   const colWidths = useMemo(
-    () => columns.map((c, i) => widths[`${i}:${c.name}`] ?? initialWidth(c)),
+    () => columns.map((c) => widths[c.name] ?? initialWidth(c)),
     [columns, widths],
   );
+  const pinLeft = useMemo(() => {
+    const out: number[] = [];
+    let x = 0;
+    for (let i = 0; i < pinned; i++) {
+      out.push(x);
+      x += colWidths[i]!;
+    }
+    out.push(x);
+    return out;
+  }, [colWidths, pinned]);
+  const pinnedWidth = pinLeft[pinned] ?? 0;
 
   // TanStack Virtual returns a mutable instance the React Compiler cannot memoize; that is expected.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -82,11 +115,13 @@ export function Grid(props: GridProps) {
     estimateSize: () => rowHeight,
     overscan: 12,
   });
+  // Unpinned columns only; their region starts after the row header and pinned columns.
   const cols = useVirtualizer({
     horizontal: true,
-    count: columns.length,
+    count: columns.length - pinned,
     getScrollElement: () => scrollRef.current,
-    estimateSize: (i) => colWidths[i] ?? 140,
+    estimateSize: (i) => colWidths[i + pinned] ?? 140,
+    scrollMargin: pinnedWidth,
     overscan: 4,
   });
 
@@ -104,10 +139,12 @@ export function Grid(props: GridProps) {
   }
 
   const resize = (i: number, startX: number, startW: number) => {
+    const name = columns[i]!.name;
     const move = (e: PointerEvent) => {
       const w = Math.max(40, startW + e.clientX - startX);
-      setWidths((ws) => ({ ...ws, [`${i}:${columns[i]!.name}`]: w }));
-      cols.resizeItem(i, w);
+      setOwnWidths((ws) => ({ ...ws, [name]: w }));
+      props.onColumnResize?.(name, w);
+      if (i >= pinned) cols.resizeItem(i - pinned, w);
     };
     const up = () => {
       window.removeEventListener('pointermove', move);
@@ -128,8 +165,12 @@ export function Grid(props: GridProps) {
 
   const scrollTo = (p: CellPos) => {
     rows.scrollToIndex(p.row, { align: 'auto' });
-    cols.scrollToIndex(p.col, { align: 'auto' });
+    if (p.col >= pinned) cols.scrollToIndex(p.col - pinned, { align: 'auto' });
   };
+  useImperativeHandle(props.apiRef, () => ({
+    focus: () => scrollRef.current?.focus({ preventScroll: true }),
+    scrollTo,
+  }));
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (props.onKeyDown?.(e, sel)) return;
@@ -171,7 +212,86 @@ export function Grid(props: GridProps) {
     scrollTo(next);
   };
 
-  const totalWidth = cols.getTotalSize() + ROW_HEADER;
+  const totalWidth = cols.getTotalSize() + pinnedWidth + ROW_HEADER;
+  const pinnedIdx = Array.from({ length: pinned }, (_, i) => i);
+
+  const headerCell = (i: number, left: number, width: number) => {
+    const c = columns[i]!;
+    return (
+      <div
+        key={i}
+        role="columnheader"
+        title={`${c.name} (${c.dataType})`}
+        onClick={(e) => props.onHeaderClick?.(i, e)}
+        className={cn(
+          'absolute top-0 flex h-full items-center gap-1 border-r px-2 hover:bg-muted',
+          i === pinned - 1 && 'border-r-2 border-r-primary/30',
+        )}
+        style={{ left, width }}
+      >
+        <span className="truncate">{c.name}</span>
+        {props.headerSuffix?.(i)}
+        <span
+          className="absolute right-0 top-0 h-full w-1.5 cursor-col-resize hover:bg-primary/40"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            resize(i, e.clientX, width);
+          }}
+          onClick={(e) => e.stopPropagation()}
+        />
+      </div>
+    );
+  };
+
+  const bodyCell = (
+    row: number,
+    col: number,
+    left: number,
+    width: number,
+    values: CellValue[] | undefined,
+    lastPinned = false,
+  ) => {
+    const pos = { row, col };
+    const value = values?.[col];
+    const custom = props.renderCell?.(pos, value);
+    const f = values ? formatCell(value, nullDisplay) : { text: '', kind: 'text' as const };
+    const focused = sel?.focus.row === row && sel.focus.col === col;
+    const selected = inSel(row, col);
+    return (
+      <div
+        key={col}
+        role="gridcell"
+        aria-selected={selected}
+        aria-colindex={col + 1}
+        className={cn(
+          'absolute top-0 flex h-full items-center overflow-hidden whitespace-nowrap border-r border-border/60 px-2',
+          f.kind === 'number' && 'justify-end tabular-nums',
+          f.kind === 'null' && 'italic text-muted-foreground',
+          (f.kind === 'binary' || f.kind === 'json') && 'text-sky-700 dark:text-sky-400',
+          selected && 'bg-primary/12',
+          focused && 'outline outline-2 -outline-offset-2 outline-primary',
+          !values && 'animate-pulse bg-muted/50',
+          lastPinned && 'border-r-2 border-r-primary/30',
+          props.cellClassName?.(pos),
+        )}
+        style={{ left, width }}
+        onMouseDown={(e) => {
+          if (e.button !== 0) return;
+          setSel(
+            e.shiftKey && sel ? { anchor: sel.anchor, focus: pos } : { anchor: pos, focus: pos },
+          );
+        }}
+        onDoubleClick={() => props.onCellDoubleClick?.(pos)}
+        onContextMenu={(e) => {
+          if (!inSel(pos.row, pos.col)) setSel({ anchor: pos, focus: pos });
+          props.onCellContextMenu?.(pos, e);
+        }}
+      >
+        {custom ?? <span className="truncate">{f.text}</span>}
+      </div>
+    );
+  };
 
   return (
     <div
@@ -182,6 +302,7 @@ export function Grid(props: GridProps) {
       aria-colcount={columns.length}
       tabIndex={0}
       onKeyDown={onKeyDown}
+      onPaste={(e) => props.onPaste?.(e, sel)}
       className={cn(
         'relative h-full overflow-auto bg-background text-xs outline-none',
         props.className,
@@ -200,32 +321,16 @@ export function Grid(props: GridProps) {
             className="sticky left-0 z-10 border-r bg-panel"
             style={{ width: ROW_HEADER, flex: 'none' }}
           />
+          {pinned > 0 && (
+            <div
+              className="sticky z-10 bg-panel"
+              style={{ left: ROW_HEADER, width: pinnedWidth, flex: 'none' }}
+            >
+              {pinnedIdx.map((i) => headerCell(i, pinLeft[i]!, colWidths[i]!))}
+            </div>
+          )}
           <div className="relative flex-1">
-            {vCols.map((vc) => {
-              const c = columns[vc.index]!;
-              return (
-                <div
-                  key={vc.key}
-                  role="columnheader"
-                  title={`${c.name} (${c.dataType})`}
-                  onClick={(e) => props.onHeaderClick?.(vc.index, e)}
-                  className="absolute top-0 flex h-full items-center gap-1 border-r px-2 hover:bg-muted"
-                  style={{ left: vc.start, width: vc.size }}
-                >
-                  <span className="truncate">{c.name}</span>
-                  {props.headerSuffix?.(vc.index)}
-                  <span
-                    className="absolute right-0 top-0 h-full w-1.5 cursor-col-resize hover:bg-primary/40"
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      resize(vc.index, e.clientX, vc.size);
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                </div>
-              );
-            })}
+            {vCols.map((vc) => headerCell(vc.index + pinned, vc.start - pinnedWidth, vc.size))}
           </div>
         </div>
         {/* body */}
@@ -259,50 +364,20 @@ export function Grid(props: GridProps) {
               >
                 {vr.index + 1}
               </div>
+              {pinned > 0 && (
+                <div
+                  className="sticky z-[5] bg-background"
+                  style={{ left: ROW_HEADER, width: pinnedWidth, flex: 'none' }}
+                >
+                  {pinnedIdx.map((i) =>
+                    bodyCell(vr.index, i, pinLeft[i]!, colWidths[i]!, values, i === pinned - 1),
+                  )}
+                </div>
+              )}
               <div className="relative flex-1">
-                {vCols.map((vc) => {
-                  const pos = { row: vr.index, col: vc.index };
-                  const value = values?.[vc.index];
-                  const custom = props.renderCell?.(pos, value);
-                  const f = values
-                    ? formatCell(value, nullDisplay)
-                    : { text: '', kind: 'text' as const };
-                  const focused = sel?.focus.row === vr.index && sel.focus.col === vc.index;
-                  return (
-                    <div
-                      key={vc.key}
-                      role="gridcell"
-                      aria-selected={inSel(vr.index, vc.index)}
-                      className={cn(
-                        'absolute top-0 flex h-full items-center overflow-hidden whitespace-nowrap border-r border-border/60 px-2',
-                        f.kind === 'number' && 'justify-end tabular-nums',
-                        f.kind === 'null' && 'italic text-muted-foreground',
-                        (f.kind === 'binary' || f.kind === 'json') &&
-                          'text-sky-700 dark:text-sky-400',
-                        inSel(vr.index, vc.index) && 'bg-primary/12',
-                        focused && 'outline outline-2 -outline-offset-2 outline-primary',
-                        !values && 'animate-pulse bg-muted/50',
-                        props.cellClassName?.(pos),
-                      )}
-                      style={{ left: vc.start, width: vc.size }}
-                      onMouseDown={(e) => {
-                        if (e.button !== 0) return;
-                        setSel(
-                          e.shiftKey && sel
-                            ? { anchor: sel.anchor, focus: pos }
-                            : { anchor: pos, focus: pos },
-                        );
-                      }}
-                      onDoubleClick={() => props.onCellDoubleClick?.(pos)}
-                      onContextMenu={(e) => {
-                        if (!inSel(pos.row, pos.col)) setSel({ anchor: pos, focus: pos });
-                        props.onCellContextMenu?.(pos, e);
-                      }}
-                    >
-                      {custom ?? <span className="truncate">{f.text}</span>}
-                    </div>
-                  );
-                })}
+                {vCols.map((vc) =>
+                  bodyCell(vr.index, vc.index + pinned, vc.start - pinnedWidth, vc.size, values),
+                )}
               </div>
             </div>
           );

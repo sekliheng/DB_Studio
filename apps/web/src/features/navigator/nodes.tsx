@@ -18,6 +18,7 @@ import {
   CopyPlus,
   Info,
   SquarePen,
+  Sheet,
 } from 'lucide-react';
 import type {
   DriverCapabilities,
@@ -42,7 +43,14 @@ import {
 } from '@/features/connections/api';
 import { OBJECT_ICONS } from './icons';
 import { TreeMessage, TreeRow } from './TreeRow';
-import { copyDDL, copyText, objectTypeLabel, openObjectList } from './actions';
+import {
+  DATA_OBJECT_TYPES,
+  copyDDL,
+  copyText,
+  objectTypeLabel,
+  openObjectList,
+  openTableData,
+} from './actions';
 import { openQueryTab } from '@/features/query/actions';
 
 function matches(filter: string, name: string): boolean {
@@ -481,6 +489,7 @@ function ObjectNode({
   const select = useNavigator((s) => s.select);
   const Icon = OBJECT_ICONS[object.type];
   const label = object.signature != null ? `${object.name}(${object.signature})` : object.name;
+  const hasData = DATA_OBJECT_TYPES.includes(object.type);
   return (
     <TreeRow
       nodeId={nodeId}
@@ -496,9 +505,20 @@ function ObjectNode({
         )
       }
       onSelect={() => select(nodeId, { kind: 'object', connectionId: conn.id, object })}
-      onActivate={() => select(nodeId, { kind: 'object', connectionId: conn.id, object })}
+      onActivate={() => {
+        select(nodeId, { kind: 'object', connectionId: conn.id, object });
+        if (hasData) openTableData(conn.id, object);
+      }}
       menu={
         <>
+          {hasData && (
+            <>
+              <ContextMenuItem onSelect={() => openTableData(conn.id, object)}>
+                <Sheet /> {t('navigator.openData')}
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+            </>
+          )}
           <ContextMenuItem onSelect={() => void copyText(object.name, t('navigator.nameCopied'))}>
             <Copy /> {t('navigator.copyName')}
           </ContextMenuItem>

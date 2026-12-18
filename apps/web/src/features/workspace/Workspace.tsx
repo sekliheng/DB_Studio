@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspace, type TabKind, type WorkspaceTab } from '@/stores/workspace';
-import { watchQueryTabs } from '@/features/query/lifecycle';
+import { watchSessionTabs } from '@/features/query/lifecycle';
 import { UsersTab } from '@/features/admin/UsersTab';
 import { SettingsTab } from '@/features/admin/SettingsTab';
 import { ObjectListTab, type ObjectListState } from '@/features/objects/ObjectListTab';
@@ -10,6 +10,7 @@ import { WelcomeTab } from './WelcomeTab';
 
 // Monaco and React Flow load only when a query tab opens.
 const QueryTab = lazy(() => import('@/features/query/QueryTab'));
+const DataTab = lazy(() => import('@/features/data/DataTab'));
 
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
@@ -17,11 +18,12 @@ const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element
   'admin-settings': SettingsTab,
   objects: ({ tab }) => <ObjectListTab state={tab.state as unknown as ObjectListState} />,
   query: ({ tab }) => <QueryTab tab={tab} />,
+  data: ({ tab }) => <DataTab tab={tab} />,
 };
 
 export function Workspace() {
   const { t } = useTranslation();
-  useEffect(() => watchQueryTabs(), []);
+  useEffect(() => watchSessionTabs(), []);
   const tabs = useWorkspace((s) => s.tabs);
   const activeId = useWorkspace((s) => s.activeId);
   const active = tabs.find((t) => t.id === activeId);

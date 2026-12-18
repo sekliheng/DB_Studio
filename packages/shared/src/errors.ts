@@ -43,5 +43,6 @@ export const ERROR_CODES = {
   /** Production / destructive statement: resend with confirmation. */
   CONFIRMATION_REQUIRED: 'CONFIRMATION_REQUIRED',
   CANCELLED: 'CANCELLED',
+  ROW_CONFLICT: 'ROW_CONFLICT',
 } as const;
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

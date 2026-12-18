@@ -1,3 +1,4 @@
+import { mysqlDataSql } from './dml.js';
 import { mysqlListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { mysqlDdl } from './ddl.js';
@@ -46,6 +47,7 @@ function asMysql(s: DriverSession): MysqlSession {
 export function createMysqlDriver(flavor: MysqlFlavor = 'mysql'): DatabaseDriver {
   return {
     ...mysqlDdl,
+    ...mysqlDataSql,
     engine: flavor,
     capabilities: caps(flavor),
     connect: (config) => openMysqlSession(config, flavor),

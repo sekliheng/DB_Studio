@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileCode2, FolderOpen, Home, Settings, Users, X } from 'lucide-react';
+import { FileCode2, FolderOpen, Home, Settings, Sheet, Users, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type TabKind } from '@/stores/workspace';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { tabHasEdits, useDataEdits } from '@/features/data/store';
 
 const ICONS: Record<TabKind, typeof Home> = {
   welcome: Home,
@@ -9,6 +12,7 @@ const ICONS: Record<TabKind, typeof Home> = {
   'admin-settings': Settings,
   objects: FolderOpen,
   query: FileCode2,
+  data: Sheet,
 };
 
 export function TabBar() {
@@ -16,7 +20,14 @@ export function TabBar() {
   const tabs = useWorkspace((s) => s.tabs);
   const activeId = useWorkspace((s) => s.activeId);
   const activate = useWorkspace((s) => s.activate);
-  const closeTab = useWorkspace((s) => s.closeTab);
+  const forceClose = useWorkspace((s) => s.closeTab);
+  const dirtyTabs = useDataEdits((s) => s.pending);
+  const [confirmClose, setConfirmClose] = useState<string | null>(null);
+  // Tabs with unsaved grid edits ask before closing.
+  const closeTab = (id: string) => {
+    if (tabHasEdits(dirtyTabs, id)) setConfirmClose(id);
+    else forceClose(id);
+  };
 
   return (
     <div role="tablist" className="flex h-9 shrink-0 items-end overflow-x-auto border-b bg-panel">
@@ -43,6 +54,12 @@ export function TabBar() {
             <span className="truncate" title={tab.translate ? undefined : tab.title}>
               {tab.translate ? t(tab.title) : tab.title}
             </span>
+            {tabHasEdits(dirtyTabs, tab.id) && (
+              <span
+                className="size-1.5 shrink-0 rounded-full bg-amber-500"
+                aria-label={t('workspace.unsaved')}
+              />
+            )}
             <button
               type="button"
               aria-label={t('workspace.closeTab')}
@@ -57,6 +74,20 @@ export function TabBar() {
           </div>
         );
       })}
+      {confirmClose && (
+        <ConfirmDialog
+          title={t('workspace.discardTitle')}
+          confirmLabel={t('workspace.discardAndClose')}
+          destructive
+          onConfirm={() => {
+            forceClose(confirmClose);
+            setConfirmClose(null);
+          }}
+          onClose={() => setConfirmClose(null)}
+        >
+          {t('workspace.discardBody')}
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

@@ -1,8 +1,12 @@
 import type {
   Engine,
+  FilterNode,
+  RowChange,
+  TableTarget,
   CellValue,
   CompletionTable,
   DriverCapabilities,
+  ColumnDef,
   ExplainResult,
   IndexDef,
   ObjectPath,
@@ -14,7 +18,9 @@ import type {
   ServerInfo,
   TableStructure,
 } from '@dbstudio/shared';
+import type { SelectPageInput } from './common/dml.js';
 
+export type { SelectPageInput } from './common/dml.js';
 export type {
   CellValue,
   CompletionTable,
@@ -37,6 +43,12 @@ export type {
   ServerInfo,
   TableStructure,
   TriggerDef,
+  FilterNode,
+  FilterCondition,
+  RowChange,
+  SortSpec,
+  TableTarget,
+  WriteValue,
 } from '@dbstudio/shared';
 
 /* ------------------------------------------------------------------------------------------
@@ -134,6 +146,14 @@ export interface DdlGenerator {
   buildTruncate(ref: ObjectRef): string[];
 }
 
+/** Builds the data viewer's SQL. Pure, like DdlGenerator; values are rendered as literals. */
+export interface DataSqlGenerator {
+  buildSelectPage(q: SelectPageInput): string;
+  buildCount(q: { table: TableTarget; filter?: FilterNode; where?: string }): string;
+  /** Statements for grid edits; `columns` (from getTableStructure) guides value rendering. */
+  buildRowChanges(table: TableTarget, changes: RowChange[], columns?: ColumnDef[]): string[];
+}
+
 /* ------------------------------------------------------------------------------------------
  * Sessions and the driver itself
  * ---------------------------------------------------------------------------------------- */
@@ -158,7 +178,7 @@ export interface DriverSession {
   close(): Promise<void>;
 }
 
-export interface DatabaseDriver extends DdlGenerator {
+export interface DatabaseDriver extends DdlGenerator, DataSqlGenerator {
   readonly engine: Engine;
   readonly capabilities: DriverCapabilities;
 

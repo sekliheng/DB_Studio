@@ -12,6 +12,7 @@ export const buttonVariants = cva(
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
+        secondary: 'bg-accent text-accent-foreground hover:bg-accent/80',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
@@ -19,6 +20,7 @@ export const buttonVariants = cva(
         sm: 'h-7 px-2 text-xs',
         lg: 'h-10 px-5',
         icon: 'size-7',
+        'icon-sm': 'size-6 [&_svg]:size-3.5',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

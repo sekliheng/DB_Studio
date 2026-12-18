@@ -1,0 +1,34 @@
+import { dataSqlGenerator, hexOf } from '../common/data-sql.js';
+import type { DmlDialect } from '../common/dml.js';
+import { quoteLiteral } from '../common/sql.js';
+import { pgDdl, pgQuoteIdent } from './ddl.js';
+
+/** Element of a PostgreSQL array literal: always double-quoted, so commas and braces are safe. */
+function arrayElement(v: unknown): string {
+  if (v === null || v === undefined) return 'NULL';
+  if (Array.isArray(v)) return `{${v.map(arrayElement).join(',')}}`;
+  const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+const isArrayType = (t?: string) =>
+  Boolean(t && (t.startsWith('_') || t.endsWith('[]') || t === 'ARRAY'));
+
+/**
+ * PostgreSQL literals assume standard_conforming_strings = on (the default since 9.1), where a
+ * backslash inside '...' is an ordinary character.
+ */
+export const pgDialect: DmlDialect = {
+  quoteIdent: pgQuoteIdent,
+  qualify: (t) => pgDdl.qualify(t),
+  string: quoteLiteral,
+  binary: (b) => `'\\x${hexOf(b)}'::bytea`,
+  boolean: (v) => (v ? 'TRUE' : 'FALSE'),
+  array: (v, column) =>
+    isArrayType(column?.dataType) ? quoteLiteral(`{${v.map(arrayElement).join(',')}}`) : undefined,
+  asText: (col) => `${col}::text`,
+  ilike: 'ILIKE',
+  insertDefaults: (table) => `INSERT INTO ${table} DEFAULT VALUES`,
+};
+
+export const pgDataSql = dataSqlGenerator(pgDialect);

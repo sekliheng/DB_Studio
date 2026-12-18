@@ -1,12 +1,35 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2, Info, ListTree, MessageSquare, Table2 } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Info,
+  ListTree,
+  MessageSquare,
+  Pencil,
+  Table2,
+} from 'lucide-react';
+import { simpleSelectSource, type Dialect } from '@dbstudio/sql-tools';
 import { Grid } from '@/components/grid/Grid';
+import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { cn } from '@/lib/utils';
 import { useQueryRuntime, type ResultSet, type TabRuntime } from './runtime';
 import { PlanView } from './PlanView';
+import { EditableResult } from './EditableResult';
+import type { SessionTarget } from './runner';
 
-export function ResultsPanel({ tabId, runtime }: { tabId: string; runtime: TabRuntime }) {
+export function ResultsPanel({
+  tabId,
+  runtime,
+  target,
+  dialect,
+}: {
+  tabId: string;
+  runtime: TabRuntime;
+  target?: SessionTarget;
+  dialect: Dialect;
+}) {
   const { t } = useTranslation();
   const update = useQueryRuntime((s) => s.update);
   const setPanel = (panel: TabRuntime['panel']) => update(tabId, () => ({ panel }));
@@ -80,14 +103,58 @@ export function ResultsPanel({ tabId, runtime }: { tabId: string; runtime: TabRu
           ) : runtime.plan.result ? (
             <PlanView plan={runtime.plan.result} />
           ) : null)}
-        {active && <ResultView result={active} />}
+        {active && (
+          <ResultView
+            key={active.index}
+            tabId={tabId}
+            result={active}
+            target={target}
+            dialect={dialect}
+          />
+        )}
       </div>
     </div>
   );
 }
 
-function ResultView({ result }: { result: ResultSet }) {
+function ResultView({
+  tabId,
+  result,
+  target,
+  dialect,
+}: {
+  tabId: string;
+  result: ResultSet;
+  target?: SessionTarget;
+  dialect: Dialect;
+}) {
   const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  // Single-table SELECTs of plain columns can be edited in place.
+  const source = result.done && target ? simpleSelectSource(result.sql, dialect) : undefined;
+  const toggle = source && (
+    <Button
+      size="sm"
+      variant={editing ? 'secondary' : 'ghost'}
+      aria-pressed={editing}
+      onClick={() => setEditing(!editing)}
+      data-testid="result-edit"
+      className="h-5 px-1.5 text-[11px]"
+    >
+      <Pencil /> {editing ? t('query.stopEditing') : t('query.editResult')}
+    </Button>
+  );
+  if (editing && source && target)
+    return (
+      <EditableResult
+        tabId={tabId}
+        result={result}
+        source={source}
+        target={target}
+        dialect={dialect}
+        toolbarEnd={<span className="ml-auto">{toggle}</span>}
+      />
+    );
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1">
@@ -111,6 +178,7 @@ function ResultView({ result }: { result: ResultSet }) {
         <span className="ml-auto truncate font-mono" title={result.sql}>
           {result.sql.replace(/\s+/g, ' ').slice(0, 120)}
         </span>
+        {toggle}
       </div>
     </div>
   );

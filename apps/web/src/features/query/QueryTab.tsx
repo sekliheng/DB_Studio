@@ -215,7 +215,7 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
           </Panel>
           <Separator className="h-px bg-border outline-none hover:bg-primary data-[separator=active]:bg-primary" />
           <Panel id="results" defaultSize="45" minSize="10">
-            <ResultsPanel tabId={tabId} runtime={rt} />
+            <ResultsPanel tabId={tabId} runtime={rt} target={target} dialect={dialect} />
           </Panel>
         </Group>
         {state.side && (

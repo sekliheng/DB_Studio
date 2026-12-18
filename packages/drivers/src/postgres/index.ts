@@ -1,3 +1,4 @@
+import { pgDataSql } from './dml.js';
 import { pgListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { pgDdl } from './ddl.js';
@@ -52,6 +53,7 @@ function asPg(s: DriverSession): PgSession {
 export function createPostgresDriver(): DatabaseDriver {
   return {
     ...pgDdl,
+    ...pgDataSql,
     engine: 'postgres',
     capabilities,
     connect: (config) => openPgSession(config),

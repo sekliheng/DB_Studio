@@ -33,6 +33,31 @@ export function openObjectList(
   });
 }
 
+/** Open (or focus) the data viewer of a table or view. */
+export function openTableData(connectionId: string, object: ObjectRef): void {
+  const id = `data:${connectionId}:${object.database ?? ''}:${object.schema ?? ''}:${object.name}`;
+  const ws = useWorkspace.getState();
+  if (ws.tabs.some((t) => t.id === id)) {
+    ws.activate(id);
+    return;
+  }
+  ws.openTab({
+    id,
+    kind: 'data',
+    title: [object.schema, object.name].filter(Boolean).join('.'),
+    state: {
+      connectionId,
+      database: object.database,
+      schema: object.schema,
+      table: object.name,
+      objectType: object.type,
+    },
+  });
+}
+
+/** Object types whose rows the data viewer can show. */
+export const DATA_OBJECT_TYPES: ObjectType[] = ['table', 'view', 'materializedView'];
+
 export async function copyDDL(connectionId: string, ref: ObjectRef): Promise<void> {
   try {
     await copyText(await fetchDDL(connectionId, ref), i18n.t('navigator.ddlCopied'));

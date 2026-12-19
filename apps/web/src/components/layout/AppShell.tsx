@@ -7,6 +7,7 @@ import { DialogHost } from '@/features/connections/DialogHost';
 import { Toaster } from '@/components/Toaster';
 import { WizardHost } from '@/features/jobs/WizardHost';
 import { useJobUpdates } from '@/features/jobs/api';
+import { OverlayHost } from './OverlayHost';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 
@@ -52,6 +53,7 @@ export function AppShell() {
       <StatusBar socket={socket} />
       <DialogHost />
       <WizardHost />
+      <OverlayHost />
       <Toaster />
     </div>
   );

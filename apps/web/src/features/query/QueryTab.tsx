@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Group, Panel, Separator } from 'react-resizable-panels';
@@ -6,11 +6,12 @@ import type { editor, IRange } from 'monaco-editor';
 import { findParameters, formatSQL, statementAt, type Dialect } from '@dbstudio/sql-tools';
 import { SqlEditor } from '@/components/SqlEditor';
 import { monaco } from '@/lib/monaco';
+import { useCommands } from '@/lib/shortcuts';
 import { useWorkspace, type WorkspaceTab } from '@/stores/workspace';
 import { useCapabilities, useConnection } from '@/features/connections/api';
 import { clearEditorContext, registerSqlLanguageFeatures, setEditorContext } from './completion';
 import { useTabRuntime } from './runtime';
-import { runSql, type SessionTarget } from './runner';
+import { cancelRun, runSql, type SessionTarget } from './runner';
 import type { QueryTabState } from './actions';
 import { QueryToolbar } from './QueryToolbar';
 import { ResultsPanel } from './ResultsPanel';
@@ -162,29 +163,21 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
     },
     save: () => save.save(),
   };
-  const actionsRef = useRef(actions);
-  useLayoutEffect(() => {
-    actionsRef.current = actions;
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  useCommands(
+    {
+      run: actions.run,
+      runCurrent: actions.runCurrent,
+      stop: () => cancelRun(tabId),
+      explain: caps?.explain ? () => actions.explain(false) : undefined,
+      format: actions.format,
+      save: actions.save,
+    },
+    rootRef,
+  );
 
   const onMount = (ed: editor.IStandaloneCodeEditor) => {
     editorRef.current = ed;
-    const { KeyMod, KeyCode } = monaco;
-    const bind = (id: string, label: string, keys: number[], run: () => void) =>
-      ed.addAction({ id: `dbstudio.${id}`, label, keybindings: keys, run });
-    bind('run', t('query.run'), [KeyMod.CtrlCmd | KeyCode.Enter, KeyCode.F5], () =>
-      actionsRef.current.run(),
-    );
-    bind('runCurrent', t('query.runCurrent'), [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter], () =>
-      actionsRef.current.runCurrent(),
-    );
-    bind('format', t('query.format'), [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF], () =>
-      actionsRef.current.format(),
-    );
-    bind('save', t('query.save'), [KeyMod.CtrlCmd | KeyCode.KeyS], () => actionsRef.current.save());
-    bind('explain', t('query.explain'), [KeyMod.CtrlCmd | KeyCode.KeyE], () =>
-      actionsRef.current.explain(false),
-    );
     ed.focus();
   };
 
@@ -199,31 +192,7 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
     : null;
 
   return (
-    <div
-      className="flex h-full flex-col"
-      data-testid="query-tab"
-      // Capture phase: Ctrl/Cmd shortcuts work even where the browser or Monaco would take them.
-      onKeyDownCapture={(e) => {
-        if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
-        const k = e.key.toLowerCase();
-        const run =
-          k === 'enter'
-            ? e.shiftKey
-              ? actions.runCurrent
-              : actions.run
-            : k === 's' && !e.shiftKey
-              ? actions.save
-              : k === 'f' && e.shiftKey
-                ? actions.format
-                : k === 'e' && !e.shiftKey
-                  ? () => actions.explain(false)
-                  : null;
-        if (!run) return;
-        e.preventDefault();
-        e.stopPropagation();
-        run();
-      }}
-    >
+    <div className="flex h-full flex-col" data-testid="query-tab" ref={rootRef}>
       {conn?.isProduction && (
         <div className="h-1 shrink-0 bg-red-600" title={t('query.production')} />
       )}

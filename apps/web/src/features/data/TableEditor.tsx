@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { formatCell } from '@/components/grid/format';
 import type { CellPos, GridApi, GridSelection } from '@/components/grid/Grid';
 import { selectionBounds } from '@/components/grid/selection';
+import { isCommand } from '@/lib/shortcuts';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import { ColumnsMenu } from './ColumnsMenu';
@@ -181,7 +182,7 @@ export function TableEditor(p: TableEditorProps) {
   const shortcuts = (e: React.KeyboardEvent): boolean | void => {
     const mod = e.metaKey || e.ctrlKey;
     const k = e.key.toLowerCase();
-    if (mod && k === 's') {
+    if (isCommand(e, 'save')) {
       e.preventDefault();
       void apply.start();
       return true;
@@ -201,9 +202,9 @@ export function TableEditor(p: TableEditorProps) {
   useEffect(() => {
     if (!p.globalShortcuts) return;
     const onKey = (e: KeyboardEvent) => {
-      const mod = e.metaKey || e.ctrlKey;
+      const find = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f';
       // Already handled inside the grid, or a dialog owns the keyboard.
-      if (e.defaultPrevented || !mod || !['s', 'f'].includes(e.key.toLowerCase())) return;
+      if (e.defaultPrevented || !(find || isCommand(e, 'save'))) return;
       if (document.querySelector('[role="dialog"]')) return;
       latestShortcuts.current(e as unknown as React.KeyboardEvent);
     };
@@ -240,8 +241,8 @@ export function TableEditor(p: TableEditorProps) {
       className="flex h-full min-h-0 flex-col"
       onKeyDownCapture={(e) => {
         // Save / find also work from the form view and the toolbar.
-        const mod = e.metaKey || e.ctrlKey;
-        if (!p.globalShortcuts && mod && ['s', 'f'].includes(e.key.toLowerCase())) shortcuts(e);
+        const find = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f';
+        if (!p.globalShortcuts && (find || isCommand(e, 'save'))) shortcuts(e);
       }}
     >
       <div

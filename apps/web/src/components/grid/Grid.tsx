@@ -1,6 +1,7 @@
 import {
   useCallback,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -10,7 +11,7 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { CellValue, ResultColumn } from '@dbstudio/shared';
 import { cn } from '@/lib/utils';
-import { useSettings } from '@/stores/settings';
+import { DEFAULT_FONT_SIZE, useSettings } from '@/stores/settings';
 import { formatCell, rowsToTsv } from './format';
 import { selectionBounds, type CellPos, type GridSelection } from './selection';
 
@@ -79,7 +80,9 @@ export function Grid(props: GridProps) {
   const { columns, rowCount, getRow } = props;
   const density = useSettings((s) => s.gridDensity);
   const nullDisplay = useSettings((s) => s.nullDisplay);
-  const rowHeight = ROW_HEIGHT[density];
+  const dateFormat = useSettings((s) => s.dateFormat);
+  const scale = useSettings((s) => s.fontSize) / DEFAULT_FONT_SIZE;
+  const rowHeight = Math.round(ROW_HEIGHT[density] * scale);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [ownWidths, setOwnWidths] = useState<Record<string, number>>({});
   const widths = props.widths ?? ownWidths;
@@ -124,6 +127,9 @@ export function Grid(props: GridProps) {
     scrollMargin: pinnedWidth,
     overscan: 4,
   });
+
+  // Row sizes are cached by the virtualizer.
+  useLayoutEffect(() => rows.measure(), [rows, rowHeight]);
 
   const vRows = rows.getVirtualItems();
   const vCols = cols.getVirtualItems();
@@ -255,7 +261,9 @@ export function Grid(props: GridProps) {
     const pos = { row, col };
     const value = values?.[col];
     const custom = props.renderCell?.(pos, value);
-    const f = values ? formatCell(value, nullDisplay) : { text: '', kind: 'text' as const };
+    const f = values
+      ? formatCell(value, nullDisplay, 500, columns[col]?.family === 'datetime' ? dateFormat : '')
+      : { text: '', kind: 'text' as const };
     const focused = sel?.focus.row === row && sel.focus.col === col;
     const selected = inSel(row, col);
     return (

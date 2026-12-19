@@ -34,7 +34,8 @@ export function buildMenu(opts: { dataDir: string; homepage: string }): Menu {
       submenu: [
         { label: 'Open Data Folder', click: () => void shell.openPath(opts.dataDir) },
         { type: 'separator' },
-        mac ? { role: 'close' } : { role: 'quit' },
+        // Ctrl/Cmd+W belongs to the app: it closes a tab.
+        mac ? { role: 'close', accelerator: 'Shift+Cmd+W' } : { role: 'quit' },
       ],
     },
     { role: 'editMenu' },
@@ -51,7 +52,9 @@ export function buildMenu(opts: { dataDir: string; homepage: string }): Menu {
         { role: 'togglefullscreen' },
       ],
     },
-    { role: 'windowMenu' },
+    mac
+      ? { role: 'windowMenu' }
+      : { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'zoom' }] },
     {
       role: 'help',
       submenu: [

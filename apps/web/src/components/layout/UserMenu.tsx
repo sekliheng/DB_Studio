@@ -6,6 +6,7 @@ import {
   Moon,
   ScrollText,
   Settings,
+  SlidersHorizontal,
   Sun,
   Users,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import {
 import { useAuthConfig, useLogout, useMe } from '@/features/auth/hooks';
 import { openAuditTab, openProjectsTab } from '@/features/sharing/actions';
 import { useSettings, type Theme } from '@/stores/settings';
+import { openOverlay } from '@/stores/ui';
 import { useWorkspace } from '@/stores/workspace';
 
 export function UserMenu() {
@@ -79,6 +81,9 @@ export function UserMenu() {
             <Monitor /> {t('theme.system')}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
+        <DropdownMenuItem onSelect={() => openOverlay('preferences')}>
+          <SlidersHorizontal /> {t('preferences.title')}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {!desktop && (
           <DropdownMenuItem onSelect={openProjectsTab}>

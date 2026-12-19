@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, Save } from 'lucide-react';
+import { isCommand } from '@/lib/shortcuts';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 
@@ -31,7 +32,7 @@ export function DesignerShell({
   const { t } = useTranslation();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      if (isCommand(e, 'save')) {
         e.preventDefault();
         if (canSave) onSave();
       }

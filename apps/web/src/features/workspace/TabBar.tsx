@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useCommands } from '@/lib/shortcuts';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type TabKind } from '@/stores/workspace';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -66,6 +67,16 @@ export function TabBar() {
     if (isDirty(id)) setConfirmClose(id);
     else forceClose(id);
   };
+  const step = (by: number) => {
+    const i = tabs.findIndex((x) => x.id === activeId);
+    const next = tabs[(i + by + tabs.length) % tabs.length];
+    if (next) activate(next.id);
+  };
+  useCommands({
+    closeTab: () => activeId && closeTab(activeId),
+    nextTab: () => step(1),
+    previousTab: () => step(-1),
+  });
 
   return (
     <div role="tablist" className="flex h-9 shrink-0 items-end overflow-x-auto border-b bg-panel">

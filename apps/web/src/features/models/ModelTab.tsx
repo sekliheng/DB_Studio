@@ -8,6 +8,7 @@ import { exportDiagram, type DiagramFormat } from '@/components/diagram-export';
 import { ErrorBox } from '@/components/ErrorBox';
 import { useDraft } from '@/features/designers/useDraft';
 import { openWizard } from '@/features/jobs/actions';
+import { isCommand } from '@/lib/shortcuts';
 import { toast } from '@/lib/toast';
 import type { WorkspaceTab } from '@/stores/workspace';
 import { useWorkspace } from '@/stores/workspace';
@@ -159,7 +160,7 @@ function ModelEditor({
       className="flex h-full flex-col"
       data-testid="model-designer"
       onKeyDown={(e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        if (isCommand(e, 'save')) {
           e.preventDefault();
           if (dirty) doSave();
         }

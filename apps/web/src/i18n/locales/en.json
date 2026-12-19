@@ -34,7 +34,6 @@
     "automation": "Automation",
     "model": "Model",
     "charts": "Charts",
-    "comingIn": "Coming in phase {{phase}}",
     "selectDatabase": "Select a database or schema in the navigator first.",
     "selectConnection": "Select a connection in the navigator first.",
     "data": "Data",
@@ -54,7 +53,8 @@
       "generator": "Data Generator…"
     },
     "utilities": "Tools",
-    "openCollection": "Open a collection to query it."
+    "openCollection": "Open a collection to query it.",
+    "label": "Main toolbar"
   },
   "navigator": {
     "title": "Connections",
@@ -363,12 +363,12 @@
     "schema": "Schema",
     "defaultSchema": "(default schema)",
     "run": "Run",
-    "runHint": "Run selection or all (Ctrl+Enter / F5)",
-    "runCurrent": "Run current statement (Ctrl+Shift+Enter)",
+    "runHint": "Run selection or all",
+    "runCurrent": "Run current statement",
     "stop": "Stop",
-    "explain": "Explain (Ctrl+E)",
+    "explain": "Explain",
     "explainAnalyze": "Explain Analyze",
-    "format": "Format SQL (Ctrl+Shift+F)",
+    "format": "Format SQL",
     "more": "More",
     "minify": "Minify SQL",
     "uppercase": "Uppercase keywords",
@@ -383,7 +383,7 @@
     "begin": "Begin",
     "commit": "Commit",
     "rollback": "Rollback",
-    "save": "Save query (Ctrl+S)",
+    "save": "Save query",
     "history": "History",
     "saved": "Saved",
     "snippets": "Snippets",
@@ -402,7 +402,7 @@
     "clearHistory": "Clear history",
     "noHistory": "No history yet.",
     "historyHint": "Double-click an entry to insert it into the editor.",
-    "noSaved": "No saved queries. Press Ctrl+S in an editor to save one.",
+    "noSaved": "No saved queries. Save one from the editor’s toolbar.",
     "deleteSaved": "Delete saved query",
     "deleteSavedConfirm": "Delete the saved query “{{name}}”?",
     "snippetsHint": "Click to insert. Type the prefix in the editor for autocomplete.",
@@ -1976,5 +1976,60 @@
     "privacy": "Sends your SQL, its execution plan and table and column names to {{model}}. Never runs SQL.",
     "notSetUp": "The AI assistant is optional and not set up yet. Choose a provider in the settings.",
     "openSettings": "Open settings"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Search commands, tabs, tables and saved queries",
+    "results": "Results",
+    "empty": "Nothing found. Tables appear here once their folder was opened in the navigator.",
+    "queryOn": "New query",
+    "groups": {
+      "command": "Command",
+      "tab": "Open tab",
+      "connection": "Connection",
+      "object": "Table or view",
+      "saved": "Saved query"
+    }
+  },
+  "preferences": {
+    "title": "Preferences",
+    "body": "Only for you, in this browser. Changes apply at once.",
+    "display": "Display",
+    "fontSize": "Font size",
+    "density": "Grid row height",
+    "densities": {
+      "compact": "Compact",
+      "normal": "Normal",
+      "comfortable": "Comfortable"
+    },
+    "dateFormat": "Dates in grids",
+    "dateRaw": "As sent by the database",
+    "dateHint": "Only for reading: editing, copying and exporting keep the original value. Nothing is converted between time zones.",
+    "nullDisplay": "Show NULL as",
+    "shortcuts": "Keyboard shortcuts"
+  },
+  "shortcuts": {
+    "add": "Add",
+    "addFor": "Add a shortcut for {{command}}",
+    "press": "Press keys…",
+    "remove": "Remove {{keys}} from {{command}}",
+    "reset": "Reset {{command}} to its default",
+    "needsModifier": "Use Ctrl, Cmd or Alt with another key, or a function key.",
+    "used": "{{keys}} is already used for “{{command}}”.",
+    "browserNote": "Browsers keep a few keys for themselves, such as Ctrl+W, Ctrl+T and Ctrl+N. Those work only in the desktop app.",
+    "commands": {
+      "palette": "Command palette",
+      "preferences": "Preferences",
+      "newQuery": "New query",
+      "closeTab": "Close tab",
+      "nextTab": "Next tab",
+      "previousTab": "Previous tab",
+      "run": "Run selection or all",
+      "runCurrent": "Run current statement",
+      "stop": "Stop the running query",
+      "explain": "Explain current statement",
+      "format": "Format SQL",
+      "save": "Save"
+    }
   }
 }

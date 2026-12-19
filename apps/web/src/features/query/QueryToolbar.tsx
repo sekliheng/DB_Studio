@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { toast } from '@/lib/toast';
+import { useShortcutText, type CommandId } from '@/lib/shortcuts';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type WorkspaceTab } from '@/stores/workspace';
 import { useNavigator } from '@/stores/navigator';
@@ -97,6 +98,9 @@ export function QueryToolbar(p: Props) {
   const [script, setScript] = useState<{ name: string; sql: string; stopOnError: boolean } | null>(
     null,
   );
+  const keys = useShortcutText();
+  const withKeys = (label: string, id: CommandId) =>
+    keys(id) ? `${t(`query.${label}`)} (${keys(id)})` : t(`query.${label}`);
   const running = Boolean(p.runtime.runId);
   const target = connectionId ? { connectionId, database, schema } : undefined;
 
@@ -242,16 +246,16 @@ export function QueryToolbar(p: Props) {
           onClick={p.actions.run}
           disabled={!target}
           data-testid="query-run"
-          title={t('query.runHint')}
+          title={withKeys('runHint', 'run')}
         >
           <Play /> {t('query.run')}
         </Button>
       )}
-      {tool(t('query.runCurrent'), <PlaySquare />, p.actions.runCurrent, {
+      {tool(withKeys('runCurrent', 'runCurrent'), <PlaySquare />, p.actions.runCurrent, {
         disabled: !target || running,
       })}
       {p.caps?.explain &&
-        tool(t('query.explain'), <ListTree />, () => p.actions.explain(false), {
+        tool(withKeys('explain', 'explain'), <ListTree />, () => p.actions.explain(false), {
           disabled: !target || running,
           testId: 'query-explain',
         })}
@@ -260,7 +264,7 @@ export function QueryToolbar(p: Props) {
           disabled: !target || running,
           testId: 'query-explain-analyze',
         })}
-      {tool(t('query.format'), <AlignLeft />, p.actions.format)}
+      {tool(withKeys('format', 'format'), <AlignLeft />, p.actions.format)}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="sm" aria-label={t('query.more')}>
@@ -337,7 +341,7 @@ export function QueryToolbar(p: Props) {
       )}
       <div className="ml-auto flex items-center gap-0.5">
         {tool(
-          t('query.save'),
+          withKeys('save', 'save'),
           p.saving ? <Loader2 className="animate-spin" /> : <Save />,
           p.actions.save,
           { testId: 'query-save' },

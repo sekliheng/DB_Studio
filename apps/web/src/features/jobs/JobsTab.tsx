@@ -39,7 +39,13 @@ const KIND_ICON: Record<JobKind, typeof FileDown> = {
   modelSync: Network,
   generate: Sparkles,
   automation: CalendarClock,
+  mongoExport: FileDown,
+  mongoImport: FileUp,
 };
+/** Kinds started from their own dialogs: no wizard to open a profile in. */
+const NO_WIZARD = ['automation', 'mongoExport', 'mongoImport'] as const;
+type WizardKind = Exclude<JobKind, (typeof NO_WIZARD)[number]>;
+const hasWizard = (k: JobKind): k is WizardKind => !(NO_WIZARD as readonly JobKind[]).includes(k);
 
 /** Background jobs with live progress and logs, and the saved wizard profiles. */
 export function JobsTab() {
@@ -183,7 +189,7 @@ function Profiles() {
                 size="icon-sm"
                 variant="ghost"
                 aria-label={t('jobs.editProfile', { name: p.name })}
-                onClick={() => kind !== 'automation' && openWizard({ kind, profile: p })}
+                onClick={() => hasWizard(kind) && openWizard({ kind, profile: p })}
               >
                 <Pencil />
               </Button>

@@ -21,6 +21,7 @@ import {
   Info,
   SquarePen,
   Sheet,
+  SquareTerminal,
   PencilRuler,
   Plus,
   TextCursorInput,
@@ -60,6 +61,11 @@ import {
   openTableData,
 } from './actions';
 import { openQueryTab } from '@/features/query/actions';
+import { collectionTabId, openCollection } from '@/features/mongo/actions';
+import { useChange } from '@/features/nosql/useChange';
+import { useWorkspace } from '@/stores/workspace';
+import { CollectionMenuItems, NewCollection } from '@/features/mongo/NavigatorItems';
+import { openRedis } from '@/features/redis/actions';
 import { designerKindFor, openDesigner, openNewDesigner } from '@/features/designers/actions';
 import { useObjectCommands } from '@/features/designers/ObjectCommands';
 import { hasRole } from '@dbstudio/shared';
@@ -318,12 +324,15 @@ function DatabaseNode({
   const qc = useQueryClient();
   const isDefault = conn.database === database;
   const canDesign = useCanDesign(conn);
+  const keyValue = caps.kind === 'keyValue';
+  const openKeys = (view?: 'browser' | 'console') => openRedis(conn.id, conn.name, database, view);
 
   return (
     <TreeRow
       nodeId={nodeId}
       depth={depth}
-      expandable
+      expandable={!keyValue}
+      onActivate={keyValue ? () => openKeys() : undefined}
       loading={schemas.isFetching && !schemas.data}
       icon={<Database />}
       label={<span className={isDefault ? 'font-medium' : ''}>{database}</span>}
@@ -341,6 +350,16 @@ function DatabaseNode({
             <ContextMenuItem onSelect={() => openNewDesigner(conn.id, 'table', { database })}>
               <Plus /> {t('navigator.newObject', { type: t('designer.kinds.table') })}
             </ContextMenuItem>
+          )}
+          {keyValue && (
+            <>
+              <ContextMenuItem onSelect={() => openKeys('browser')}>
+                <KeyRound /> {t('redis.openKeys')}
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => openKeys('console')}>
+                <SquareTerminal /> {t('redis.openConsole')}
+              </ContextMenuItem>
+            </>
           )}
           <ContextMenuItem onSelect={() => void copyText(database, t('navigator.nameCopied'))}>
             <Copy /> {t('navigator.copyName')}
@@ -499,60 +518,76 @@ function FolderNode({
   const objects = useObjects(conn.id, path, type, expanded);
   const visible = objects.data?.filter((o) => matches(filter, o.name));
   const open = () => openObjectList(conn.id, conn.name, path, type);
-  const canDesign = useCanDesign(conn) && Boolean(designerKindFor(type));
+  const canWrite = useCanDesign(conn);
+  const canDesign = canWrite && Boolean(designerKindFor(type));
+  const [creating, setCreating] = useState(false);
 
   return (
-    <TreeRow
-      nodeId={nodeId}
-      depth={depth}
-      expandable
-      loading={objects.isFetching && !objects.data}
-      icon={expanded ? <FolderOpen /> : <Folder />}
-      label={objectTypeLabel(type)}
-      suffix={
-        objects.data && (
-          <span className="text-[11px] text-muted-foreground">{objects.data.length}</span>
-        )
-      }
-      onSelect={() => select(nodeId, { kind: 'folder', connectionId: conn.id, path, type })}
-      onActivate={open}
-      menu={
-        <>
-          <ContextMenuItem onSelect={open}>
-            <List /> {t('navigator.openList')}
-          </ContextMenuItem>
-          {canDesign && (
-            <ContextMenuItem onSelect={() => openNewDesigner(conn.id, type, path)}>
-              <Plus /> {t('navigator.newObject', { type: t(`designer.kinds.${type}`) })}
+    <>
+      <TreeRow
+        nodeId={nodeId}
+        depth={depth}
+        expandable
+        loading={objects.isFetching && !objects.data}
+        icon={expanded ? <FolderOpen /> : <Folder />}
+        label={objectTypeLabel(type)}
+        suffix={
+          objects.data && (
+            <span className="text-[11px] text-muted-foreground">{objects.data.length}</span>
+          )
+        }
+        onSelect={() => select(nodeId, { kind: 'folder', connectionId: conn.id, path, type })}
+        onActivate={open}
+        menu={
+          <>
+            <ContextMenuItem onSelect={open}>
+              <List /> {t('navigator.openList')}
             </ContextMenuItem>
-          )}
-          <ContextMenuItem onSelect={() => void objects.refetch()}>
-            <RefreshCw /> {t('common.refresh')}
-          </ContextMenuItem>
-        </>
-      }
-    >
-      {objects.error ? (
-        <ErrorLine
-          depth={depth + 1}
-          error={objects.error}
-          connectionId={conn.id}
-          onRetry={() => void objects.refetch()}
-        />
-      ) : visible && visible.length === 0 ? (
-        <TreeMessage depth={depth + 1}>{t('navigator.noObjects')}</TreeMessage>
-      ) : (
-        visible?.map((o) => (
-          <ObjectNode
-            key={`${o.parent ?? ''}.${o.name}(${o.signature ?? ''})`}
-            conn={conn}
-            parentId={nodeId}
-            object={o}
+            {canDesign && (
+              <ContextMenuItem onSelect={() => openNewDesigner(conn.id, type, path)}>
+                <Plus /> {t('navigator.newObject', { type: t(`designer.kinds.${type}`) })}
+              </ContextMenuItem>
+            )}
+            {type === 'collection' && canWrite && (
+              <ContextMenuItem onSelect={() => setCreating(true)}>
+                <Plus /> {t('mongo.newCollection')}
+              </ContextMenuItem>
+            )}
+            <ContextMenuItem onSelect={() => void objects.refetch()}>
+              <RefreshCw /> {t('common.refresh')}
+            </ContextMenuItem>
+          </>
+        }
+      >
+        {objects.error ? (
+          <ErrorLine
             depth={depth + 1}
+            error={objects.error}
+            connectionId={conn.id}
+            onRetry={() => void objects.refetch()}
           />
-        ))
+        ) : visible && visible.length === 0 ? (
+          <TreeMessage depth={depth + 1}>{t('navigator.noObjects')}</TreeMessage>
+        ) : (
+          visible?.map((o) => (
+            <ObjectNode
+              key={`${o.parent ?? ''}.${o.name}(${o.signature ?? ''})`}
+              conn={conn}
+              parentId={nodeId}
+              object={o}
+              depth={depth + 1}
+            />
+          ))
+        )}
+      </TreeRow>
+      {creating && (
+        <NewCollection
+          connectionId={conn.id}
+          database={path.database!}
+          onClose={() => setCreating(false)}
+        />
       )}
-    </TreeRow>
+    </>
   );
 }
 
@@ -577,8 +612,26 @@ function ObjectNode({
   const Icon = OBJECT_ICONS[object.type];
   const label = object.signature != null ? `${object.name}(${object.signature})` : object.name;
   const hasData = DATA_OBJECT_TYPES.includes(object.type);
+  const isCollection = object.type === 'collection';
   const designable = Boolean(designerKindFor(object.type));
   const cmd = useObjectCommands(conn, object);
+  const change = useChange(conn.id, 'mongo');
+  const qc = useQueryClient();
+  const dropCollection = () =>
+    change.tryStart(
+      t('mongo.dropCollection', { name: object.name }),
+      {
+        change: {
+          kind: 'dropCollection',
+          database: object.database!,
+          collection: object.name,
+        },
+      },
+      () => {
+        useWorkspace.getState().closeTab(collectionTabId(conn.id, object.database!, object.name));
+        void qc.invalidateQueries({ queryKey: ['meta', conn.id] });
+      },
+    );
   return (
     <>
       <TreeRow
@@ -612,6 +665,7 @@ function ObjectNode({
         onActivate={() => {
           select(nodeId, { kind: 'object', connectionId: conn.id, object });
           if (hasData) openTableData(conn.id, object);
+          else if (isCollection) openCollection(conn.id, object.database!, object.name);
           else if (designable) openDesigner(conn.id, object);
         }}
         menu={
@@ -624,6 +678,7 @@ function ObjectNode({
                 <ContextMenuSeparator />
               </>
             )}
+            {isCollection && <CollectionMenuItems connectionId={conn.id} object={object} />}
             <ContextMenuItem onSelect={() => void copyText(object.name, t('navigator.nameCopied'))}>
               <Copy /> {t('navigator.copyName')}
             </ContextMenuItem>
@@ -665,7 +720,15 @@ function ObjectNode({
                 )}
               </>
             )}
-            {cmd.canWrite && (
+            {cmd.canWrite && isCollection && (
+              <>
+                <ContextMenuSeparator />
+                <ContextMenuItem destructive onSelect={dropCollection}>
+                  <Trash2 /> {t('mongo.dropCollection', { name: object.name })}
+                </ContextMenuItem>
+              </>
+            )}
+            {cmd.canWrite && !isCollection && (
               <>
                 <ContextMenuSeparator />
                 {RENAMABLE.includes(object.type) && (
@@ -687,6 +750,7 @@ function ObjectNode({
         }
       />
       {cmd.dialogs}
+      {change.dialog}
     </>
   );
 }

@@ -21,6 +21,7 @@ import { OBJECT_ICONS } from '@/features/navigator/icons';
 import { useConnection, useObjects } from '@/features/connections/api';
 import { DATA_OBJECT_TYPES, openTableData } from '@/features/navigator/actions';
 import { designerKindFor, openDesigner, openNewDesigner } from '@/features/designers/actions';
+import { openCollection } from '@/features/mongo/actions';
 import { useObjectCommands } from '@/features/designers/ObjectCommands';
 import type { PublicConnection } from '@dbstudio/shared';
 
@@ -70,6 +71,7 @@ export function ObjectListTab({ state }: { state: ObjectListState }) {
   const selected = rows.find((o) => nodeId(o) === selectedId);
   const open = (o: ObjectSummary) => {
     if (DATA_OBJECT_TYPES.includes(o.type)) openTableData(state.connectionId, o);
+    else if (o.type === 'collection') openCollection(state.connectionId, o.database!, o.name);
     else openDesigner(state.connectionId, o);
   };
 
@@ -243,7 +245,7 @@ function ListCommands({
   const cmd = useObjectCommands(conn, selected ?? { type: state.type, name: '' });
   return (
     <div className="flex items-center gap-0.5 border-l pl-2">
-      {DATA_OBJECT_TYPES.includes(state.type) && (
+      {(DATA_OBJECT_TYPES.includes(state.type) || state.type === 'collection') && (
         <Button
           size="sm"
           variant="ghost"
@@ -274,7 +276,7 @@ function ListCommands({
           <Plus /> {t('objects.new')}
         </Button>
       )}
-      {cmd.canWrite && (
+      {designable && cmd.canWrite && (
         <Button size="sm" variant="ghost" disabled={!selected} onClick={cmd.drop}>
           <Trash2 /> {t('objects.drop')}
         </Button>

@@ -5,6 +5,7 @@ import { watchSessionTabs } from '@/features/query/lifecycle';
 import { UsersTab } from '@/features/admin/UsersTab';
 import { SettingsTab } from '@/features/admin/SettingsTab';
 import { ObjectListTab, type ObjectListState } from '@/features/objects/ObjectListTab';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TabBar } from './TabBar';
 import { WelcomeTab } from './WelcomeTab';
 
@@ -30,6 +31,8 @@ const ChartsTab = lazy(() =>
 const ChartTab = lazy(() => import('@/features/charts/ChartTab'));
 const DashboardTab = lazy(() => import('@/features/charts/DashboardTab'));
 const MonitorTab = lazy(() => import('@/features/monitor/MonitorTab'));
+const MongoTab = lazy(() => import('@/features/mongo/MongoTab'));
+const RedisTab = lazy(() => import('@/features/redis/RedisTab'));
 
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
@@ -48,6 +51,8 @@ const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element
   charts: () => <ChartsTab />,
   chart: ({ tab }) => <ChartTab tab={tab} />,
   dashboard: ({ tab }) => <DashboardTab tab={tab} />,
+  collection: ({ tab }) => <MongoTab tab={tab} />,
+  redis: ({ tab }) => <RedisTab tab={tab} />,
 };
 
 export function Workspace() {
@@ -65,7 +70,11 @@ export function Workspace() {
         <Suspense
           fallback={<p className="p-4 text-sm text-muted-foreground">{t('common.loading')}</p>}
         >
-          {View && active && <View key={active.id} tab={active} />}
+          {View && active && (
+            <ErrorBoundary key={active.id}>
+              <View tab={active} />
+            </ErrorBoundary>
+          )}
         </Suspense>
       </div>
     </section>

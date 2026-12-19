@@ -127,6 +127,7 @@ function ConnectionEditor({
       set(k, e.target.value as never),
   });
   const isFile = f.engine === 'sqlite';
+  const isSql = f.engine !== 'mongodb' && f.engine !== 'redis';
   const desktop = desktopBridge();
   const pickFile = async (mode: 'open' | 'create') => {
     const path = await desktop?.pickSqliteFile(mode);
@@ -283,11 +284,33 @@ function ConnectionEditor({
                   hint={t(
                     f.engine === 'oracle'
                       ? 'connection.serviceNameHint'
-                      : 'connection.databaseHint',
+                      : f.engine === 'redis'
+                        ? 'connection.redisDatabaseHint'
+                        : 'connection.databaseHint',
                   )}
                 >
                   <Input {...text('database')} />
                 </Field>
+                {f.engine === 'mongodb' && (
+                  <Field
+                    label={t('connection.authSource')}
+                    htmlFor="conn-authSource"
+                    hint={t('connection.authSourceHint')}
+                  >
+                    <Input
+                      id="conn-authSource"
+                      placeholder="admin"
+                      value={String(f.engineOptions.authSource ?? '')}
+                      onChange={(e) => {
+                        const { authSource: _, ...rest } = f.engineOptions;
+                        set(
+                          'engineOptions',
+                          e.target.value ? { ...rest, authSource: e.target.value } : rest,
+                        );
+                      }}
+                    />
+                  </Field>
+                )}
               </>
             )}
             <Field label={t('connection.safety')}>
@@ -320,20 +343,24 @@ function ConnectionEditor({
             <Field label={t('connection.keepAlive')} htmlFor="conn-keepAliveSec">
               <Input {...text('keepAliveSec')} inputMode="numeric" className="w-28" />
             </Field>
-            <Field label={t('connection.encoding')} htmlFor="conn-encoding">
-              <Input
-                {...text('encoding')}
-                placeholder={f.engine === 'postgres' ? 'UTF8' : 'utf8mb4'}
-                className="w-40"
-              />
-            </Field>
-            <Field
-              label={t('connection.initSql')}
-              htmlFor="conn-initSql"
-              hint={t('connection.initSqlHint')}
-            >
-              <Textarea {...text('initSql')} rows={5} placeholder="SET time_zone = '+00:00';" />
-            </Field>
+            {isSql && (
+              <>
+                <Field label={t('connection.encoding')} htmlFor="conn-encoding">
+                  <Input
+                    {...text('encoding')}
+                    placeholder={f.engine === 'postgres' ? 'UTF8' : 'utf8mb4'}
+                    className="w-40"
+                  />
+                </Field>
+                <Field
+                  label={t('connection.initSql')}
+                  htmlFor="conn-initSql"
+                  hint={t('connection.initSqlHint')}
+                >
+                  <Textarea {...text('initSql')} rows={5} placeholder="SET time_zone = '+00:00';" />
+                </Field>
+              </>
+            )}
           </TabsContent>
 
           <TabsContent value="ssl" className="space-y-3">

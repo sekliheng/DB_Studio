@@ -77,8 +77,11 @@ body {
   font-size: var(--app-font-size);
 }
 
-* {
-  @apply border-border;
+/* In the base layer, so border color utilities (active tabs, warnings) win over it. */
+@layer base {
+  * {
+    @apply border-border;
+  }
 }
 
 :focus-visible {

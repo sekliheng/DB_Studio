@@ -9,6 +9,8 @@ export interface SqlPreviewDialogProps {
   title: string;
   description?: ReactNode;
   statements: string[];
+  /** Commands that do not end with a semicolon (Redis). */
+  plain?: boolean;
   /** Warnings shown above the SQL (production connection, destructive statements, …). */
   warnings?: string[];
   confirmLabel: string;
@@ -43,7 +45,9 @@ export function SqlPreviewDialog(p: SqlPreviewDialogProps) {
             className="max-h-[50vh] overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-[12px] leading-relaxed"
           >
             {p.statements.length
-              ? p.statements.map((s) => (s.trimEnd().endsWith(';') ? s : `${s};`)).join('\n\n')
+              ? p.plain
+                ? p.statements.join('\n')
+                : p.statements.map((s) => (s.trimEnd().endsWith(';') ? s : `${s};`)).join('\n\n')
               : t('sqlPreview.nothing')}
           </pre>
           <ErrorBox error={p.error} />

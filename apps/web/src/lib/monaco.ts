@@ -12,6 +12,41 @@ self.MonacoEnvironment = {
 };
 loader.config({ monaco });
 
+// MongoDB documents and filters in shell syntax: JSON colors, without JSON's strict checks.
+monaco.languages.register({ id: 'mongo' });
+monaco.languages.setLanguageConfiguration('mongo', {
+  brackets: [
+    ['{', '}'],
+    ['[', ']'],
+    ['(', ')'],
+  ],
+  autoClosingPairs: [
+    { open: '{', close: '}' },
+    { open: '[', close: ']' },
+    { open: '(', close: ')' },
+    { open: '"', close: '"', notIn: ['string'] },
+    { open: "'", close: "'", notIn: ['string'] },
+  ],
+  comments: { lineComment: '//', blockComment: ['/*', '*/'] },
+});
+monaco.languages.setMonarchTokensProvider('mongo', {
+  tokenizer: {
+    root: [
+      [/\/\/.*$/, 'comment'],
+      [/\/\*/, 'comment', '@comment'],
+      [/"(?:[^"\\]|\\.)*"(?=\s*:)/, 'type'],
+      [/[\w$]+(?=\s*:)/, 'type'],
+      [/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/, 'string'],
+      [/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/, 'number'],
+      [/[A-Za-z_$][\w$]*/, 'keyword'],
+    ],
+    comment: [
+      [/\*\//, 'comment', '@pop'],
+      [/./, 'comment'],
+    ],
+  },
+});
+
 export { monaco };
 export type Monaco = typeof monaco;
 

@@ -25,6 +25,7 @@ import { hasRole } from '@dbstudio/shared';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useAppName, useMe } from '@/features/auth/hooks';
 import { useNavigator } from '@/stores/navigator';
+import { openRedis } from '@/features/redis/actions';
 import { openQueryTab } from '@/features/query/actions';
 import { selectionTarget } from '@/features/navigator/selection';
 import { openObjectList } from '@/features/navigator/actions';
@@ -57,8 +58,16 @@ function useActions(): Record<string, (() => void) | null> {
   const setDialog = useNavigator((s) => s.setDialog);
   const { data: me } = useMe();
   const canWrite = me ? hasRole(me.role, 'developer') : false;
-  const newQuery = () => openQueryTab(selectionTarget(useNavigator.getState().selection));
   const conns = useConnections();
+  const newQuery = () => {
+    const target = selectionTarget(useNavigator.getState().selection);
+    const conn = conns.data?.connections.find((c) => c.id === target.connectionId);
+    // Redis has a command console instead of a SQL editor; MongoDB queries live in collections.
+    if (conn?.engine === 'redis')
+      openRedis(conn.id, conn.name, target.database ?? conn.database ?? 'db0', 'console');
+    else if (conn?.engine === 'mongodb') toast.error(i18n.t('toolbar.openCollection'));
+    else openQueryTab(target);
+  };
   /** Object list of `type` for the database / schema selected in the navigator. */
   const list = (type: ObjectType) => () => {
     const target = selectionTarget(useNavigator.getState().selection);

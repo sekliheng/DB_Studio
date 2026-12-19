@@ -18,7 +18,9 @@ export type TabKind =
   | 'automations'
   | 'charts'
   | 'chart'
-  | 'dashboard';
+  | 'dashboard'
+  | 'collection'
+  | 'redis';
 
 export interface WorkspaceTab {
   id: string;

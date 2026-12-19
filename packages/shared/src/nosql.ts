@@ -198,13 +198,19 @@ export const redisChangeSchema = z.discriminatedUnion('kind', [
     kind: z.literal('listSet'),
     index: z.number().int().min(0),
     value: redisTextSchema,
+    /** The item as it was read: a different current item is a conflict. */
+    expect: redisTextSchema.optional(),
   }),
   keyed.extend({
     kind: z.literal('listPush'),
     end: z.enum(['head', 'tail']),
     value: redisTextSchema,
   }),
-  keyed.extend({ kind: z.literal('listRemove'), index: z.number().int().min(0) }),
+  keyed.extend({
+    kind: z.literal('listRemove'),
+    index: z.number().int().min(0),
+    expect: redisTextSchema.optional(),
+  }),
   keyed.extend({ kind: z.literal('setAdd'), member: redisTextSchema }),
   keyed.extend({ kind: z.literal('setRemove'), members: z.array(redisTextSchema).min(1) }),
   keyed.extend({ kind: z.literal('zsetAdd'), member: redisTextSchema, score }),

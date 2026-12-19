@@ -43,7 +43,10 @@ describe('Redis (integration)', () => {
 
     for (const v of ['x', 'y', 'x', 'z'])
       await apply({ kind: 'listPush', key: 'l', end: 'tail', value: v });
-    await apply({ kind: 'listRemove', key: 'l', index: 2 });
+    await expect(
+      apply({ kind: 'listRemove', key: 'l', index: 2, expect: 'y' }),
+    ).rejects.toMatchObject({ code: 'ROW_CONFLICT' });
+    await apply({ kind: 'listRemove', key: 'l', index: 2, expect: 'x' });
     expect((await get('l')).rows).toEqual([
       ['0', 'x'],
       ['1', 'y'],

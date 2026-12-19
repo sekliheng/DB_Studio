@@ -17,6 +17,8 @@ export interface SqlEditorProps {
   value: string;
   onChange?(value: string): void;
   dialect?: Dialect;
+  /** Editor language other than SQL. */
+  language?: 'mongo';
   /** Stable model path (one model per tab keeps undo history and completion context). */
   path?: string;
   readOnly?: boolean;
@@ -59,7 +61,7 @@ export function SqlEditor(props: SqlEditorProps) {
     <Editor
       value={props.value}
       path={props.path}
-      language={languageFor(props.dialect)}
+      language={props.language ?? languageFor(props.dialect)}
       theme={dark ? 'vs-dark' : 'vs'}
       onChange={(v) => props.onChange?.(v ?? '')}
       onMount={(ed) => {

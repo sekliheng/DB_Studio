@@ -258,6 +258,15 @@ export function redisOps(as: (s: DriverSession) => RedisSession): RedisOps {
     async applyChange(s, c) {
       const r = as(s);
       const cmds = commands(c);
+      if ((c.kind === 'listSet' || c.kind === 'listRemove') && c.expect !== undefined) {
+        // Positions shift when others push or pop.
+        const now = (await r.call('LINDEX', toArg(c.key), String(c.index))) as Buffer | null;
+        if (!now || JSON.stringify(toText(now)) !== JSON.stringify(c.expect))
+          throw new DriverError({
+            message: 'The list was changed by someone else. Reload it and try again.',
+            code: 'ROW_CONFLICT',
+          });
+      }
       if (cmds.length === 1) {
         const reply = await r.call(...cmds[0]!);
         if (c.kind === 'rename' && int(reply) === 0)

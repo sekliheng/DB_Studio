@@ -6,6 +6,8 @@ import {
   CalendarClock,
   LayoutDashboard,
   FileCode2,
+  FileJson2,
+  KeyRound,
   FolderOpen,
   Home,
   ListChecks,
@@ -40,6 +42,8 @@ const ICONS: Record<TabKind, typeof Home> = {
   charts: BarChart3,
   chart: BarChart3,
   dashboard: LayoutDashboard,
+  collection: FileJson2,
+  redis: KeyRound,
 };
 
 export function TabBar() {

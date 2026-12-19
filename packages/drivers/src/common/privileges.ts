@@ -1,4 +1,5 @@
 import type { PrivilegeGrant } from '@dbstudio/shared';
+import { DriverError } from './errors.js';
 
 /** Identity of the object a grant is on (everything but privilege and grant option). */
 export const grantTarget = (g: PrivilegeGrant) =>
@@ -13,6 +14,13 @@ export const grantTarget = (g: PrivilegeGrant) =>
   ]);
 
 const grantKey = (g: PrivilegeGrant) => `${grantTarget(g)}|${g.privilege.toUpperCase()}`;
+
+/** Privilege names are keywords, not identifiers: they cannot be quoted, so check them. */
+export function privilegeName(p: string): string {
+  if (!/^[A-Za-z][A-Za-z _]*$/.test(p))
+    throw new DriverError({ message: `Invalid privilege: ${p}`, code: 'VALIDATION' });
+  return p.toUpperCase();
+}
 
 export interface GrantBatch {
   /** One grant of the batch; target fields are shared by all. */

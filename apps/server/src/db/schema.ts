@@ -273,3 +273,79 @@ export const models = pgTable(
   (t) => [index('models_owner_idx').on(t.ownerId, t.updatedAt)],
 );
 export type ModelRow = typeof models.$inferSelect;
+
+/** Automation: batch jobs of SQL and profile steps, run on demand or on a cron schedule. */
+export const automations = pgTable(
+  'automations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 200 }).notNull(),
+    description: text('description'),
+    steps: jsonb('steps').notNull(),
+    continueOnError: boolean('continue_on_error').notNull().default(false),
+    /** { cron, timezone } or null (manual only). */
+    schedule: jsonb('schedule'),
+    enabled: boolean('enabled').notNull().default(true),
+    notify: jsonb('notify').notNull(),
+    confirmed: boolean('confirmed').notNull().default(false),
+    /** Claimed atomically by the scheduler (compare-and-set), so one server instance runs it. */
+    nextRunAt: timestamp('next_run_at', { withTimezone: true }),
+    lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+    lastJobId: uuid('last_job_id'),
+    lastStatus: varchar('last_status', { length: 16 }),
+    notifyError: text('notify_error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('automations_owner_idx').on(t.ownerId),
+    index('automations_due_idx').on(t.enabled, t.nextRunAt),
+  ],
+);
+export type AutomationRow = typeof automations.$inferSelect;
+
+/** Charts: a SELECT on a connection plus how to draw its result. */
+export const charts = pgTable(
+  'charts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 200 }).notNull(),
+    connectionId: uuid('connection_id')
+      .notNull()
+      .references(() => connections.id, { onDelete: 'cascade' }),
+    database: varchar('database', { length: 256 }),
+    schema: varchar('schema', { length: 256 }),
+    sql: text('sql').notNull(),
+    type: varchar('type', { length: 16 }).notNull(),
+    config: jsonb('config').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('charts_owner_idx').on(t.ownerId)],
+);
+export type ChartRow = typeof charts.$inferSelect;
+
+/** Dashboards: a grid of charts with shared filters and auto refresh. */
+export const dashboards = pgTable(
+  'dashboards',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 200 }).notNull(),
+    items: jsonb('items').notNull(),
+    filters: jsonb('filters').notNull(),
+    refreshSeconds: integer('refresh_seconds'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('dashboards_owner_idx').on(t.ownerId)],
+);
+export type DashboardRow = typeof dashboards.$inferSelect;

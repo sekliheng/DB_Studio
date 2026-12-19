@@ -49,18 +49,18 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 
 ## Layout
 
-| Path                 | What                                                                          |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `apps/web`           | React 19 + Vite + Tailwind v4. Features in `src/features/<name>/`             |
-| `apps/server`        | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/` |
-| `apps/worker`        | BullMQ consumers (Phase 9 scheduler). Import/export/transfer/sync/backup jobs |
-|                      | run in the server: `apps/server/src/jobs/` and `src/sync/` (D43, D47–D49)     |
-| `apps/desktop`       | Electron shell: `src/main.ts`, staging/bundling in `scripts/bundle.mjs`       |
-| `packages/shared`    | zod schemas and types shared by web and server: the API contract              |
-| `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                           |
-| `packages/sql-tools` | SQL splitting, formatting, autocomplete metadata, diff engine                 |
-| `docker/`            | docker-compose and seed scripts for every test DB                             |
-| `e2e/`               | Playwright tests                                                              |
+| Path                 | What                                                                             |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `apps/web`           | React 19 + Vite + Tailwind v4. Features in `src/features/<name>/`                |
+| `apps/server`        | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/`    |
+| `apps/worker`        | Reserved. All jobs and the scheduler run in the server: `apps/server/src/jobs/`, |
+|                      | `src/sync/`, `src/automation/`, `src/generate/` (D43, D47–D49, D53)              |
+| `apps/desktop`       | Electron shell: `src/main.ts`, staging/bundling in `scripts/bundle.mjs`          |
+| `packages/shared`    | zod schemas and types shared by web and server: the API contract                 |
+| `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                              |
+| `packages/sql-tools` | SQL splitting, formatting, autocomplete metadata, diff engine                    |
+| `docker/`            | docker-compose and seed scripts for every test DB                                |
+| `e2e/`               | Playwright tests                                                                 |
 
 ## Rules
 

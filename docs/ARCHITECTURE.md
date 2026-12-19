@@ -21,8 +21,8 @@
                                                      │ BullMQ (Redis :6380)
                                           ┌──────────▼───────────────────┐
                                           │ Worker (apps/worker)         │
-                                          │ import · export · transfer · │
-                                          │ sync · backup · schedules    │
+                                          │ reserved: jobs and schedules │
+                                          │ run in the server (D43, D53) │
                                           └──────────────────────────────┘
 ```
 
@@ -34,7 +34,7 @@
 | `@dbstudio/drivers`   | shared                     | `DatabaseDriver` interface, registry, and one adapter per engine (from Phase 1).             |
 | `@dbstudio/sql-tools` | shared                     | Splitter, formatter, autocomplete, schema diff, model ↔ table conversion, SELECT parser.     |
 | `@dbstudio/server`    | shared, drivers, sql-tools | HTTP + WS API, auth, session pool, app DB.                                                   |
-| `@dbstudio/worker`    | shared, drivers, sql-tools | Scheduled jobs (Phase 9). Import/export/transfer/sync/backup run in the server's JobService. |
+| `@dbstudio/worker`    | shared, drivers, sql-tools | Reserved for heavy jobs. All jobs and the scheduler run in the server (D43, D53).            |
 | `@dbstudio/web`       | shared                     | The UI. It never imports drivers; it only knows `capabilities` sent by the server.           |
 
 ## The driver interface
@@ -136,6 +136,16 @@ Every mutation follows **build → preview → confirm → execute**:
 4. The UI sends the same intent plus a hash of the previewed SQL to `/execute`. The server
    regenerates, checks that the hash matches (so what runs is exactly what was shown), and runs
    it in a transaction where the engine supports transactional DDL.
+
+## Automation, monitor and charts (Phase 9)
+
+- `apps/server/src/automation/`: `scheduler.ts` claims due automations, `executor.ts` runs the steps
+  as a job, `notify.ts` sends email (`services/smtp.ts`) and webhooks.
+- `apps/server/src/generate/`: generator suggestions, value generation and the insert job.
+- `routes/monitor.ts` calls `driver.monitor`; `routes/charts.ts` runs chart queries in their own
+  sessions and stores charts and dashboards.
+- Web features: `automation/`, `generate/`, `monitor/`, `charts/`. All charts draw through
+  `components/EChart.tsx`, which is loaded only when a chart is shown.
 
 ## Auth and security
 

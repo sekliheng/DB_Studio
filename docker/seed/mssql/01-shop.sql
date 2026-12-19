@@ -4,6 +4,8 @@ GO
 USE master;
 IF SUSER_ID('dbstudio') IS NULL CREATE LOGIN dbstudio WITH PASSWORD = 'Dbstudio_pw1!', CHECK_POLICY = OFF;
 GRANT VIEW SERVER STATE TO dbstudio;
+-- Server monitor (KILL, sp_configure) and the user manager (logins). Test server only.
+GRANT ALTER ANY CONNECTION, ALTER SETTINGS, ALTER ANY LOGIN TO dbstudio;
 GO
 USE shop;
 GO

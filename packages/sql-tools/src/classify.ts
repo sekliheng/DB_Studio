@@ -108,10 +108,16 @@ export function classifyStatement(sql: string, dialect?: Dialect): Classificatio
   else if (DDL.has(verb)) kind = 'ddl';
   else if (TX.has(verb)) kind = 'transaction';
   else if (SESSION.has(verb)) kind = 'session';
-  // SELECT … INTO new_table / FOR UPDATE still read; EXPLAIN ANALYZE of a write runs the write.
+  // EXPLAIN ANALYZE of a write runs the write.
   if (verb === 'EXPLAIN' && has('ANALYZE') && (has('INSERT') || has('UPDATE') || has('DELETE')))
     kind = 'write';
-  if (verb === 'SELECT' && dialect === 'mssql' && depth0Has(toks, 'INTO')) kind = 'write';
+  // SELECT … INTO new_table creates a table.
+  if (
+    verb === 'SELECT' &&
+    (dialect === 'mssql' || dialect === 'postgres') &&
+    depth0Has(toks, 'INTO')
+  )
+    kind = 'write';
 
   let destructive: Classification['destructive'];
   if (verb === 'DROP') destructive = 'drop';
@@ -141,6 +147,15 @@ function depth0Has(toks: ReturnType<typeof significant>, word: string): boolean 
 }
 
 function mainVerbAfterWith(toks: ReturnType<typeof significant>): StatementKind | undefined {
+  // PostgreSQL data-modifying CTE: WITH x AS (DELETE … RETURNING …) SELECT … writes.
+  const cteWrites = toks.some(
+    (t, i) =>
+      toks[i - 1]?.text === '(' &&
+      /^(INSERT|UPDATE|DELETE|MERGE)$/i.test(t.text) &&
+      toks[i + 1]?.text !== '(' &&
+      t.type === 'word',
+  );
+  if (cteWrites) return 'write';
   let depth = 0;
   for (const t of toks) {
     if (t.text === '(') depth++;

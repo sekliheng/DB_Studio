@@ -87,6 +87,14 @@ export async function mssqlListObjects(
   const db = path.database;
   const base = { ...(db ? { database: db } : {}), schema: path.schema };
   const c = sys(db);
+  if (type === 'user') {
+    // Logins; certificate logins (##…##) are internal.
+    const rows = await s.rows<Record<string, unknown>>(
+      `SELECT name, create_date AS created FROM sys.server_principals
+        WHERE type IN ('S', 'U', 'G') AND name NOT LIKE '##%' ORDER BY name`,
+    );
+    return rows.map((r) => ({ type, name: String(r.name), createdAt: date(r.created) }));
+  }
   if (type === 'index') {
     const rows = await s.rows<{ name: string; tbl: string }>(
       `SELECT i.name, t.name AS tbl FROM ${c}.indexes i

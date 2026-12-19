@@ -256,6 +256,10 @@ export const mssqlDdl: TableDdlGenerator = {
         `DROP INDEX ${opts.ifExists ? 'IF EXISTS ' : ''}${mssqlQuoteIdent(ref.name)} ON ${mssqlQualify({ schema: ref.schema, name: ref.parent })}`,
       ];
     }
+    if (ref.type === 'user')
+      return [
+        `${opts.ifExists ? `IF SUSER_ID(${nstr(ref.name)}) IS NOT NULL ` : ''}DROP LOGIN ${mssqlQuoteIdent(ref.name)}`,
+      ];
     const kind = DROP_KIND[ref.type];
     if (!kind) throw new NotSupportedError(`Dropping a ${ref.type}`, 'SQL Server');
     return [`DROP ${kind} ${opts.ifExists ? 'IF EXISTS ' : ''}${mssqlQualify(ref)}`];

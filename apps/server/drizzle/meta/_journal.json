@@ -43,6 +43,13 @@
       "when": 1797637342844,
       "tag": "0005_models",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797651727834,
+      "tag": "0006_automation_charts",
+      "breakpoints": true
     }
   ]
 }

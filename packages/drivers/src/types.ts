@@ -28,6 +28,9 @@ import type {
   PrivilegeGrant,
   PrivilegeCatalog,
   ObjectDefinition,
+  ProcessInfo,
+  ServerStatus,
+  ServerVariable,
 } from '@dbstudio/shared';
 import type { SelectInput, SelectPageInput } from './common/dml.js';
 
@@ -176,7 +179,7 @@ export interface DdlGenerator {
   buildSaveSequence(sequence: SequenceDef, before?: SequenceDef): string[];
   buildSaveUser(user: UserDef, before?: UserDef): string[];
   buildPrivilegeChanges(
-    user: { name: string; host?: string },
+    user: Pick<UserDef, 'name' | 'host' | 'databaseUsers'>,
     before: PrivilegeGrant[],
     after: PrivilegeGrant[],
   ): string[];
@@ -272,4 +275,17 @@ export interface DatabaseDriver extends DdlGenerator, DataSqlGenerator {
   ): Promise<PrivilegeGrant[]>;
   /** Extra designer warnings (translation keys) for an ALTER, e.g. SQLite table rebuilds. */
   alterTableWarnings?(diff: TableDiff): string[];
+  /** Server monitor; present when `capabilities.processList` or `serverVariables` is set. */
+  monitor?: ServerMonitor;
+}
+
+/** Process list, variables and status counters (server monitor). */
+export interface ServerMonitor {
+  listProcesses(session: DriverSession): Promise<ProcessInfo[]>;
+  /** Statements that end a session, or only its running statement. Throws on a malformed id. */
+  buildKill(id: string, opts: { queryOnly: boolean }): string[];
+  listVariables(session: DriverSession): Promise<ServerVariable[]>;
+  /** Statements that change a variable server-wide. Throws on a malformed name. */
+  buildSetVariable(name: string, value: string): string[];
+  getStatus(session: DriverSession): Promise<ServerStatus>;
 }

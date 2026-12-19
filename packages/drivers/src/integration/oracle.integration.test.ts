@@ -393,4 +393,73 @@ describe.skipIf(!up)('Oracle (integration)', () => {
       await s.query(stmt);
     expect((await s.query('SELECT COUNT(*) FROM it_items')).rows).toEqual([[4]]);
   });
+
+  it('manages a user, a role and privileges', async () => {
+    const name = 'DBS_IT_USER';
+    const role = 'DBS_IT_ROLE';
+    const drop = async () => {
+      for (const ref of [
+        { type: 'user' as const, name },
+        { type: 'role' as const, name: role },
+      ])
+        // A missing role is still ORA-01924 without DROP ANY ROLE.
+        for (const q of driver.buildDrop(ref, { ifExists: true }))
+          await s.query(q).catch(() => undefined);
+    };
+    await drop();
+    try {
+      await design({ kind: 'saveUser', user: { name: role, login: false } });
+      await design({
+        kind: 'saveUser',
+        user: {
+          name,
+          password: 'It_pw_1',
+          quota: '10M',
+          defaultTablespace: 'USERS',
+          memberOf: [role],
+        },
+      });
+      expect((await driver.listObjects(s, {}, 'user')).map((u) => u.name)).toContain(name);
+      expect((await driver.listObjects(s, {}, 'role')).map((u) => u.name)).toContain(role);
+      expect((await driver.getUser(s, { name: role })).login).toBe(false);
+      const got = await driver.getUser(s, { name });
+      expect(got).toMatchObject({ login: true, locked: false, quota: '10M', memberOf: [role] });
+
+      const on = { schema: 'SHOP', object: 'PRODUCTS', grantOption: false };
+      const after = [
+        { level: 'server' as const, privilege: 'CREATE SESSION', grantOption: true },
+        { level: 'table' as const, ...on, privilege: 'SELECT', grantOption: true },
+        { level: 'table' as const, ...on, privilege: 'INSERT' },
+        { level: 'column' as const, ...on, column: 'PRICE', privilege: 'UPDATE' },
+        { level: 'column' as const, ...on, column: 'STOCK', privilege: 'UPDATE' },
+      ];
+      await design({ kind: 'privileges', user: { name }, before: [], after });
+      const granted = await driver.listPrivileges(s, { name });
+      expect(granted).toHaveLength(after.length);
+      for (const g of after) expect(granted).toContainEqual(g);
+
+      // One column goes, the other stays; the grant options are taken back.
+      const fewer = granted
+        .filter((g) => g.column !== 'PRICE')
+        .map((g) => ({ ...g, grantOption: false }));
+      await design({ kind: 'privileges', user: { name }, before: granted, after: fewer });
+      const left = await driver.listPrivileges(s, { name });
+      expect(left).toHaveLength(fewer.length);
+      for (const g of fewer) expect(left).toContainEqual(g);
+
+      await design({
+        kind: 'saveUser',
+        user: { ...got, locked: true, quota: undefined, memberOf: [] },
+        before: got,
+      });
+      const locked = await driver.getUser(s, { name });
+      expect(locked).toMatchObject({ locked: true, memberOf: [] });
+      expect(locked.quota).toBeUndefined();
+      expect(await driver.getDDL(s, { type: 'user', name })).toContain(`CREATE USER "${name}"`);
+    } finally {
+      await drop();
+    }
+    expect((await driver.listObjects(s, {}, 'user')).map((u) => u.name)).not.toContain(name);
+    expect((await driver.listObjects(s, {}, 'role')).map((u) => u.name)).not.toContain(role);
+  });
 });

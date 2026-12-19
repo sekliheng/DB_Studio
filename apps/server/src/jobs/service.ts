@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import type { FastifyBaseLogger } from 'fastify';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, type SQL } from 'drizzle-orm';
 import {
   ERROR_CODES,
   hasRole,
@@ -84,6 +84,11 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
       .where(inArray(jobs.status, ['queued', 'running']));
   }
 
+  /** Run `fn` with a preview context for `user` (checks that read connections and profiles). */
+  withContext<T>(user: JobUser, fn: (ctx: JobRun) => Promise<T>): Promise<T> {
+    return fn(this.#context(user));
+  }
+
   /** What the job would do, and whether it needs confirmation. */
   async preview(user: JobUser, job: JobSpec): Promise<JobPreview> {
     const exec = EXECUTORS[job.kind];
@@ -134,11 +139,11 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
     return this.#summary(active.row, active);
   }
 
-  async list(ownerId: string, limit = 50): Promise<JobSummary[]> {
+  async list(ownerId: string, limit = 50, where?: SQL): Promise<JobSummary[]> {
     const rows = await this.deps.db
       .select()
       .from(jobs)
-      .where(eq(jobs.ownerId, ownerId))
+      .where(where ? and(eq(jobs.ownerId, ownerId), where) : eq(jobs.ownerId, ownerId))
       .orderBy(desc(jobs.createdAt))
       .limit(limit);
     return Promise.all(rows.map((r) => this.#summary(r, this.#active.get(r.id))));

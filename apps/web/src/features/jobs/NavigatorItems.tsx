@@ -8,6 +8,7 @@ import {
   GitCompareArrows,
   Network,
   Rows3,
+  Sparkles,
 } from 'lucide-react';
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
 import { openWizard } from './actions';
@@ -69,6 +70,11 @@ export function DataMenuItems({
       {!table && (
         <ContextMenuItem onSelect={() => openWizard({ kind: 'backup', ...at })}>
           <DatabaseBackup /> {t('backup.menu')}
+        </ContextMenuItem>
+      )}
+      {canWrite && (!table || isTable) && (
+        <ContextMenuItem onSelect={() => openWizard({ kind: 'generate', ...at, tables })}>
+          <Sparkles /> {t('generate.menu')}
         </ContextMenuItem>
       )}
       {!table && (

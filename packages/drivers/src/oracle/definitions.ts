@@ -5,6 +5,7 @@ import type { ObjectDefinition, ObjectRef, RoutineParam, SequenceDef } from '../
 import { oracleMetadataDdl, owner, prepareMetadata } from './metadata.js';
 import { oracleSequenceSql } from './objects.js';
 import type { OracleSession } from './session.js';
+import { oracleUserDdl } from './users.js';
 
 const OWNER = `NVL(:1, SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA'))`;
 const notFound = (ref: ObjectRef) =>
@@ -203,6 +204,8 @@ const METADATA_TYPE: Partial<Record<ObjectRef['type'], string>> = {
 export async function oracleGetDDL(s: OracleSession, ref: ObjectRef): Promise<string> {
   if (ref.type === 'sequence')
     return joinStatements(oracleSequenceSql(await oracleSequence(s, ref)));
+  if (ref.type === 'user' || ref.type === 'role')
+    return joinStatements(await oracleUserDdl(s, ref.name));
   const kind = METADATA_TYPE[ref.type];
   if (!kind) throw new DriverError({ message: `No DDL for ${ref.type}.`, code: 'NOT_SUPPORTED' });
   await prepareMetadata(s);

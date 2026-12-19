@@ -1,3 +1,4 @@
+import type { UserDef } from './design.js';
 import type { Engine } from './engines.js';
 
 /**
@@ -55,8 +56,16 @@ export interface DriverCapabilities {
   maintenance: MaintenanceAction[];
   processList: boolean;
   killProcess: boolean;
+  /** Cancel only a session's running statement (MySQL KILL QUERY, pg_cancel_backend). */
+  killQuery: boolean;
   serverVariables: boolean;
+  /** Server variables can be changed (SET GLOBAL, ALTER SYSTEM, sp_configure). */
+  editVariables: boolean;
+  /** Status counters for the monitor's live charts. */
+  serverStatus: boolean;
   userManagement: boolean;
+  /** Account fields the user designer shows for this engine. */
+  userFields: (keyof UserDef)[];
   /** Can ALTER TABLE move a column (MySQL FIRST/AFTER)? */
   columnReorder: boolean;
   /** FULL OUTER JOIN (not MySQL/MariaDB): the query builder hides it otherwise. */

@@ -6,6 +6,7 @@ import { mssqlDdl, mssqlQualify } from './ddl.js';
 import { mssqlModuleText, mssqlObjectId, mssqlTableStructure, sys } from './metadata.js';
 import { mssqlSequenceSql } from './objects.js';
 import type { MssqlSession } from './session.js';
+import { mssqlUserDdl } from './users.js';
 
 /** Significant tokens with their paren depth. */
 function tokens(text: string): (Token & { depth: number })[] {
@@ -204,6 +205,8 @@ export async function mssqlDefinition(s: MssqlSession, ref: ObjectRef): Promise<
 
 export async function mssqlGetDDL(s: MssqlSession, ref: ObjectRef): Promise<string> {
   switch (ref.type) {
+    case 'user':
+      return joinStatements(await mssqlUserDdl(s, ref.name));
     case 'table':
       return joinStatements(mssqlDdl.buildCreateTable(await mssqlTableStructure(s, ref)));
     case 'sequence':

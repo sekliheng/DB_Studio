@@ -194,11 +194,15 @@ export const oracleDdl: TableDdlGenerator = {
   buildAlterTable,
 
   buildDrop(ref: ObjectRef, opts: { cascade?: boolean; ifExists?: boolean } = {}): string[] {
+    const exists = opts.ifExists ? 'IF EXISTS ' : '';
+    if (ref.type === 'user')
+      return [`DROP USER ${exists}${oracleQuoteIdent(ref.name)}${opts.cascade ? ' CASCADE' : ''}`];
+    if (ref.type === 'role') return [`DROP ROLE ${exists}${oracleQuoteIdent(ref.name)}`];
     const kind = DROP_KIND[ref.type];
     if (!kind) throw new NotSupportedError(`Dropping a ${ref.type}`, 'Oracle');
     // IF EXISTS needs Oracle 23ai.
     const cascade = ref.type === 'table' && opts.cascade ? ' CASCADE CONSTRAINTS' : '';
-    return [`DROP ${kind} ${opts.ifExists ? 'IF EXISTS ' : ''}${oracleQualify(ref)}${cascade}`];
+    return [`DROP ${kind} ${exists}${oracleQualify(ref)}${cascade}`];
   },
 
   buildCreateIndex: (table, index) => [createIndex(table, index)],

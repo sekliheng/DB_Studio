@@ -1,4 +1,4 @@
-import { NotSupportedError } from '../common/errors.js';
+import { oracleMonitor } from './monitor.js';
 import { ORACLE_TYPES } from '../common/data-types.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { oracleDdl } from './ddl.js';
@@ -18,6 +18,13 @@ import {
   oracleSaveSequence,
   oracleUnsupported,
 } from './objects.js';
+import {
+  ORACLE_PRIVILEGES,
+  oracleGetUser,
+  oracleListPrivileges,
+  oraclePrivilegeChanges,
+  oracleSaveUser,
+} from './users.js';
 import { OracleSession, openOracleSession } from './session.js';
 
 const capabilities: DriverCapabilities = {
@@ -38,7 +45,7 @@ const capabilities: DriverCapabilities = {
     'index',
     'synonym',
   ],
-  serverObjectTypes: [],
+  serverObjectTypes: ['user', 'role'],
   transactions: true,
   // Every DDL statement commits implicitly.
   transactionalDdl: false,
@@ -49,10 +56,14 @@ const capabilities: DriverCapabilities = {
   identifierQuote: ['"', '"'],
   paramStyle: 'colon',
   maintenance: [],
-  processList: false,
-  killProcess: false,
-  serverVariables: false,
-  userManagement: false,
+  processList: true,
+  killProcess: true,
+  killQuery: true,
+  serverVariables: true,
+  editVariables: true,
+  serverStatus: true,
+  userManagement: true,
+  userFields: ['locked', 'passwordExpired', 'defaultTablespace', 'quota', 'profile', 'memberOf'],
   columnReorder: false,
   fullJoin: true,
   dataTypes: ORACLE_TYPES,
@@ -71,6 +82,7 @@ export function createOracleDriver(): DatabaseDriver {
     ...oracleUnsupported,
     engine: 'oracle',
     capabilities,
+    monitor: oracleMonitor(asOracle),
     connect: (config) => openOracleSession(config),
     getServerInfo: (s) => oracleServerInfo(asOracle(s)),
     listDatabases: async () => [],
@@ -83,14 +95,12 @@ export function createOracleDriver(): DatabaseDriver {
     buildCreateRoutine: oracleCreateRoutine,
     buildCreateTrigger: oracleCreateTrigger,
     buildSaveSequence: oracleSaveSequence,
-    privileges: {},
+    privileges: ORACLE_PRIVILEGES,
     getDefinition: (s, ref) => oracleDefinition(asOracle(s), ref),
-    getUser: async () => {
-      throw new NotSupportedError('User management', 'Oracle');
-    },
-    listPrivileges: async () => {
-      throw new NotSupportedError('Privilege management', 'Oracle');
-    },
+    getUser: (s, key) => oracleGetUser(asOracle(s), key),
+    listPrivileges: (s, key) => oracleListPrivileges(asOracle(s), key),
+    buildSaveUser: oracleSaveUser,
+    buildPrivilegeChanges: oraclePrivilegeChanges,
   };
 }
 

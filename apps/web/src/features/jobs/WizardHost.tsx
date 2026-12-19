@@ -30,6 +30,10 @@ const ModelSyncWizard = lazy(() =>
   import('@/features/models/ModelSyncWizard').then((m) => ({ default: m.ModelSyncWizard })),
 );
 
+const GenerateWizard = lazy(() =>
+  import('@/features/generate/GenerateWizard').then((m) => ({ default: m.GenerateWizard })),
+);
+
 /** Renders the open job wizard. */
 export function WizardHost() {
   const wizard = useJobsUi((s) => s.wizard);
@@ -46,6 +50,7 @@ export function WizardHost() {
       {wizard.kind === 'restore' && <RestoreWizard init={wizard} onClose={close} />}
       {wizard.kind === 'reverseModel' && <ReverseWizard init={wizard} onClose={close} />}
       {wizard.kind === 'modelSync' && <ModelSyncWizard init={wizard} onClose={close} />}
+      {wizard.kind === 'generate' && <GenerateWizard init={wizard} onClose={close} />}
     </Suspense>
   );
 }

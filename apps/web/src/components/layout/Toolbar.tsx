@@ -1,7 +1,11 @@
 import { openModelsTab } from '@/features/models/actions';
+import { openChartsTab } from '@/features/charts/actions';
+import { openAutomationsTab } from '@/features/automation/actions';
+import { openMonitor } from '@/features/monitor/actions';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Activity,
   ArrowLeftRight,
   BarChart3,
   Braces,
@@ -83,6 +87,8 @@ function useActions(): Record<string, (() => void) | null> {
       ).map((type) => [`list:${type}`, list(type)]),
     ),
     newQuery,
+    automation: openAutomationsTab,
+    charts: openChartsTab,
     'tool:import': canWrite
       ? () => openWizard({ kind: 'import', ...selectionTarget(useNavigator.getState().selection) })
       : null,
@@ -112,6 +118,19 @@ function useActions(): Record<string, (() => void) | null> {
       ? () =>
           openWizard({ kind: 'modelSync', ...selectionTarget(useNavigator.getState().selection) })
       : null,
+    'tool:generator': canWrite
+      ? () =>
+          openWizard({ kind: 'generate', ...selectionTarget(useNavigator.getState().selection) })
+      : null,
+    'tool:monitor': () => {
+      const target = selectionTarget(useNavigator.getState().selection);
+      const conn = conns.data?.connections.find((c) => c.id === target.connectionId);
+      if (!conn) {
+        toast.error(i18n.t('toolbar.selectConnection'));
+        return;
+      }
+      openMonitor(conn.id, conn.name);
+    },
     query: () =>
       openQueryTab({ ...selectionTarget(useNavigator.getState().selection), side: 'saved' }),
   };
@@ -141,6 +160,7 @@ const ITEMS: ToolbarItem[] = [
   { key: 'automation', icon: CalendarClock, phase: 9 },
   { key: 'model', icon: Network, phase: 8, tools: ['models', 'reverseModel', 'modelSync'] },
   { key: 'charts', icon: BarChart3, phase: 9 },
+  { key: 'utilities', icon: Activity, phase: 9, tools: ['monitor', 'generator'] },
 ];
 
 export function Toolbar() {

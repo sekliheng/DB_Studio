@@ -51,4 +51,42 @@ test.describe.serial('SQL Server', () => {
     await expect(grid.getByRole('row')).not.toHaveCount(0);
     await expect(grid.getByRole('columnheader', { name: /order_date/ })).toBeVisible();
   });
+
+  test('creates a login with database access and drops it', async ({ page }) => {
+    await expand(page, 'Local MSSQL');
+    await treeNode(page, 'Users').click({ button: 'right', position: { x: 40, y: 8 } });
+    await page.getByRole('menuitem', { name: 'New User' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('dbs_e2e_login');
+    await page.getByLabel('Password', { exact: true }).fill('E2e_secret_1!');
+    await page.getByRole('tab', { name: 'Member of' }).click();
+    await page.getByRole('textbox', { name: 'Add database' }).fill('shop');
+    await page.getByRole('button', { name: 'Add database' }).click();
+    await page.getByLabel('Roles in shop').fill('db_datareader, db_datawriter');
+    await page.getByRole('button', { name: 'Save' }).click();
+    const preview = page.getByRole('dialog');
+    await expect(preview.getByTestId('sql-preview')).toContainText('CREATE LOGIN [dbs_e2e_login]');
+    await expect(preview.getByTestId('sql-preview')).toContainText('db_datawriter');
+    await expect(preview).not.toContainText('E2e_secret_1!');
+    await preview.getByRole('button', { name: 'Execute' }).click();
+    await expect(preview).toBeHidden();
+    await page.getByRole('tab', { name: 'Privileges' }).click();
+    // SQL Server grants CONNECT SQL to the login and CONNECT to its database user.
+    await expect(page.getByTestId('grant-row')).toHaveCount(2);
+    await expect(page.getByTestId('grant-row').last()).toContainText('shop');
+
+    // Taking the database away drops the login's user there, so it asks first.
+    await page.getByRole('tab', { name: 'Member of' }).click();
+    await page.getByRole('button', { name: 'Remove access to shop' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(preview).toContainText('DROP USER [dbs_e2e_login]');
+    await preview.getByRole('button', { name: 'Execute' }).click();
+    await expect(preview).toBeHidden();
+
+    await treeNode(page, 'Users').getByRole('button', { name: 'Expand' }).click();
+    await treeNode(page, 'dbs_e2e_login').click({ button: 'right', position: { x: 40, y: 8 } });
+    await page.getByRole('menuitem', { name: /^Drop/ }).click();
+    await expect(preview).toContainText('DROP LOGIN [dbs_e2e_login]');
+    await preview.getByRole('button', { name: 'Execute' }).click();
+    await expect(treeNode(page, 'dbs_e2e_login')).toHaveCount(0);
+  });
 });

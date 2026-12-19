@@ -38,6 +38,10 @@ const envSchema = z.object({
   /** Hours an uploaded file / a finished export is kept. */
   UPLOAD_TTL_HOURS: z.coerce.number().positive().default(24),
   EXPORT_TTL_HOURS: z.coerce.number().positive().default(168),
+  /** How often the scheduler looks for due automations (ms); 0 turns scheduling off. */
+  SCHEDULER_TICK_MS: z.coerce.number().int().min(0).default(15_000),
+  /** Link to the app in notifications (e.g. https://dbstudio.example.com). */
+  PUBLIC_URL: z.string().optional(),
   /** Jobs that run at the same time (others wait in the queue). */
   JOB_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(2),
   /** Drizzle migrations folder; defaults to the one next to the server package. */

@@ -224,10 +224,19 @@ Legend: [x] done · [ ] to do · [~] partial
 
 ## Phase 9: Automation, data generation, monitoring, charts
 
-- [ ] Scheduler (cron) batch jobs, history, email/webhook notifications
-- [ ] Test data generator
-- [ ] Server monitor (process list + kill, variables, status, live charts)
-- [ ] Charts & dashboards (ECharts)
+- [x] Automation: ordered steps (SQL scripts, saved wizard profiles), cron schedules with a picker and
+      the next run times, run history, email (SMTP settings for admins) and webhook notifications; risky
+      steps are confirmed once, when the automation is saved (D53)
+- [x] Test data generator: generators suggested from column names and types, parents filled before
+      children, NULL share, unique values, fixed seed, sample rows before running (D54)
+- [x] Server monitor: sessions with stop/end (SQL preview first), server variables, status counters
+      and live charts; SQLite lists its PRAGMAs (D55)
+- [x] User and privilege management for SQL Server (logins, server roles, database users) and Oracle
+      (users and roles), deferred from Phase 5 (D56)
+- [x] Charts (bar, line, area, pie, scatter, table, KPI) and dashboards with filters and auto refresh
+      (ECharts, D57)
+- [x] Data-modifying CTEs and PostgreSQL `SELECT … INTO` now count as writes everywhere (read-only
+      connections, production confirmation, chart queries)
 
 ## Phase 10: NoSQL, collaboration, AI, polish
 
@@ -278,5 +287,12 @@ Legend: [x] done · [ ] to do · [~] partial
   tables are ignored with a warning. Partitioning is shown read-only.
 - The privilege matrix keeps one grant-option flag per target row; PostgreSQL grants with mixed
   options on the same object are shown with the option set (D33).
+- The scheduler runs in the server process: automations start only while the server (or the desktop
+  app) is running. A run missed while it was down starts once at the next check.
+- SQL Server DENY permissions are not shown or edited. Dropping a login leaves its database users
+  behind; remove its database access in the designer first.
+- Oracle user management reads the DBA_ views, so the account needs `SELECT_CATALOG_ROLE`. Existing
+  Oracle and SQL Server test containers need the new grants at the top of their seed scripts.
+- Dashboards are private to their owner until sharing arrives in Phase 10.
 - MySQL user management needs `CREATE USER` and grant option on the target databases; the Docker
   seed now grants these to `dbstudio` (re-create the containers, or apply them by hand, see D34).

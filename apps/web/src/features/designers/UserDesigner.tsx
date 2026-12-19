@@ -4,21 +4,49 @@ import { Plus, Trash2 } from 'lucide-react';
 import type { PrivilegeCatalog, PrivilegeLevel, UserDef } from '@dbstudio/shared';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useConnection, usePrivilegeCatalog } from '@/features/connections/api';
+import { useCapabilities, useConnection, usePrivilegeCatalog } from '@/features/connections/api';
 import { designerSaved } from './actions';
 import { useUserDetail } from './api';
 import { describeTarget, fromRows, grantsKey, newRow, toRows, type GrantRow } from './privileges';
 import { DesignerShell, Field, formInput } from './Shell';
 import type { DesignAction, WorkspaceTabLike } from './types';
+import { DatabaseUsers, ListInput } from './UserFields';
 import { useDesign } from './useDesign';
 import { useDraft } from './useDraft';
+
+const CHECKS = [
+  'login',
+  'superuser',
+  'createDb',
+  'createRole',
+  'inherit',
+  'replication',
+  'bypassRls',
+  'locked',
+  'passwordExpired',
+] as const;
+const TEXTS = ['validUntil', 'defaultDatabase', 'defaultTablespace', 'quota', 'profile'] as const;
+const LIMITS = [
+  'maxQueriesPerHour',
+  'maxUpdatesPerHour',
+  'maxConnectionsPerHour',
+  'maxUserConnections',
+] as const;
+const PLACEHOLDER: Partial<Record<(typeof TEXTS)[number], string>> = {
+  validUntil: '2027-12-31',
+  quota: '100M',
+};
 
 /** Users / roles: account properties plus a grant matrix, both saved through SQL Preview. */
 export function UserDesigner({ tab }: WorkspaceTabLike) {
   const { t } = useTranslation();
   const s = tab.state;
   const conn = useConnection(s.connectionId);
-  const mysql = conn?.engine === 'mysql' || conn?.engine === 'mariadb';
+  const caps = useCapabilities(conn?.engine);
+  const has = (f: keyof UserDef) => Boolean(caps?.userFields.includes(f));
+  // MySQL accounts are name@host.
+  const withHost = has('host');
+  const isRole = s.objectType === 'role';
   const catalogFallback = usePrivilegeCatalog(conn?.engine);
   const key = s.name ? { name: s.name, host: s.host, database: s.database } : undefined;
   const detail = useUserDetail(s.connectionId, key);
@@ -28,9 +56,10 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
     () =>
       key
         ? detail.data?.user
-        : conn && (mysql ? { name: '', host: '%' } : { name: '', login: true, inherit: true }),
+        : caps &&
+          (withHost ? { name: '', host: '%' } : { name: '', login: !isRole, inherit: true }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [detail.data, conn?.engine, s.name],
+    [detail.data, caps, s.name],
   );
   const initialRows = useMemo(
     () => (s.name ? detail.data && toRows(detail.data.grants) : []),
@@ -56,7 +85,12 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
     ? {
         kind: 'privileges',
         // The server's account (MySQL navigator names are "user@host").
-        user: { name: detail.data?.user.name ?? s.name!, host: detail.data?.user.host ?? s.host },
+        // It runs after the account is saved, so it uses the new name and database users.
+        user: {
+          name: u?.name ?? s.name!,
+          host: u?.host ?? s.host,
+          databaseUsers: u?.databaseUsers,
+        },
         before,
         after,
       }
@@ -71,7 +105,7 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
           designerSaved(
             tab.id,
             { name: saved.name, host: saved.host, objectType: s.objectType ?? 'user' },
-            mysql ? `${saved.name}@${saved.host ?? '%'}` : saved.name,
+            withHost ? `${saved.name}@${saved.host ?? '%'}` : saved.name,
           );
         user.reset();
         if (queued) {
@@ -94,9 +128,10 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
     } else if (grantAction) void design.preview(grantAction);
   };
 
+  const limits = LIMITS.filter(has);
   const set = (p: Partial<UserDef>) => u && user.setDraft({ ...u, ...p });
   const check = (k: keyof UserDef, label: string) => (
-    <Field label={label}>
+    <Field key={k} label={label}>
       <input
         type="checkbox"
         aria-label={label}
@@ -106,7 +141,7 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
     </Field>
   );
   const num = (k: keyof UserDef, label: string) => (
-    <Field label={label}>
+    <Field key={k} label={label}>
       <input
         type="number"
         aria-label={label}
@@ -121,7 +156,7 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
     <DesignerShell
       title={
         s.name
-          ? t('designer.userTitle', { name: mysql ? `${s.name}@${s.host ?? '%'}` : s.name })
+          ? t('designer.userTitle', { name: withHost ? `${s.name}@${s.host ?? '%'}` : s.name })
           : t('designer.newTitle', { type: t(`designer.kinds.${s.objectType ?? 'user'}`) })
       }
       subtitle={conn?.name}
@@ -135,8 +170,10 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
         <Tabs value={active} onValueChange={setActive} className="flex min-h-0 flex-1 flex-col">
           <TabsList>
             <TabsTrigger value="general">{t('designer.tabs.general')}</TabsTrigger>
-            {mysql && <TabsTrigger value="limits">{t('designer.tabs.limits')}</TabsTrigger>}
-            {!mysql && (
+            {limits.length > 0 && (
+              <TabsTrigger value="limits">{t('designer.tabs.limits')}</TabsTrigger>
+            )}
+            {has('memberOf') && (
               <TabsTrigger value="membership">{t('designer.tabs.membership')}</TabsTrigger>
             )}
             <TabsTrigger value="privileges" disabled={!key}>
@@ -154,7 +191,7 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
                   onChange={(e) => set({ name: e.target.value })}
                 />
               </Field>
-              {mysql && (
+              {withHost && (
                 <Field label={t('designer.user.host')}>
                   <input
                     aria-label={t('designer.user.host')}
@@ -177,61 +214,46 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
                   onChange={(e) => set({ password: e.target.value || undefined })}
                 />
               </Field>
-              {mysql ? (
-                <>
-                  {check('locked', t('designer.user.locked'))}
-                  {check('passwordExpired', t('designer.user.passwordExpired'))}
-                </>
-              ) : (
-                <>
-                  {check('login', t('designer.user.login'))}
-                  {check('superuser', t('designer.user.superuser'))}
-                  {check('createDb', t('designer.user.createDb'))}
-                  {check('createRole', t('designer.user.createRole'))}
-                  {check('inherit', t('designer.user.inherit'))}
-                  {check('replication', t('designer.user.replication'))}
-                  {check('bypassRls', t('designer.user.bypassRls'))}
-                  {num('connectionLimit', t('designer.user.connectionLimit'))}
-                  <Field label={t('designer.user.validUntil')}>
-                    <input
-                      className={formInput}
-                      value={u.validUntil ?? ''}
-                      placeholder="2027-12-31"
-                      onChange={(e) => set({ validUntil: e.target.value || undefined })}
-                    />
-                  </Field>
-                </>
+              {(isRole && has('quota') ? [] : CHECKS.filter(has)).map((k) =>
+                check(k, t(`designer.user.${k}`)),
               )}
+              {has('connectionLimit') && num('connectionLimit', t('designer.user.connectionLimit'))}
+              {(isRole && has('quota') ? [] : TEXTS.filter(has)).map((k) => (
+                <Field key={k} label={t(`designer.user.${k}`)}>
+                  <input
+                    aria-label={t(`designer.user.${k}`)}
+                    className={formInput}
+                    value={u[k] ?? ''}
+                    placeholder={PLACEHOLDER[k]}
+                    onChange={(e) => set({ [k]: e.target.value || undefined })}
+                  />
+                </Field>
+              ))}
             </div>
           </TabsContent>
-          {mysql && (
+          {limits.length > 0 && (
             <TabsContent value="limits" className="overflow-auto">
               <div className="max-w-2xl space-y-2 p-4">
-                {num('maxQueriesPerHour', t('designer.user.maxQueriesPerHour'))}
-                {num('maxUpdatesPerHour', t('designer.user.maxUpdatesPerHour'))}
-                {num('maxConnectionsPerHour', t('designer.user.maxConnectionsPerHour'))}
-                {num('maxUserConnections', t('designer.user.maxUserConnections'))}
+                {limits.map((k) => num(k, t(`designer.user.${k}`)))}
               </div>
             </TabsContent>
           )}
-          {!mysql && (
+          {has('memberOf') && (
             <TabsContent value="membership" className="overflow-auto">
               <div className="max-w-2xl space-y-2 p-4">
                 <Field label={t('designer.user.memberOf')} hint={t('designer.user.memberOfHint')}>
-                  <input
-                    className={`${formInput} font-mono`}
-                    aria-label={t('designer.user.memberOf')}
-                    value={(u.memberOf ?? []).join(', ')}
-                    onChange={(e) =>
-                      set({
-                        memberOf: e.target.value
-                          .split(',')
-                          .map((x) => x.trim())
-                          .filter(Boolean),
-                      })
-                    }
+                  <ListInput
+                    label={t('designer.user.memberOf')}
+                    value={u.memberOf ?? []}
+                    onChange={(memberOf) => set({ memberOf })}
                   />
                 </Field>
+                {has('databaseUsers') && (
+                  <DatabaseUsers
+                    value={u.databaseUsers ?? []}
+                    onChange={(databaseUsers) => set({ databaseUsers })}
+                  />
+                )}
               </div>
             </TabsContent>
           )}
@@ -241,7 +263,11 @@ export function UserDesigner({ tab }: WorkspaceTabLike) {
                 rows={grants.draft}
                 onChange={grants.setDraft}
                 catalog={catalog}
-                mysql={mysql}
+                scope={{
+                  database: Boolean(caps?.databases && !caps.databaseScopedSessions),
+                  schema: Boolean(caps?.schemas),
+                  signature: conn?.engine === 'postgres',
+                }}
                 defaults={{ database: s.database, schema: s.schema }}
               />
             )}
@@ -257,13 +283,14 @@ function PrivilegeMatrix({
   rows,
   onChange,
   catalog,
-  mysql,
+  scope,
   defaults,
 }: {
   rows: GrantRow[];
   onChange(r: GrantRow[]): void;
   catalog: PrivilegeCatalog;
-  mysql: boolean;
+  /** Which parts name an object here; routines have argument types only in PostgreSQL. */
+  scope: { database: boolean; schema: boolean; signature: boolean };
   defaults: { database?: string; schema?: string };
 }) {
   const { t } = useTranslation();
@@ -279,21 +306,21 @@ function PrivilegeMatrix({
     signature: '',
   });
   const needs = {
-    database: mysql && level !== 'server',
-    schema: !mysql && !['database', 'server'].includes(level),
+    database: level === 'database' || (scope.database && level !== 'server'),
+    schema: scope.schema && !['database', 'server'].includes(level),
     object: ['table', 'column', 'routine', 'sequence'].includes(level),
     column: level === 'column',
-    signature: level === 'routine' && !mysql,
+    signature: level === 'routine' && scope.signature,
   };
   const add = () => {
     const pick = (k: keyof typeof target) =>
       needs[k as keyof typeof needs] && target[k] ? target[k] : undefined;
     const row = newRow(level, {
-      database: level === 'database' && !mysql ? target.database : pick('database'),
+      database: pick('database'),
       schema: pick('schema'),
       object: pick('object'),
       column: pick('column'),
-      signature: level === 'routine' ? (mysql ? undefined : target.signature) : undefined,
+      signature: needs.signature ? target.signature : undefined,
       routineKind: level === 'routine' ? 'function' : undefined,
     });
     if (!rows.some((r) => r.key === row.key)) onChange([...rows, row]);
@@ -329,7 +356,7 @@ function PrivilegeMatrix({
             ))}
           </select>
         </label>
-        {(needs.database || (level === 'database' && !mysql)) && (
+        {needs.database && (
           <label className="flex flex-col gap-0.5">
             {t('designer.priv.database')}
             <input
@@ -340,7 +367,7 @@ function PrivilegeMatrix({
             />
           </label>
         )}
-        {(needs.schema || level === 'schema') && (
+        {needs.schema && (
           <label className="flex flex-col gap-0.5">
             {t('designer.priv.schema')}
             <input

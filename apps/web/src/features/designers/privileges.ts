@@ -57,7 +57,7 @@ export function describeTarget(r: GrantRow): string {
     case 'database':
       return r.database ?? '';
     case 'schema':
-      return r.schema ?? '';
+      return [r.database, r.schema].filter(Boolean).join('.');
     case 'column':
       return `${[r.database, r.schema, r.object].filter(Boolean).join('.')} (${r.column})`;
     case 'routine':

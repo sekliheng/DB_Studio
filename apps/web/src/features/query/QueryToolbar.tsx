@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { editor } from 'monaco-editor';
+import { openChart } from '@/features/charts/actions';
 import {
+  BarChart3,
   AlignLeft,
   BookMarked,
   ChevronDown,
@@ -332,6 +334,12 @@ export function QueryToolbar(p: Props) {
           p.saving ? <Loader2 className="animate-spin" /> : <Save />,
           p.actions.save,
           { testId: 'query-save' },
+        )}
+        {tool(
+          t('charts.fromQuery'),
+          <BarChart3 />,
+          () => openChart({ connectionId, database, schema, sql: p.state.sql }),
+          { disabled: !connectionId || !p.state.sql.trim() },
         )}
         <Tooltip content={t('builder.toggle')}>
           <Button

@@ -28,6 +28,8 @@ import { JobService } from './jobs/service.js';
 import { jobRoutes } from './routes/jobs.js';
 import { syncRoutes } from './routes/sync.js';
 import { modelRoutes } from './routes/models.js';
+import { monitorRoutes } from './routes/monitor.js';
+import { generateRoutes } from './routes/generate.js';
 import { wsRoutes } from './ws/index.js';
 import { connectionRoutes } from './routes/connections.js';
 import { metaRoutes } from './routes/meta.js';
@@ -40,6 +42,10 @@ import { delimiter } from 'node:path';
 import { SessionPool } from './services/pool.js';
 import { APP_VERSION } from './version.js';
 import { staticWebApp } from './plugins/static.js';
+import { SmtpService } from './services/smtp.js';
+import { Scheduler } from './automation/scheduler.js';
+import { chartRoutes } from './routes/charts.js';
+import { automationRoutes } from './routes/automations.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -55,6 +61,8 @@ declare module 'fastify' {
     runner: QueryRunner;
     files: FileStore;
     jobs: JobService;
+    smtp: SmtpService;
+    scheduler: Scheduler;
   }
 }
 
@@ -130,7 +138,21 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   });
   await jobService.init();
   app.decorate('jobs', jobService);
+  const smtp = new SmtpService(appDb.db, secrets, network);
+  app.decorate('smtp', smtp);
+  const scheduler = new Scheduler({
+    db: appDb.db,
+    jobs: jobService,
+    smtp,
+    network,
+    log: app.log,
+    tickMs: config.SCHEDULER_TICK_MS,
+    publicUrl: config.PUBLIC_URL,
+  });
+  app.decorate('scheduler', scheduler);
+  app.addHook('onReady', async () => scheduler.start());
   app.addHook('onClose', async () => {
+    scheduler.stop();
     await app.jobs.close();
     app.files.close();
     await app.pool.closeAll();
@@ -159,6 +181,10 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(queryRoutes);
       await api.register(dataRoutes);
       await api.register(designRoutes);
+      await api.register(monitorRoutes);
+      await api.register(generateRoutes);
+      await api.register(automationRoutes);
+      await api.register(chartRoutes);
       await api.register(jobRoutes);
       await api.register(syncRoutes);
       await api.register(modelRoutes);

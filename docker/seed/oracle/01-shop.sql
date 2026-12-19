@@ -1,5 +1,9 @@
 -- DBStudio Web sample schema for Oracle 23ai Free (schema SHOP in FREEPDB1).
 WHENEVER SQLERROR EXIT SQL.SQLCODE
+-- Server monitor (V$ views, kill session) and the user manager need these. Test database only.
+ALTER SESSION SET CONTAINER = FREEPDB1;
+GRANT SELECT_CATALOG_ROLE, ALTER SYSTEM, CREATE USER, ALTER USER, DROP USER, CREATE ROLE,
+  GRANT ANY ROLE, GRANT ANY PRIVILEGE, GRANT ANY OBJECT PRIVILEGE TO shop;
 CONNECT shop/shop_pw@//localhost/FREEPDB1
 
 CREATE SEQUENCE invoice_number_seq START WITH 1000;

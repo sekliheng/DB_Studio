@@ -11,6 +11,7 @@ export async function testApp(env: Record<string, string> = {}): Promise<Fastify
     APP_MASTER_KEY: randomBytes(32).toString('base64'),
     APP_DB_URL: 'pglite://memory',
     LOG_LEVEL: 'silent',
+    SCHEDULER_TICK_MS: '0',
     FILES_DIR: join(tmpdir(), `dbstudio-files-${randomBytes(6).toString('hex')}`),
     ...env,
   });
@@ -38,3 +39,14 @@ export async function register(
   if (res.statusCode !== 201) throw new Error(`register failed: ${res.statusCode} ${res.body}`);
   return { cookie: cookieFrom(res), body: res.json() };
 }
+
+/** Whether a TCP port on localhost answers (SQL Server and Oracle containers are opt-in). */
+export const portOpen = async (port: number): Promise<boolean> => {
+  const { createConnection } = await import('node:net');
+  return new Promise<boolean>((resolve) => {
+    const s = createConnection({ host: '127.0.0.1', port });
+    s.once('connect', () => (s.destroy(), resolve(true)));
+    s.once('error', () => resolve(false));
+    s.setTimeout(500, () => (s.destroy(), resolve(false)));
+  });
+};

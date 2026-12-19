@@ -1,3 +1,4 @@
+import { pgMonitor } from './monitor.js';
 import { pgDataSql } from './dml.js';
 import { pgListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
@@ -50,8 +51,23 @@ const capabilities: DriverCapabilities = {
   maintenance: ['analyze', 'vacuum', 'vacuumFull', 'reindex'],
   processList: true,
   killProcess: true,
+  killQuery: true,
   serverVariables: true,
+  editVariables: true,
+  serverStatus: true,
   userManagement: true,
+  userFields: [
+    'login',
+    'superuser',
+    'createDb',
+    'createRole',
+    'inherit',
+    'replication',
+    'bypassRls',
+    'connectionLimit',
+    'validUntil',
+    'memberOf',
+  ],
   columnReorder: false,
   fullJoin: true,
   dataTypes: PG_TYPES,
@@ -70,6 +86,7 @@ export function createPostgresDriver(): DatabaseDriver {
     ...pgDataSql,
     engine: 'postgres',
     capabilities,
+    monitor: pgMonitor(asPg),
     connect: (config) => openPgSession(config),
     getServerInfo: (s) => pgServerInfo(asPg(s)),
     listDatabases: (s) => pgListDatabases(asPg(s)),

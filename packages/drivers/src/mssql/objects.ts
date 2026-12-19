@@ -105,11 +105,6 @@ const unsupported = (what: string) => () => {
   throw new NotSupportedError(what, 'SQL Server');
 };
 
-export const mssqlUnsupported: Pick<
-  DdlGenerator,
-  'buildCreateEvent' | 'buildSaveUser' | 'buildPrivilegeChanges'
-> = {
+export const mssqlUnsupported: Pick<DdlGenerator, 'buildCreateEvent'> = {
   buildCreateEvent: unsupported('Events (use SQL Server Agent jobs)'),
-  buildSaveUser: unsupported('User management'),
-  buildPrivilegeChanges: unsupported('Privilege management'),
 };

@@ -13,7 +13,12 @@ export type TabKind =
   | 'jobs'
   | 'backups'
   | 'models'
-  | 'model';
+  | 'model'
+  | 'monitor'
+  | 'automations'
+  | 'charts'
+  | 'chart'
+  | 'dashboard';
 
 export interface WorkspaceTab {
   id: string;

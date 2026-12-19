@@ -16,6 +16,13 @@ describe('classifyStatement', () => {
     expect(classifyStatement('select 1').kind).toBe('select');
     expect(classifyStatement('/* hi */ SHOW TABLES', 'mysql').kind).toBe('select');
     expect(classifyStatement('insert into t values (1)').kind).toBe('write');
+    expect(
+      classifyStatement('with x as (delete from t returning id) select * from x', 'postgres').kind,
+    ).toBe('write');
+    expect(classifyStatement('with x as (select 1) select * from x', 'postgres').kind).toBe(
+      'select',
+    );
+    expect(classifyStatement('select * into t2 from t', 'postgres').kind).toBe('write');
     expect(classifyStatement('create table t (id int)').kind).toBe('ddl');
     expect(classifyStatement('begin').kind).toBe('transaction');
     expect(classifyStatement('with x as (select 1) select * from x').kind).toBe('select');

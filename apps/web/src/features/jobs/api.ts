@@ -40,6 +40,9 @@ export function useJobUpdates(): void {
         qc.setQueryData<JobDetail>(jobKeys.one(job.id), (d) => (d ? { ...d, ...job } : d));
         // The log is only in the detail: refetch it while running (throttled by the server).
         if (isJobFinished(job.status)) void qc.invalidateQueries({ queryKey: jobKeys.one(job.id) });
+        // Last result, next run and run history of automations.
+        if (job.kind === 'automation' && (isJobFinished(job.status) || job.status === 'queued'))
+          void qc.invalidateQueries({ queryKey: ['automations'] });
       }),
     [qc],
   );

@@ -22,7 +22,8 @@ export type WizardRequest =
   | (EndpointInit & { kind: 'backup'; profile?: JobProfile })
   | { kind: 'restore'; backupId?: string; profile?: JobProfile }
   | (EndpointInit & { kind: 'reverseModel' })
-  | (EndpointInit & { kind: 'modelSync'; modelId?: string; engine?: Engine; profile?: JobProfile });
+  | (EndpointInit & { kind: 'modelSync'; modelId?: string; engine?: Engine; profile?: JobProfile })
+  | (EndpointInit & { kind: 'generate'; tables?: string[]; profile?: JobProfile });
 
 interface JobsUi {
   wizard: WizardRequest | null;

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  Activity,
   Copy,
   Database,
   FileCode2,
@@ -35,6 +36,7 @@ import type {
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataMenuItems } from '@/features/jobs/NavigatorItems';
+import { openMonitor } from '@/features/monitor/actions';
 import { EngineBadge } from '@/components/EngineBadge';
 import { ApiRequestError } from '@/lib/api';
 import { useNavigator } from '@/stores/navigator';
@@ -204,6 +206,11 @@ export function ConnectionNode({
                 }
               >
                 <SquarePen /> {t('navigator.newQuery')}
+              </ContextMenuItem>
+            )}
+            {(caps?.processList || caps?.serverVariables) && (
+              <ContextMenuItem onSelect={() => openMonitor(conn.id, conn.name)}>
+                <Activity /> {t('monitor.menu')}
               </ContextMenuItem>
             )}
             <ContextMenuSeparator />

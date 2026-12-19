@@ -14,6 +14,8 @@ import {
   Play,
   Square,
   Trash2,
+  Sparkles,
+  CalendarClock,
 } from 'lucide-react';
 import { isJobFinished, type JobKind, type JobProfile } from '@dbstudio/shared';
 import { Button } from '@/components/ui/button';
@@ -35,6 +37,8 @@ const KIND_ICON: Record<JobKind, typeof FileDown> = {
   backup: DatabaseBackup,
   restore: ArchiveRestore,
   modelSync: Network,
+  generate: Sparkles,
+  automation: CalendarClock,
 };
 
 /** Background jobs with live progress and logs, and the saved wizard profiles. */
@@ -157,7 +161,8 @@ function Profiles() {
       <h3 className="px-3 pb-1 pt-2 text-xs font-semibold">{t('jobs.profiles')}</h3>
       <ul aria-label={t('jobs.profiles')}>
         {profiles.data.map((p) => {
-          const Icon = KIND_ICON[p.kind];
+          const { kind } = p;
+          const Icon = KIND_ICON[kind];
           return (
             <li
               key={p.id}
@@ -178,7 +183,7 @@ function Profiles() {
                 size="icon-sm"
                 variant="ghost"
                 aria-label={t('jobs.editProfile', { name: p.name })}
-                onClick={() => openWizard({ kind: p.kind, profile: p })}
+                onClick={() => kind !== 'automation' && openWizard({ kind, profile: p })}
               >
                 <Pencil />
               </Button>

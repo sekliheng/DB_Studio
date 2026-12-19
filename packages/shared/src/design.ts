@@ -119,6 +119,15 @@ export interface UserDef {
   maxUpdatesPerHour?: number;
   maxConnectionsPerHour?: number;
   maxUserConnections?: number;
+  // SQL Server logins (locked = disabled, memberOf = server roles)
+  defaultDatabase?: string;
+  /** The login's user and roles in each database it can open. */
+  databaseUsers?: { database: string; user?: string; roles: string[] }[];
+  // Oracle users
+  defaultTablespace?: string;
+  /** Quota on the default tablespace: 100M, UNLIMITED. */
+  quota?: string;
+  profile?: string;
 }
 
 export type PrivilegeLevel =
@@ -315,6 +324,10 @@ export const sequenceDefSchema: z.ZodType<SequenceDef> = z.object({
   comment: opt(z.string().max(10_000)),
 });
 
+const databaseUsersSchema = z
+  .array(z.object({ database: str.min(1), user: opt(str), roles: z.array(str).max(1000) }))
+  .max(1000);
+
 export const userDefSchema: z.ZodType<UserDef> = z.object({
   name: str.min(1),
   host: opt(str),
@@ -335,6 +348,11 @@ export const userDefSchema: z.ZodType<UserDef> = z.object({
   maxUpdatesPerHour: opt(z.number().int().min(0)),
   maxConnectionsPerHour: opt(z.number().int().min(0)),
   maxUserConnections: opt(z.number().int().min(0)),
+  defaultDatabase: opt(str),
+  databaseUsers: opt(databaseUsersSchema),
+  defaultTablespace: opt(str),
+  quota: opt(z.string().max(20)),
+  profile: opt(str),
 });
 
 export const privilegeGrantSchema: z.ZodType<PrivilegeGrant> = z.object({
@@ -413,7 +431,7 @@ export const designActionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('saveUser'), user: userDefSchema, before: opt(userDefSchema) }),
   z.object({
     kind: z.literal('privileges'),
-    user: userKey,
+    user: userKey.extend({ databaseUsers: opt(databaseUsersSchema) }),
     before: z.array(privilegeGrantSchema).max(100_000),
     after: z.array(privilegeGrantSchema).max(100_000),
   }),

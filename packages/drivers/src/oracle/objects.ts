@@ -111,11 +111,6 @@ const unsupported = (what: string) => () => {
   throw new NotSupportedError(what, 'Oracle');
 };
 
-export const oracleUnsupported: Pick<
-  DdlGenerator,
-  'buildCreateEvent' | 'buildSaveUser' | 'buildPrivilegeChanges'
-> = {
+export const oracleUnsupported: Pick<DdlGenerator, 'buildCreateEvent'> = {
   buildCreateEvent: unsupported('Events (use DBMS_SCHEDULER jobs)'),
-  buildSaveUser: unsupported('User management'),
-  buildPrivilegeChanges: unsupported('Privilege management'),
 };

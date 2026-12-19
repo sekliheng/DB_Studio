@@ -52,4 +52,31 @@ test.describe.serial('Oracle', () => {
     await expect(grid.getByRole('columnheader', { name: /ORDER_DATE/ })).toBeVisible();
     await expect(grid.getByRole('gridcell').first()).toBeVisible();
   });
+
+  test('creates a user and drops it', async ({ page }) => {
+    await expand(page, 'Local Oracle');
+    await treeNode(page, 'Users').click({ button: 'right', position: { x: 40, y: 8 } });
+    await page.getByRole('menuitem', { name: 'New User' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('DBS_E2E_USER');
+    await page.getByLabel('Password', { exact: true }).fill('E2e_secret_1');
+    await page.getByRole('button', { name: 'Save' }).click();
+    const preview = page.getByRole('dialog');
+    await expect(preview.getByTestId('sql-preview')).toContainText('CREATE USER "DBS_E2E_USER"');
+    await expect(preview).not.toContainText('E2e_secret_1');
+    await preview.getByRole('button', { name: 'Execute' }).click();
+    await expect(preview).toBeHidden();
+
+    await treeNode(page, 'Users').getByRole('button', { name: 'Expand' }).click();
+    // The new user is a schema too, listed above the Users group.
+    // A schema can be expanded, a user cannot.
+    const user = page
+      .getByRole('treeitem')
+      .filter({ has: page.getByText('DBS_E2E_USER', { exact: true }) })
+      .filter({ hasNot: page.getByRole('button', { name: /Expand|Collapse/ }) });
+    await user.click({ button: 'right', position: { x: 60, y: 8 } });
+    await page.getByRole('menuitem', { name: /^Drop/ }).click();
+    await expect(preview).toContainText('DROP USER "DBS_E2E_USER"');
+    await preview.getByRole('button', { name: 'Execute' }).click();
+    await expect(treeNode(page, 'DBS_E2E_USER')).toHaveCount(0);
+  });
 });

@@ -83,6 +83,14 @@ export async function oracleListObjects(
   type: ObjectType,
 ): Promise<ObjectSummary[]> {
   const base = path.schema ? { schema: path.schema } : {};
+  if (type === 'user' || type === 'role') {
+    const rows = await s.rows<{ NAME: string }>(
+      type === 'user'
+        ? `SELECT username AS name FROM all_users WHERE oracle_maintained = 'N' ORDER BY 1`
+        : `SELECT role AS name FROM dba_roles WHERE oracle_maintained = 'N' ORDER BY 1`,
+    );
+    return rows.map((r) => ({ type, name: r.NAME }));
+  }
   if (type === 'table') {
     const rows = await s.rows<Record<string, unknown>>(
       // num_rows comes from optimizer statistics (exact counts are on demand in the grid).

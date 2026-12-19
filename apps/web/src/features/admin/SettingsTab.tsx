@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/form';
 import { ErrorBox } from '@/components/ErrorBox';
 import { toast } from '@/lib/toast';
 import { api } from '@/lib/api';
+import { SmtpSection } from './SmtpSettings';
 
 const POLICY_KEY = ['admin', 'network-policy'];
 
@@ -31,6 +32,7 @@ export function SettingsTab() {
       </div>
       <ErrorBox error={policy.error} />
       {policy.data && <PolicyEditor initial={policy.data} />}
+      <SmtpSection />
     </div>
   );
 }

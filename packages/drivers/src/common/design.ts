@@ -1,5 +1,6 @@
 import type { DesignAction, DesignResult } from '@dbstudio/shared';
 import { diffTables, isDestructiveDelta } from './table-diff.js';
+import { diffPrivileges } from './privileges.js';
 import type { DatabaseDriver } from '../types.js';
 
 type Plan = Omit<DesignResult, 'executed' | 'durationMs'>;
@@ -92,14 +93,20 @@ export function buildDesign(driver: DatabaseDriver, action: DesignAction, databa
     case 'saveUser':
       return {
         statements: driver.buildSaveUser(action.user, action.before),
-        destructive: false,
+        // Taking a login out of a database drops its user there.
+        destructive: Boolean(
+          action.before?.databaseUsers?.some(
+            (m) => !action.user.databaseUsers?.some((n) => n.database === m.database),
+          ),
+        ),
         warnings,
       };
     case 'privileges': {
+      const delta = diffPrivileges(action.before, action.after);
       const statements = driver.buildPrivilegeChanges(action.user, action.before, action.after);
       return {
         statements,
-        destructive: statements.some((s) => s.startsWith('REVOKE')),
+        destructive: Boolean(delta.revoke.length || delta.revokeGrantOption.length),
         warnings,
       };
     }

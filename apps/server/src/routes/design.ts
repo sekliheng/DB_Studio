@@ -41,9 +41,11 @@ const MASK = "'********'";
 function passwordMasker(action: DesignAction): (sql: string) => string {
   const pw = action.kind === 'saveUser' ? action.user.password : undefined;
   if (!pw) return (sql) => sql;
-  const forms = [pw.replace(/\\/g, '\\\\').replace(/'/g, "''"), pw.replace(/'/g, "''")].map(
-    (f) => `'${f}'`,
-  );
+  const forms = [
+    `'${pw.replace(/\\/g, '\\\\').replace(/'/g, "''")}'`,
+    `'${pw.replace(/'/g, "''")}'`,
+    `"${pw}"`, // Oracle: IDENTIFIED BY "…"
+  ];
   return (sql) => forms.reduce((s, f) => s.split(f).join(MASK), sql);
 }
 

@@ -1,4 +1,5 @@
 import { modelSyncSpecSchema } from './model.js';
+import { generateSpecSchema } from './generate.js';
 import { z } from 'zod';
 import type { ApiError } from './errors.js';
 import { columnDefSchema } from './design.js';
@@ -22,6 +23,10 @@ const name = z.string().min(1).max(256);
 const optName = z.string().max(256).optional();
 const id = z.uuid();
 
+/** A run of a saved automation (started by the scheduler or Run now). */
+export const automationRunSpecSchema = z.object({ automationId: z.uuid() });
+export type AutomationRunSpec = z.infer<typeof automationRunSpecSchema>;
+
 export const JOB_KINDS = [
   'export',
   'import',
@@ -31,6 +36,8 @@ export const JOB_KINDS = [
   'backup',
   'restore',
   'modelSync',
+  'generate',
+  'automation',
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
@@ -318,6 +325,8 @@ export const jobSpecSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('backup'), spec: backupSpecSchema }),
   z.object({ kind: z.literal('restore'), spec: restoreSpecSchema }),
   z.object({ kind: z.literal('modelSync'), spec: modelSyncSpecSchema }),
+  z.object({ kind: z.literal('generate'), spec: generateSpecSchema }),
+  z.object({ kind: z.literal('automation'), spec: automationRunSpecSchema }),
 ]);
 export type JobSpec = z.infer<typeof jobSpecSchema>;
 

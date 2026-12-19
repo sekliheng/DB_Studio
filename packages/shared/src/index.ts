@@ -13,3 +13,7 @@ export * from './sync.js';
 export * from './jobs.js';
 export * from './model.js';
 export * from './builder.js';
+export * from './monitor.js';
+export * from './generate.js';
+export * from './automation.js';
+export * from './charts.js';

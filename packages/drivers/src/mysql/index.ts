@@ -1,3 +1,4 @@
+import { mysqlMonitor } from './monitor.js';
 import { mysqlDataSql } from './dml.js';
 import { mysqlListColumns } from './columns.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
@@ -49,8 +50,20 @@ function caps(flavor: MysqlFlavor): DriverCapabilities {
     maintenance: ['analyze', 'optimize', 'check', 'repair'],
     processList: true,
     killProcess: true,
+    killQuery: true,
     serverVariables: true,
+    editVariables: true,
+    serverStatus: true,
     userManagement: true,
+    userFields: [
+      'host',
+      'locked',
+      'passwordExpired',
+      'maxQueriesPerHour',
+      'maxUpdatesPerHour',
+      'maxConnectionsPerHour',
+      'maxUserConnections',
+    ],
     columnReorder: true,
     fullJoin: false,
     dataTypes: flavor === 'mariadb' ? MARIADB_TYPES : MYSQL_TYPES,
@@ -69,6 +82,7 @@ export function createMysqlDriver(flavor: MysqlFlavor = 'mysql'): DatabaseDriver
     ...mysqlDataSql,
     engine: flavor,
     capabilities: caps(flavor),
+    monitor: mysqlMonitor(asMysql),
     connect: (config) => openMysqlSession(config, flavor),
     getServerInfo: (s) => mysqlServerInfo(asMysql(s)),
     listDatabases: (s) => mysqlListDatabases(asMysql(s)),

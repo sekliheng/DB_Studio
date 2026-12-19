@@ -1,3 +1,4 @@
+import { sqliteMonitor } from './monitor.js';
 import { SQLITE_TYPES } from '../common/data-types.js';
 import { NotSupportedError } from '../common/errors.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
@@ -35,8 +36,12 @@ const capabilities: DriverCapabilities = {
   maintenance: ['analyze', 'vacuum', 'reindex'],
   processList: false,
   killProcess: false,
-  serverVariables: false,
+  killQuery: false,
+  serverVariables: true,
+  editVariables: false,
+  serverStatus: false,
   userManagement: false,
+  userFields: [],
   // Column order changes go through a table rebuild.
   columnReorder: true,
   fullJoin: true,
@@ -56,6 +61,7 @@ export function createSqliteDriver(): DatabaseDriver {
     ...sqliteUnsupported,
     engine: 'sqlite',
     capabilities,
+    monitor: sqliteMonitor(asSqlite),
     connect: (config) => openSqliteSession(config),
     getServerInfo: (s) => sqliteServerInfo(asSqlite(s)),
     listDatabases: (s) => sqliteListDatabases(asSqlite(s)),

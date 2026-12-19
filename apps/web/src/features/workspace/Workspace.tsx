@@ -21,6 +21,15 @@ const ModelsTab = lazy(() =>
   import('@/features/models/ModelsTab').then((m) => ({ default: m.ModelsTab })),
 );
 const ModelTab = lazy(() => import('@/features/models/ModelTab'));
+const AutomationsTab = lazy(() =>
+  import('@/features/automation/AutomationsTab').then((m) => ({ default: m.AutomationsTab })),
+);
+const ChartsTab = lazy(() =>
+  import('@/features/charts/ChartsTab').then((m) => ({ default: m.ChartsTab })),
+);
+const ChartTab = lazy(() => import('@/features/charts/ChartTab'));
+const DashboardTab = lazy(() => import('@/features/charts/DashboardTab'));
+const MonitorTab = lazy(() => import('@/features/monitor/MonitorTab'));
 
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
@@ -34,6 +43,11 @@ const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element
   backups: () => <BackupsTab />,
   models: () => <ModelsTab />,
   model: ({ tab }) => <ModelTab tab={tab} />,
+  monitor: ({ tab }) => <MonitorTab tab={tab} />,
+  automations: () => <AutomationsTab />,
+  charts: () => <ChartsTab />,
+  chart: ({ tab }) => <ChartTab tab={tab} />,
+  dashboard: ({ tab }) => <DashboardTab tab={tab} />,
 };
 
 export function Workspace() {

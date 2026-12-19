@@ -1,4 +1,4 @@
-import { NotSupportedError } from '../common/errors.js';
+import { mssqlMonitor } from './monitor.js';
 import { MSSQL_TYPES } from '../common/data-types.js';
 import type { DatabaseDriver, DriverCapabilities, DriverSession } from '../types.js';
 import { mssqlDdl } from './ddl.js';
@@ -19,6 +19,13 @@ import {
   mssqlSaveSequence,
   mssqlUnsupported,
 } from './objects.js';
+import {
+  MSSQL_PRIVILEGES,
+  mssqlGetUser,
+  mssqlListPrivileges,
+  mssqlPrivilegeChanges,
+  mssqlSaveUser,
+} from './users.js';
 import { MssqlSession, openMssqlSession } from './session.js';
 
 const capabilities: DriverCapabilities = {
@@ -37,7 +44,7 @@ const capabilities: DriverCapabilities = {
     'index',
     'synonym',
   ],
-  serverObjectTypes: [],
+  serverObjectTypes: ['user'],
   transactions: true,
   transactionalDdl: true,
   explain: true,
@@ -47,10 +54,14 @@ const capabilities: DriverCapabilities = {
   identifierQuote: ['[', ']'],
   paramStyle: 'named',
   maintenance: [],
-  processList: false,
-  killProcess: false,
-  serverVariables: false,
-  userManagement: false,
+  processList: true,
+  killProcess: true,
+  killQuery: false,
+  serverVariables: true,
+  editVariables: true,
+  serverStatus: true,
+  userManagement: true,
+  userFields: ['locked', 'defaultDatabase', 'memberOf', 'databaseUsers'],
   columnReorder: false,
   fullJoin: true,
   dataTypes: MSSQL_TYPES,
@@ -69,6 +80,7 @@ export function createMssqlDriver(): DatabaseDriver {
     ...mssqlUnsupported,
     engine: 'mssql',
     capabilities,
+    monitor: mssqlMonitor(asMssql),
     connect: (config) => openMssqlSession(config),
     getServerInfo: (s) => mssqlServerInfo(asMssql(s)),
     listDatabases: (s) => mssqlListDatabases(asMssql(s)),
@@ -81,14 +93,12 @@ export function createMssqlDriver(): DatabaseDriver {
     buildCreateRoutine: mssqlCreateRoutine,
     buildCreateTrigger: mssqlCreateTrigger,
     buildSaveSequence: mssqlSaveSequence,
-    privileges: {},
+    privileges: MSSQL_PRIVILEGES,
     getDefinition: (s, ref) => mssqlDefinition(asMssql(s), ref),
-    getUser: async () => {
-      throw new NotSupportedError('User management', 'SQL Server');
-    },
-    listPrivileges: async () => {
-      throw new NotSupportedError('Privilege management', 'SQL Server');
-    },
+    getUser: (s, key) => mssqlGetUser(asMssql(s), key),
+    listPrivileges: (s, key) => mssqlListPrivileges(asMssql(s), key),
+    buildSaveUser: mssqlSaveUser,
+    buildPrivilegeChanges: mssqlPrivilegeChanges,
   };
 }
 

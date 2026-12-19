@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Activity,
+  BarChart3,
+  CalendarClock,
+  LayoutDashboard,
   FileCode2,
   FolderOpen,
   Home,
@@ -31,6 +35,11 @@ const ICONS: Record<TabKind, typeof Home> = {
   backups: DatabaseBackup,
   models: Network,
   model: Network,
+  monitor: Activity,
+  automations: CalendarClock,
+  charts: BarChart3,
+  chart: BarChart3,
+  dashboard: LayoutDashboard,
 };
 
 export function TabBar() {

@@ -322,8 +322,7 @@ each driver has an integration suite against its Docker database (metadata, DDL 
 streaming, cancel, transactions, explain, DML generation), and each engine has a browser smoke test
 (connect, browse, query, edit a row, design a table). SQL Server and Oracle tests skip when their
 containers are not running; `IT_REQUIRE_HEAVY=1` makes the integration suites fail instead.
-User and privilege management for SQL Server and Oracle is deferred (hidden through
-`capabilities.userManagement`) to the Phase 9 server-tools work.
+User and privilege management for SQL Server and Oracle was deferred to Phase 9 (D56).
 
 ### D43: Import, export and transfer jobs run inside the server process (Phase 6)
 
@@ -468,3 +467,44 @@ right-hand sides and free expressions are SQL as typed. SQL → builder (`parseS
 sql-tools) accepts only what the builder can show — one FROM list with equality joins, `left op
 right` conditions, aggregates over columns, GROUP BY, ORDER BY, LIMIT/TOP/FETCH FIRST — and
 refuses the rest (subqueries in FROM, UNION, CTEs, BETWEEN, OFFSET) instead of guessing.
+
+### D53: Automations run in the server, not the BullMQ worker
+
+The scheduler is a timer in the API server (`SCHEDULER_TICK_MS`, 0 turns it off) and each run is an
+ordinary job of kind `automation`. This reuses the job service, its history and live progress, and
+works in the desktop app, which has no Redis. Due rows are claimed by compare-and-set on
+`next_run_at`, so two servers on one app database do not start the same run twice. A run missed while
+the server was down starts once at the next tick, not once per missed time. Nobody is there to
+confirm a scheduled run, so destructive or production steps are confirmed when the automation is
+saved; a risky step that was never confirmed fails instead of running. A failed notification is
+recorded on the automation and does not fail the run.
+
+### D54: The data generator plans from metadata and can be repeated
+
+The plan orders tables so that referenced tables are filled first and suggests a generator per column
+from its name, type and foreign keys. Unique columns load the values already in the table, so a
+second run with the same seed does not collide. References to tables filled in the same run show as
+`‹table.column›` in the sample because those rows do not exist yet.
+
+### D55: Server monitor is an optional part of the driver
+
+`DatabaseDriver.monitor` lists processes, variables and counters and builds the statements that end a
+session or change a variable; capabilities say which parts exist. Kills and variable changes go
+through SQL preview. Rates are computed in the browser from counter differences between samples.
+
+### D56: SQL Server logins and Oracle users
+
+Drivers declare the account fields they have (`capabilities.userFields`), and the user designer shows
+those instead of testing for engine names. On SQL Server the designer edits a login plus its user and
+roles in each database. Statements for another database run through `[db].sys.sp_executesql`, so the
+session never changes database. Oracle cannot revoke one column's privilege or only a grant option,
+so the driver revokes the privilege on the object and grants again what is left. Password masking in
+previews, history and errors also covers Oracle's double-quoted passwords.
+
+### D57: Charts are one read-only SELECT
+
+A chart stores one SELECT, checked with the shared statement classifier, so charts and dashboards
+can never change data. Data is capped at 10,000 rows and 60 seconds; a truncated chart says so.
+Dashboard filters fill `:name` parameters as literals rendered by the driver; an empty filter is NULL,
+so a query opts in with `:region IS NULL OR region = :region`. Series colours come in a fixed order
+checked for colour-blind separation in light and dark themes, and every chart can be read as a table.

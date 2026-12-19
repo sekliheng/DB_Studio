@@ -444,4 +444,84 @@ describe.skipIf(!up)('SQL Server (integration)', () => {
     );
     expect((await s.query('SELECT COUNT(*) FROM dbo.it_items')).rows).toEqual([[2]]);
   });
+
+  it('manages a login, its database user and privileges', async () => {
+    const name = 'dbs_it_login';
+    const drop = async () => {
+      await s
+        .query(`EXEC [shop].sys.sp_executesql N'DROP USER IF EXISTS [${name}]'`)
+        .catch(() => undefined);
+      for (const q of driver.buildDrop({ type: 'user', name }, { ifExists: true }))
+        await s.query(q);
+    };
+    await drop();
+    try {
+      await design({
+        kind: 'saveUser',
+        user: {
+          name,
+          password: "It's_a_pw1!",
+          defaultDatabase: 'shop',
+          databaseUsers: [{ database: 'shop', roles: ['db_datareader'] }],
+        },
+      });
+      const list = await driver.listObjects(s, {}, 'user');
+      expect(list.map((u) => u.name)).toContain(name);
+      const got = await driver.getUser(s, { name });
+      expect(got).toEqual({
+        name,
+        locked: false,
+        defaultDatabase: 'shop',
+        memberOf: [],
+        databaseUsers: [{ database: 'shop', user: name, roles: ['db_datareader'] }],
+      });
+
+      const before = await driver.listPrivileges(s, { name });
+      const on = { ...path, object: 'products', grantOption: false };
+      const after = [
+        ...before,
+        { level: 'table' as const, ...on, privilege: 'INSERT' },
+        { level: 'table' as const, ...on, privilege: 'SELECT', grantOption: true },
+        { level: 'column' as const, ...on, column: 'price', privilege: 'UPDATE' },
+        {
+          level: 'schema' as const,
+          database: 'shop',
+          schema: 'sales',
+          privilege: 'EXECUTE',
+          grantOption: false,
+        },
+      ];
+      await design({ kind: 'privileges', user: got, before, after });
+      const granted = await driver.listPrivileges(s, { name });
+      for (const g of after) expect(granted).toContainEqual(g);
+      expect(granted).toHaveLength(after.length);
+
+      // Losing a grant option, and losing a column grant.
+      const fewer = granted
+        .filter((g) => g.level !== 'column')
+        .map((g) => ({ ...g, grantOption: false }));
+      const plan = await design({ kind: 'privileges', user: got, before: granted, after: fewer });
+      expect(plan.destructive).toBe(true);
+      const left = await driver.listPrivileges(s, { name });
+      expect(left).toHaveLength(fewer.length);
+      for (const g of fewer) expect(left).toContainEqual(g);
+
+      // Rename and disable; the database user keeps its own name.
+      const renamed = { ...got, name: `${name}2`, locked: true };
+      await design({ kind: 'saveUser', user: renamed, before: got });
+      const again = await driver.getUser(s, { name: renamed.name });
+      expect(again.locked).toBe(true);
+      expect(again.databaseUsers).toEqual(got.databaseUsers);
+      const out = await design({
+        kind: 'saveUser',
+        user: { ...again, name, databaseUsers: [] },
+        before: again,
+      });
+      expect(out.destructive).toBe(true);
+      expect((await driver.getUser(s, { name })).databaseUsers).toEqual([]);
+      expect(await driver.getDDL(s, { type: 'user', name })).toContain(`CREATE LOGIN [${name}]`);
+    } finally {
+      await drop();
+    }
+  });
 });

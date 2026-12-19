@@ -1,5 +1,6 @@
 import { modelSyncSpecSchema } from './model.js';
 import { generateSpecSchema } from './generate.js';
+import { mongoExportSpecSchema, mongoImportSpecSchema } from './nosql.js';
 import { z } from 'zod';
 import type { ApiError } from './errors.js';
 import { columnDefSchema } from './design.js';
@@ -38,6 +39,8 @@ export const JOB_KINDS = [
   'modelSync',
   'generate',
   'automation',
+  'mongoExport',
+  'mongoImport',
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
@@ -327,6 +330,8 @@ export const jobSpecSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('modelSync'), spec: modelSyncSpecSchema }),
   z.object({ kind: z.literal('generate'), spec: generateSpecSchema }),
   z.object({ kind: z.literal('automation'), spec: automationRunSpecSchema }),
+  z.object({ kind: z.literal('mongoExport'), spec: mongoExportSpecSchema }),
+  z.object({ kind: z.literal('mongoImport'), spec: mongoImportSpecSchema }),
 ]);
 export type JobSpec = z.infer<typeof jobSpecSchema>;
 

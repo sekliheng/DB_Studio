@@ -17,3 +17,5 @@ export * from './monitor.js';
 export * from './generate.js';
 export * from './automation.js';
 export * from './charts.js';
+export * from './mongo-text.js';
+export * from './nosql.js';

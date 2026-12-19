@@ -31,6 +31,19 @@ import type {
   ProcessInfo,
   ServerStatus,
   ServerVariable,
+  MongoAggregate,
+  MongoAnalysis,
+  MongoChange,
+  MongoDocs,
+  MongoFind,
+  MongoIndex,
+  MongoRef,
+  RedisChange,
+  RedisGet,
+  RedisKeyValue,
+  RedisReply,
+  RedisScan,
+  RedisScanResult,
 } from '@dbstudio/shared';
 import type { SelectInput, SelectPageInput } from './common/dml.js';
 
@@ -277,6 +290,10 @@ export interface DatabaseDriver extends DdlGenerator, DataSqlGenerator {
   alterTableWarnings?(diff: TableDiff): string[];
   /** Server monitor; present when `capabilities.processList` or `serverVariables` is set. */
   monitor?: ServerMonitor;
+  /** MongoDB operations (`capabilities.kind` 'document'). */
+  mongo?: MongoOps;
+  /** Redis operations (`capabilities.kind` 'keyValue'). */
+  redis?: RedisOps;
 }
 
 /** Process list, variables and status counters (server monitor). */
@@ -288,4 +305,46 @@ export interface ServerMonitor {
   /** Statements that change a variable server-wide. Throws on a malformed name. */
   buildSetVariable(name: string, value: string): string[];
   getStatus(session: DriverSession): Promise<ServerStatus>;
+  /** Runs a built statement on engines whose sessions have no SQL `query`. */
+  run?(session: DriverSession, statement: string): Promise<void>;
+}
+
+export interface MongoOps {
+  /** The shell command a find or aggregation amounts to (history, audit log). */
+  queryText(q: MongoFind | MongoAggregate): string;
+  find(s: DriverSession, q: MongoFind): Promise<MongoDocs>;
+  count(
+    s: DriverSession,
+    q: Pick<MongoFind, 'database' | 'collection' | 'filter'>,
+  ): Promise<number>;
+  aggregate(s: DriverSession, q: MongoAggregate): Promise<MongoDocs>;
+  /** Whether a pipeline writes ($out, $merge). */
+  pipelineWrites(pipeline: Record<string, unknown>[]): boolean;
+  listIndexes(s: DriverSession, ref: MongoRef): Promise<MongoIndex[]>;
+  analyze(s: DriverSession, ref: MongoRef, sample: number): Promise<MongoAnalysis>;
+  /** Streams documents as Extended JSON. */
+  documents(
+    s: DriverSession,
+    q: Pick<MongoFind, 'database' | 'collection' | 'filter' | 'sort'>,
+  ): AsyncIterable<Record<string, unknown>>;
+  insertBatch(
+    s: DriverSession,
+    ref: MongoRef,
+    docs: Record<string, unknown>[],
+  ): Promise<{ inserted: number; errors: string[] }>;
+  /** The change as shell statements, for the preview. */
+  buildChange(change: MongoChange): string[];
+  applyChange(s: DriverSession, change: MongoChange): Promise<number>;
+}
+
+export interface RedisOps {
+  /** The command with passwords replaced, for the history. */
+  redact(command: string): string;
+  scan(s: DriverSession, q: RedisScan): Promise<RedisScanResult>;
+  get(s: DriverSession, q: RedisGet): Promise<RedisKeyValue>;
+  buildChange(change: RedisChange): string[];
+  applyChange(s: DriverSession, change: RedisChange): Promise<void>;
+  /** What a console line would do. Throws on a malformed or unavailable command. */
+  inspect(s: DriverSession, line: string): Promise<{ write: boolean; destructive: boolean }>;
+  command(s: DriverSession, line: string): Promise<RedisReply>;
 }

@@ -43,6 +43,19 @@ export const TEST_DBS = {
     password: 'shop_pw',
     database: 'FREEPDB1',
   },
+  mongodb: {
+    engine: 'mongodb',
+    host: process.env.IT_MONGO_HOST ?? '127.0.0.1',
+    port: Number(process.env.IT_MONGO_PORT ?? 27018),
+    user: 'dbstudio',
+    password: 'dbstudio_pw',
+    database: 'shop',
+  },
+  redis: {
+    engine: 'redis',
+    host: process.env.IT_REDIS_HOST ?? '127.0.0.1',
+    port: Number(process.env.IT_REDIS_PORT ?? 16379),
+  },
 } satisfies Record<string, ConnectionConfig>;
 
 /**

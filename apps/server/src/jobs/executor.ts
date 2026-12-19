@@ -11,6 +11,8 @@ import type {
   ModelSyncSpec,
   GenerateSpec,
   AutomationRunSpec,
+  MongoExportSpec,
+  MongoImportSpec,
   StructureSyncSpec,
   ImportSpec,
   JobItem,
@@ -22,6 +24,7 @@ import type {
 import type { AppDb } from '../db/client.js';
 import type { ConnectionService } from '../services/connections.js';
 import type { FileStore } from '../services/files.js';
+import { mongoExportExecutor, mongoImportExecutor } from './mongo.js';
 import { exportExecutor } from './export.js';
 import { importExecutor } from './import.js';
 import { transferExecutor } from './transfer.js';
@@ -80,6 +83,8 @@ export const EXECUTORS: {
   modelSync: Executor<ModelSyncSpec>;
   generate: Executor<GenerateSpec>;
   automation: Executor<AutomationRunSpec>;
+  mongoExport: Executor<MongoExportSpec>;
+  mongoImport: Executor<MongoImportSpec>;
 } = {
   export: exportExecutor,
   import: importExecutor,
@@ -91,4 +96,6 @@ export const EXECUTORS: {
   modelSync: modelSyncExecutor,
   generate: generateExecutor,
   automation: automationExecutor,
+  mongoExport: mongoExportExecutor,
+  mongoImport: mongoImportExecutor,
 };

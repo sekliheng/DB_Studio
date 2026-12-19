@@ -29,6 +29,7 @@ import { jobRoutes } from './routes/jobs.js';
 import { syncRoutes } from './routes/sync.js';
 import { modelRoutes } from './routes/models.js';
 import { monitorRoutes } from './routes/monitor.js';
+import { nosqlRoutes } from './routes/nosql.js';
 import { generateRoutes } from './routes/generate.js';
 import { wsRoutes } from './ws/index.js';
 import { connectionRoutes } from './routes/connections.js';
@@ -182,6 +183,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(dataRoutes);
       await api.register(designRoutes);
       await api.register(monitorRoutes);
+      await api.register(nosqlRoutes);
       await api.register(generateRoutes);
       await api.register(automationRoutes);
       await api.register(chartRoutes);

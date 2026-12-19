@@ -21,6 +21,8 @@
   "dependencies": {
     "@dbstudio/shared": "workspace:*",
     "@dbstudio/sql-tools": "workspace:*",
+    "ioredis": "^6.2.0",
+    "mongodb": "^7.10.1",
     "mssql": "^12.8.9",
     "mysql2": "^3.27.0",
     "oracledb": "^26.1.0",

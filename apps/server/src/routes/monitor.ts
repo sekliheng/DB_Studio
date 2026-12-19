@@ -3,16 +3,16 @@ import { z } from 'zod';
 import type { DatabaseDriver, ServerMonitor } from '@dbstudio/drivers';
 import {
   ERROR_CODES,
-  hasRole,
   killProcessSchema,
   setVariableSchema,
   type ProcessInfo,
   type ServerStatus,
   type ServerVariable,
 } from '@dbstudio/shared';
-import { queryHistory, type ConnectionRow, type UserRow } from '../db/schema.js';
+import type { ConnectionRow, UserRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';
+import { assertMayChange, recordHistory } from '../services/changes.js';
 
 const idParams = z.object({ id: z.uuid() });
 /** Monitor reads use their own session so a busy browsing session does not stall the charts. */
@@ -38,35 +38,27 @@ export const monitorRoutes: FastifyPluginAsyncZod = async (app) => {
     return app.pool.run(user.id, conn.id, SESSION, async (s, d) => {
       const statements = build(d.monitor!);
       if (!opts.execute) return { statements, executed: false };
-      if (!hasRole(user.role, 'developer'))
-        throw new HttpError(403, ERROR_CODES.FORBIDDEN, 'Viewers cannot change the server');
-      if (conn.readOnly)
-        throw new HttpError(403, ERROR_CODES.READ_ONLY, 'This connection is read-only.');
-      if ((opts.alwaysConfirm || conn.isProduction) && !opts.confirm)
-        throw new HttpError(
-          409,
-          ERROR_CODES.CONFIRMATION_REQUIRED,
-          `${opts.what} must be confirmed.`,
-        );
+      assertMayChange(user, conn, {
+        confirm: opts.confirm,
+        destructive: opts.alwaysConfirm,
+        what: opts.what,
+      });
       let error: string | null = null;
       const started = performance.now();
       try {
-        for (const sql of statements) await s.query(sql);
+        for (const sql of statements)
+          await (d.monitor!.run ? d.monitor!.run(s, sql) : s.query(sql));
       } catch (err) {
         error = err instanceof Error ? err.message : String(err);
         throw err;
       } finally {
-        await app.db
-          .insert(queryHistory)
-          .values({
-            userId: user.id,
-            connectionId: conn.id,
-            sql: statements.map((x) => `${x};`).join('\n'),
-            status: error ? 'error' : 'ok',
-            durationMs: Math.round(performance.now() - started),
-            error,
-          })
-          .catch(() => undefined);
+        await recordHistory(app, {
+          userId: user.id,
+          connectionId: conn.id,
+          sql: statements.map((x) => `${x};`).join('\n'),
+          durationMs: performance.now() - started,
+          error,
+        });
       }
       return { statements, executed: true };
     });

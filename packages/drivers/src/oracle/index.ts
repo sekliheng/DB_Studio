@@ -54,6 +54,7 @@ const capabilities: DriverCapabilities = {
   serverVariables: false,
   userManagement: false,
   columnReorder: false,
+  fullJoin: true,
   dataTypes: ORACLE_TYPES,
 };
 

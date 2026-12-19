@@ -44,6 +44,8 @@ export interface DmlDialect {
    * SQL Server and Oracle use OFFSET … FETCH.
    */
   page?(order: string, offset: number, limit: number): string;
+  /** Row limits use `SELECT TOP n` (SQL Server) rather than a trailing clause. */
+  top?: boolean;
   /** Most rows one multi-row INSERT may carry (SQL Server: 1000). Default 500. */
   maxInsertRows?: number;
   /** Multi-row INSERT for engines without `VALUES (…), (…)` (Oracle: INSERT ALL). */

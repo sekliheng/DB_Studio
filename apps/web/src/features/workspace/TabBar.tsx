@@ -5,6 +5,7 @@ import {
   FolderOpen,
   Home,
   ListChecks,
+  Network,
   DatabaseBackup,
   PencilRuler,
   Settings,
@@ -28,6 +29,8 @@ const ICONS: Record<TabKind, typeof Home> = {
   designer: PencilRuler,
   jobs: ListChecks,
   backups: DatabaseBackup,
+  models: Network,
+  model: Network,
 };
 
 export function TabBar() {

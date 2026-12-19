@@ -8,6 +8,7 @@ import {
   buildSelectPage,
   type DmlDialect,
 } from './dml.js';
+import { buildQuery } from './query-builder.js';
 
 /** Wrap a dialect into the driver's DataSqlGenerator methods. */
 export function dataSqlGenerator(d: DmlDialect): DataSqlGenerator {
@@ -19,6 +20,7 @@ export function dataSqlGenerator(d: DmlDialect): DataSqlGenerator {
     buildInsertRows: (table, names, rows, columns) =>
       buildInsertRows(d, table, names, rows, columns),
     buildDeleteAll: (table) => buildDeleteAll(d, table),
+    buildQuery: (q) => buildQuery(d, q),
     buildAfterLoad: (table, columns) => d.afterLoad?.(table, columns) ?? [],
   };
 }

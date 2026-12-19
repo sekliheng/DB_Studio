@@ -52,6 +52,7 @@ const capabilities: DriverCapabilities = {
   serverVariables: false,
   userManagement: false,
   columnReorder: false,
+  fullJoin: true,
   dataTypes: MSSQL_TYPES,
 };
 

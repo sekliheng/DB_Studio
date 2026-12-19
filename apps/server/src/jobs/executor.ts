@@ -1,3 +1,4 @@
+import { modelSyncExecutor } from '../models/model-sync.js';
 import type { DatabaseDriver, DriverSession } from '@dbstudio/drivers';
 import type {
   BackupSpec,
@@ -5,6 +6,7 @@ import type {
   ExportSpec,
   JobResult,
   RestoreSpec,
+  ModelSyncSpec,
   StructureSyncSpec,
   ImportSpec,
   JobItem,
@@ -71,6 +73,7 @@ export const EXECUTORS: {
   dataSync: Executor<DataSyncSpec>;
   backup: Executor<BackupSpec>;
   restore: Executor<RestoreSpec>;
+  modelSync: Executor<ModelSyncSpec>;
 } = {
   export: exportExecutor,
   import: importExecutor,
@@ -79,4 +82,5 @@ export const EXECUTORS: {
   dataSync: dataSyncExecutor,
   backup: backupExecutor,
   restore: restoreExecutor,
+  modelSync: modelSyncExecutor,
 };

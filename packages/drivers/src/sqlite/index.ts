@@ -39,6 +39,7 @@ const capabilities: DriverCapabilities = {
   userManagement: false,
   // Column order changes go through a table rebuild.
   columnReorder: true,
+  fullJoin: true,
   dataTypes: SQLITE_TYPES,
 };
 

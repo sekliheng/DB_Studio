@@ -254,3 +254,22 @@ export type ConnectionGroupRow = typeof connectionGroups.$inferSelect;
 export type FileRow = typeof files.$inferSelect;
 export type JobRow = typeof jobs.$inferSelect;
 export type JobProfileRow = typeof jobProfiles.$inferSelect;
+
+/** Data models (ER diagrams): the whole document is one JSON value, saved as a unit. */
+export const models = pgTable(
+  'models',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 200 }).notNull(),
+    engine: varchar('engine', { length: 32 }).notNull(),
+    /** ModelDocument. */
+    document: jsonb('document').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('models_owner_idx').on(t.ownerId, t.updatedAt)],
+);
+export type ModelRow = typeof models.$inferSelect;

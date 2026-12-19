@@ -53,6 +53,7 @@ const capabilities: DriverCapabilities = {
   serverVariables: true,
   userManagement: true,
   columnReorder: false,
+  fullJoin: true,
   dataTypes: PG_TYPES,
   nativeDumpTool: 'pg_dump',
 };

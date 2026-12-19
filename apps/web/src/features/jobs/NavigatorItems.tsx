@@ -6,6 +6,7 @@ import {
   FileDown,
   FileUp,
   GitCompareArrows,
+  Network,
   Rows3,
 } from 'lucide-react';
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
@@ -68,6 +69,11 @@ export function DataMenuItems({
       {!table && (
         <ContextMenuItem onSelect={() => openWizard({ kind: 'backup', ...at })}>
           <DatabaseBackup /> {t('backup.menu')}
+        </ContextMenuItem>
+      )}
+      {!table && (
+        <ContextMenuItem onSelect={() => openWizard({ kind: 'reverseModel', ...at })}>
+          <Network /> {t('model.menu.reverse')}
         </ContextMenuItem>
       )}
     </>

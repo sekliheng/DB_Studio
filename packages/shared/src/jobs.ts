@@ -1,3 +1,4 @@
+import { modelSyncSpecSchema } from './model.js';
 import { z } from 'zod';
 import type { ApiError } from './errors.js';
 import { columnDefSchema } from './design.js';
@@ -29,6 +30,7 @@ export const JOB_KINDS = [
   'dataSync',
   'backup',
   'restore',
+  'modelSync',
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
@@ -315,6 +317,7 @@ export const jobSpecSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('dataSync'), spec: dataSyncSpecSchema }),
   z.object({ kind: z.literal('backup'), spec: backupSpecSchema }),
   z.object({ kind: z.literal('restore'), spec: restoreSpecSchema }),
+  z.object({ kind: z.literal('modelSync'), spec: modelSyncSpecSchema }),
 ]);
 export type JobSpec = z.infer<typeof jobSpecSchema>;
 

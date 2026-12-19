@@ -1,3 +1,4 @@
+import { openModelsTab } from '@/features/models/actions';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -104,6 +105,13 @@ function useActions(): Record<string, (() => void) | null> {
     'tool:newBackup': () =>
       openWizard({ kind: 'backup', ...selectionTarget(useNavigator.getState().selection) }),
     'tool:backups': openBackupsTab,
+    'tool:models': openModelsTab,
+    'tool:reverseModel': () =>
+      openWizard({ kind: 'reverseModel', ...selectionTarget(useNavigator.getState().selection) }),
+    'tool:modelSync': canWrite
+      ? () =>
+          openWizard({ kind: 'modelSync', ...selectionTarget(useNavigator.getState().selection) })
+      : null,
     query: () =>
       openQueryTab({ ...selectionTarget(useNavigator.getState().selection), side: 'saved' }),
   };
@@ -131,7 +139,7 @@ const ITEMS: ToolbarItem[] = [
   },
   { key: 'backup', icon: HardDriveDownload, phase: 7, tools: ['newBackup', 'backups'] },
   { key: 'automation', icon: CalendarClock, phase: 9 },
-  { key: 'model', icon: Network, phase: 8 },
+  { key: 'model', icon: Network, phase: 8, tools: ['models', 'reverseModel', 'modelSync'] },
   { key: 'charts', icon: BarChart3, phase: 9 },
 ];
 

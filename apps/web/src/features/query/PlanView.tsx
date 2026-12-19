@@ -1,19 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Background,
-  Controls,
-  Handle,
-  Position,
-  ReactFlow,
-  type Edge,
-  type Node,
-  type NodeProps,
-} from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
+import { Handle, Position, type Edge, type Node, type NodeProps } from '@xyflow/react';
+import { DiagramCanvas } from '@/components/DiagramCanvas';
 import type { ExplainResult, PlanNode } from '@dbstudio/shared';
 import { cn } from '@/lib/utils';
-import { useIsDark } from '@/lib/useIsDark';
 import { layoutPlan } from './plan-layout';
 
 type PlanNodeData = { node: PlanNode; heat: number; analyze: boolean };
@@ -95,7 +85,6 @@ const nodeTypes = { plan: PlanBox };
 /** Visual explain: plan tree diagram (expensive nodes highlighted), plus tree-table and raw views. */
 export function PlanView({ plan }: { plan: ExplainResult }) {
   const { t } = useTranslation();
-  const dark = useIsDark();
   const [mode, setMode] = useState<'diagram' | 'table' | 'raw'>('diagram');
   const analyze = useMemo(() => {
     const has = (n: PlanNode): boolean => n.actualTimeMs != null || n.children.some(has);
@@ -152,19 +141,15 @@ export function PlanView({ plan }: { plan: ExplainResult }) {
       </div>
       <div className="min-h-0 flex-1">
         {mode === 'diagram' && (
-          <ReactFlow
+          <DiagramCanvas<FlowNode, Edge>
+            label={t('plan.diagram')}
+            minimap={false}
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
             fitView
-            minZoom={0.1}
             nodesConnectable={false}
-            forceColorMode={dark ? 'dark' : 'light'}
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background />
-            <Controls showInteractive={false} />
-          </ReactFlow>
+          />
         )}
         {mode === 'table' && (
           <div className="h-full overflow-auto">

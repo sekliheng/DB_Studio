@@ -8,3 +8,5 @@ export * from './complete.js';
 export * from './editable.js';
 export * from './schema-compare.js';
 export * from './script.js';
+export * from './model.js';
+export * from './parse-select.js';

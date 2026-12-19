@@ -431,3 +431,40 @@ Backup files live in the file store (`FILES_DIR`, origin `backup`, no expiry) wi
 listing the objects and row counts; deleting the backup deletes the file. Native tools and
 S3-compatible storage are left for later: they need binaries and credentials management that the
 built-in format does not.
+
+### D50: A data model is one JSON document converted to `TableStructure`
+
+A model is saved as a single `ModelDocument` (entities with columns and indexes, relationships,
+notes, layers, target engine and schema) in a `models` row, validated by zod and replaced as a
+whole on save; the designer keeps it as one draft value. Entities convert to and from the drivers'
+`TableStructure` in `sql-tools/model.ts`, so forward engineering, comparing and syncing reuse the
+table designer's DDL generators and the structure-sync engine instead of a second DDL path. Details
+the model does not edit (collation, unsigned, identity kind, index order and method, table options,
+checks, foreign keys to other schemas) ride in a `native` record on each element, so reverse →
+forward engineering round-trips. Relationships point from child to parent and own the foreign key
+column pairs; N:M relationships have no columns and become a junction table (both primary keys,
+cascading deletes) when forward engineered. A model holds tables only.
+
+### D51: Model sync fills in what the model leaves unspecified
+
+Comparing a model with a database runs the structure-sync plan with the model's tables as the
+source (`buildPlan`, shared with structure sync). Before comparing, each model table takes from
+the database table what the model does not say: charset/collation, table options, constraint and
+key names, index method and column order, MySQL's automatic foreign key indexes, and the engine's
+spelling of an equal numeric default (`0` vs `0.00`). On MySQL, unique constraints count as unique
+indexes. Without this every hand-made or converted model would show as different from the database
+it was just applied to. A model is compared only with a connection of its engine family; changing
+the model's engine maps column types with Data Transfer's type map (D46) and drops engine-specific
+defaults, options and index methods, adding a 255-character prefix to MySQL TEXT index columns.
+
+### D52: The query builder is a structured query rendered by the driver
+
+The builder edits a `BuilderQuery` (tables with aliases and positions, joins as column pairs,
+columns, conditions as `left op right` with AND/OR, GROUP BY, HAVING, ORDER BY, limit) stored in
+the query tab's state. The connection's driver renders it (`buildQuery`: quoting, `TOP` on SQL
+Server, `FETCH FIRST` on Oracle, `LIMIT` elsewhere; FULL JOIN hidden via `capabilities.fullJoin`
+on MySQL/MariaDB), and every change replaces the editor text as one undoable edit. Conditions'
+right-hand sides and free expressions are SQL as typed. SQL → builder (`parseSimpleSelect` in
+sql-tools) accepts only what the builder can show — one FROM list with equality joins, `left op
+right` conditions, aggregates over columns, GROUP BY, ORDER BY, LIMIT/TOP/FETCH FIRST — and
+refuses the rest (subqueries in FROM, UNION, CTEs, BETWEEN, OFFSET) instead of guessing.

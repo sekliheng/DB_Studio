@@ -19,6 +19,7 @@ import { ParamsDialog } from './ParamsDialog';
 import { RunConfirmDialog } from './RunConfirmDialog';
 import { useExplain } from './useExplain';
 import { useSaveQuery } from './useSaveQuery';
+import { BuilderPanel } from './builder/BuilderPanel';
 
 export interface PendingRun {
   sql: string;
@@ -201,6 +202,32 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
       />
       <div className="flex min-h-0 flex-1">
         <Group orientation="vertical" className="min-w-0 flex-1">
+          {state.builderOpen && state.connectionId && (
+            <>
+              <Panel id="builder" defaultSize="45" minSize="20">
+                <BuilderPanel
+                  connectionId={state.connectionId}
+                  database={state.database}
+                  schema={state.schema}
+                  dialect={dialect}
+                  query={state.builder}
+                  onQuery={(builder) => updateTab(tabId, { state: { builder } })}
+                  onSql={(text) => {
+                    const ed = editorRef.current;
+                    const model = ed?.getModel();
+                    // An undoable edit, so Ctrl+Z brings back what the builder replaced.
+                    if (ed && model) {
+                      ed.pushUndoStop();
+                      ed.executeEdits('builder', [{ range: model.getFullModelRange(), text }]);
+                      ed.pushUndoStop();
+                    } else setSql(text);
+                  }}
+                  getSql={() => editorRef.current?.getValue() ?? sql}
+                />
+              </Panel>
+              <Separator className="h-px bg-border outline-none hover:bg-primary data-[separator=active]:bg-primary" />
+            </>
+          )}
           <Panel id="editor" defaultSize="55" minSize="15">
             <SqlEditor
               value={sql}

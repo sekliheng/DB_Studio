@@ -289,19 +289,25 @@ export function useDDL(id: string, ref: ObjectRef | undefined) {
   });
 }
 
+/** Query options for one table's structure (shared by the designer and the query builder). */
+export const tableStructureQuery = (
+  id: string,
+  ref: (ObjectPath & { name: string }) | undefined,
+) => ({
+  queryKey: [...connKeys.meta(id), 'table', ref],
+  queryFn: async () =>
+    (
+      await api<{ table: TableStructure }>(
+        'GET',
+        `/connections/${id}/meta/table${qs({ database: ref!.database, schema: ref!.schema, name: ref!.name })}`,
+      )
+    ).table,
+  enabled: Boolean(ref),
+  staleTime: 60_000,
+});
+
 export function useTableStructure(id: string, ref: (ObjectPath & { name: string }) | undefined) {
-  return useQuery({
-    queryKey: [...connKeys.meta(id), 'table', ref],
-    queryFn: async () =>
-      (
-        await api<{ table: TableStructure }>(
-          'GET',
-          `/connections/${id}/meta/table${qs({ database: ref!.database, schema: ref!.schema, name: ref!.name })}`,
-        )
-      ).table,
-    enabled: Boolean(ref),
-    staleTime: 60_000,
-  });
+  return useQuery(tableStructureQuery(id, ref));
 }
 
 export async function fetchDDL(id: string, ref: ObjectRef): Promise<string> {

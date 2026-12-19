@@ -7,6 +7,7 @@ import {
 import type {
   JobPreview,
   ObjectDefinition,
+  ObjectPath,
   StructureCompareInput,
   StructureCompareResult,
   StructureSyncSpec,
@@ -33,7 +34,7 @@ import {
 } from './objects.js';
 
 type SessionFn = JobRun['session'];
-type Loaded = Awaited<ReturnType<typeof readObject>>;
+export type Loaded = Awaited<ReturnType<typeof readObject>>;
 
 export async function compareStructures(
   session: SessionFn,
@@ -73,19 +74,19 @@ export async function compareStructures(
   );
 }
 
-interface Step {
+export interface Step {
   /** Progress label: the object the statements are for. */
   label: string;
   statements: string[];
 }
 
-interface Plan {
+export interface Plan {
   steps: Step[];
   warnings: string[];
   destructive: boolean;
 }
 
-const key = (type: string, name: string) => `${type}\u0000${name}`;
+export const key = (type: string, name: string) => `${type}\u0000${name}`;
 
 /** Deployment script for the selected differences, in an order the target can apply. */
 async function plan(
@@ -107,7 +108,25 @@ async function plan(
   const dstObjs = new Map<string, Loaded>();
   for (const o of srcList) srcObjs.set(key(o.type, o.name), await readObject(src, srcS, o));
   for (const o of dstList) dstObjs.set(key(o.type, o.name), await readObject(dst, dstS, o));
+  return buildPlan({ items: spec.items, srcObjs, dstObjs, from, to, dst });
+}
 
+export interface PlanInput {
+  items: StructureSyncSpec['items'];
+  /** Source objects by `key(type, name)`, already at `from`. */
+  srcObjs: Map<string, Loaded>;
+  dstObjs: Map<string, Loaded>;
+  from: ObjectPath;
+  to: ObjectPath;
+  dst: DatabaseDriver;
+}
+
+/**
+ * The deployment steps that make the target's selected objects match the source's. The source
+ * is a live schema (structure sync) or a data model's tables (model sync).
+ */
+export function buildPlan({ items, srcObjs, dstObjs, from, to, dst }: PlanInput): Plan {
+  const spec = { items };
   const warnings: string[] = [];
   let destructive = false;
   const steps: Step[] = [];
@@ -135,7 +154,7 @@ async function plan(
       warnings.push(`${item.name}: its definition could not be read; skipped`);
       continue;
     }
-    if (d && sameBody(item.type, s.body, d.body, spec)) continue; // identical
+    if (d && sameBody(item.type, s.body, d.body, from, to)) continue; // identical
     if (item.type === 'table') {
       const after = tableAt(s.body as TableStructure, from, to);
       if (!d) created.push({ name: item.name, body: after });
@@ -154,7 +173,7 @@ async function plan(
   for (const item of sorted.filter((i) => i.type === 'sequence')) {
     const s = srcObjs.get(key(item.type, item.name));
     const d = dstObjs.get(key(item.type, item.name));
-    if (!s?.body || (d && sameBody(item.type, s.body, d.body, spec))) continue;
+    if (!s?.body || (d && sameBody(item.type, s.body, d.body, from, to))) continue;
     const def = definitionAt(s.body as ObjectDefinition, from, to);
     const before = d?.body as ObjectDefinition | undefined;
     // A new sequence owned by a column is tied to it once its table exists.
@@ -187,7 +206,7 @@ async function plan(
     if (item.type === 'table' || item.type === 'sequence') continue;
     const s = srcObjs.get(key(item.type, item.name));
     const d = dstObjs.get(key(item.type, item.name));
-    if (!s?.body || (d && sameBody(item.type, s.body, d.body, spec))) continue;
+    if (!s?.body || (d && sameBody(item.type, s.body, d.body, from, to))) continue;
     const def = definitionAt(s.body as ObjectDefinition, from, to);
     add(
       `${d ? 'Replace' : 'Create'} ${label(item.type)} ${item.name}`,
@@ -242,12 +261,12 @@ function sameBody(
   type: SyncObjectType,
   a: ObjectBody,
   b: ObjectBody | undefined,
-  spec: StructureSyncSpec,
+  from: ObjectPath,
+  to: ObjectPath,
 ): boolean {
   if (b === undefined) return false;
   return (
-    JSON.stringify(normalizeObject(type, a, pathOf(spec.source))) ===
-    JSON.stringify(normalizeObject(type, b, pathOf(spec.target)))
+    JSON.stringify(normalizeObject(type, a, from)) === JSON.stringify(normalizeObject(type, b, to))
   );
 }
 
@@ -293,30 +312,39 @@ export const structureSyncExecutor: Executor<StructureSyncSpec> = {
   async run(ctx, spec) {
     await writableTarget(ctx, spec.target.connectionId);
     await withSessions(ctx, spec, async (srcS, src, dstS, dst) => {
-      const p = await plan(spec, srcS, src, dstS, dst);
-      for (const w of p.warnings) ctx.log('warn', w);
-      ctx.progress.items = p.steps.map((s) => ({ name: s.label, status: 'pending', rows: 0 }));
-      ctx.progress.total = p.steps.length;
-      ctx.changed();
-      for (const [i, step] of p.steps.entries()) {
-        const item = ctx.progress.items[i]!;
-        item.status = 'running';
-        ctx.changed();
-        try {
-          await exec(ctx, dstS, step.statements);
-          item.status = 'done';
-          ctx.log('info', step.label);
-        } catch (err) {
-          item.status = 'failed';
-          item.error = err instanceof Error ? err.message : String(err);
-          if (!spec.continueOnError || ctx.signal.aborted) throw err;
-          ctx.progress.failed++;
-          ctx.log('error', `${step.label}: ${item.error}`, step.statements.join(';\n'));
-        }
-        ctx.progress.done = i + 1;
-        ctx.changed();
-      }
-      ctx.log('info', `Applied ${p.steps.length} change(s)`);
+      await runPlan(ctx, dstS, await plan(spec, srcS, src, dstS, dst), spec.continueOnError);
     });
   },
 };
+
+/** Runs a plan's steps on the target with per-step progress. */
+export async function runPlan(
+  ctx: JobRun,
+  dstS: DriverSession,
+  p: Plan,
+  continueOnError: boolean,
+): Promise<void> {
+  for (const w of p.warnings) ctx.log('warn', w);
+  ctx.progress.items = p.steps.map((s) => ({ name: s.label, status: 'pending', rows: 0 }));
+  ctx.progress.total = p.steps.length;
+  ctx.changed();
+  for (const [i, step] of p.steps.entries()) {
+    const item = ctx.progress.items[i]!;
+    item.status = 'running';
+    ctx.changed();
+    try {
+      await exec(ctx, dstS, step.statements);
+      item.status = 'done';
+      ctx.log('info', step.label);
+    } catch (err) {
+      item.status = 'failed';
+      item.error = err instanceof Error ? err.message : String(err);
+      if (!continueOnError || ctx.signal.aborted) throw err;
+      ctx.progress.failed++;
+      ctx.log('error', `${step.label}: ${item.error}`, step.statements.join(';\n'));
+    }
+    ctx.progress.done = i + 1;
+    ctx.changed();
+  }
+  ctx.log('info', `Applied ${p.steps.length} change(s)`);
+}

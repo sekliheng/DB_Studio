@@ -17,6 +17,7 @@ export const mssqlDialect: DmlDialect = {
     `${order || ' ORDER BY (SELECT NULL)'} OFFSET ${offset} ROWS FETCH NEXT ${limit} ROWS ONLY`,
   insertDefaults: (table) => `INSERT INTO ${table} DEFAULT VALUES`,
   maxInsertRows: 1000,
+  top: true,
   identityInsert: (target, on) => `SET IDENTITY_INSERT ${target} ${on ? 'ON' : 'OFF'}`,
 };
 

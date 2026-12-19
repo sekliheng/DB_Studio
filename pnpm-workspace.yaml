@@ -13,3 +13,5 @@ allowBuilds:
   ssh2: true
   # Thin mode only: the install script just prepares optional thick-mode binaries.
   oracledb: false
+  # Postinstall only prints a message (pulled in by jspdf).
+  core-js: false

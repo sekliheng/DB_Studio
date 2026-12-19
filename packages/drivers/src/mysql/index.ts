@@ -52,6 +52,7 @@ function caps(flavor: MysqlFlavor): DriverCapabilities {
     serverVariables: true,
     userManagement: true,
     columnReorder: true,
+    fullJoin: false,
     dataTypes: flavor === 'mariadb' ? MARIADB_TYPES : MYSQL_TYPES,
     nativeDumpTool: 'mysqldump',
   };

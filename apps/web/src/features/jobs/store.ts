@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { JobProfile } from '@dbstudio/shared';
+import type { Engine, JobProfile } from '@dbstudio/shared';
 
 export interface EndpointInit {
   connectionId?: string;
@@ -20,7 +20,9 @@ export type WizardRequest =
   | (EndpointInit & { kind: 'structureSync'; profile?: JobProfile })
   | (EndpointInit & { kind: 'dataSync'; tables?: string[]; profile?: JobProfile })
   | (EndpointInit & { kind: 'backup'; profile?: JobProfile })
-  | { kind: 'restore'; backupId?: string; profile?: JobProfile };
+  | { kind: 'restore'; backupId?: string; profile?: JobProfile }
+  | (EndpointInit & { kind: 'reverseModel' })
+  | (EndpointInit & { kind: 'modelSync'; modelId?: string; engine?: Engine; profile?: JobProfile });
 
 interface JobsUi {
   wizard: WizardRequest | null;

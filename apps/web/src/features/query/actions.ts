@@ -1,3 +1,4 @@
+import type { BuilderQuery } from '@dbstudio/shared';
 import i18n from '@/i18n';
 import { useWorkspace } from '@/stores/workspace';
 
@@ -9,6 +10,9 @@ export interface QueryTabState {
   savedQueryId?: string;
   /** Side panel: history, saved queries or snippets. */
   side?: 'history' | 'saved' | 'snippets' | null;
+  /** Visual query builder shown above the editor, and its query. */
+  builderOpen?: boolean;
+  builder?: BuilderQuery;
   [key: string]: unknown;
 }
 

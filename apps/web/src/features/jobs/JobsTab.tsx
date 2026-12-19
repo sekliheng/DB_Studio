@@ -6,6 +6,7 @@ import {
   DatabaseBackup,
   Download,
   GitCompareArrows,
+  Network,
   Rows3,
   FileDown,
   FileUp,
@@ -33,6 +34,7 @@ const KIND_ICON: Record<JobKind, typeof FileDown> = {
   dataSync: Rows3,
   backup: DatabaseBackup,
   restore: ArchiveRestore,
+  modelSync: Network,
 };
 
 /** Background jobs with live progress and logs, and the saved wizard profiles. */

@@ -2,13 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Download } from 'lucide-react';
-import {
-  structureSyncSpecSchema,
-  type JobSpec,
-  type SchemaDiffItem,
-  type SchemaDiffStatus,
-  type StructureSyncSpec,
-} from '@dbstudio/shared';
+import { structureSyncSpecSchema, type JobSpec, type StructureSyncSpec } from '@dbstudio/shared';
 import type { Dialect } from '@dbstudio/sql-tools';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
@@ -25,11 +19,12 @@ import { SaveProfile } from '@/features/jobs/SaveProfile';
 import type { EndpointInit, WizardRequest } from '@/features/jobs/store';
 import { compareStructures, downloadScript } from './api';
 import { DiffPane } from './DiffPane';
+import { diffKey } from './diff';
+import { DiffTree } from './DiffTree';
 
 type Init = Extract<WizardRequest, { kind: 'structureSync' }>;
 
-const STATUS_ORDER: SchemaDiffStatus[] = ['different', 'sourceOnly', 'targetOnly', 'identical'];
-const keyOf = (i: { type: string; name: string }) => `${i.type}\u0000${i.name}`;
+const keyOf = diffKey;
 
 /** Compare two schemas, pick the differences and deploy them to the target. */
 export function StructureSyncWizard({ init, onClose }: { init: Init; onClose(): void }) {
@@ -83,18 +78,6 @@ export function StructureSyncWizard({ init, onClose }: { init: Init; onClose(): 
   const confirmed = confirmedFor !== undefined && confirmedFor === preview.data;
   const needsConfirm = Boolean(preview.data?.confirm.length);
   const currentItem = items.find((i) => keyOf(i) === current);
-
-  const toggle = (i: SchemaDiffItem, on: boolean) => {
-    const next = new Set(excluded);
-    if (on) next.delete(keyOf(i));
-    else next.add(keyOf(i));
-    setExcluded(next);
-  };
-  const shown = items.filter((i) => showIdentical || i.status !== 'identical');
-  const groups = STATUS_ORDER.map((s) => ({
-    status: s,
-    list: shown.filter((i) => i.status === s),
-  })).filter((g) => g.list.length);
 
   return (
     <Wizard
@@ -166,43 +149,14 @@ export function StructureSyncWizard({ init, onClose }: { init: Init; onClose(): 
                     {w}
                   </p>
                 ))}
-                <div
-                  className="min-h-0 flex-1 overflow-auto rounded-md border"
-                  role="tree"
-                  aria-label={t('sync.differences')}
-                >
-                  {groups.map((g) => (
-                    <div key={g.status} role="group" aria-label={t(`sync.status.${g.status}`)}>
-                      <div className="sticky top-0 border-b bg-panel px-2 py-1 text-[11px] font-semibold">
-                        {t(`sync.status.${g.status}`)} ({g.list.length})
-                      </div>
-                      {g.list.map((i) => (
-                        <div
-                          key={keyOf(i)}
-                          role="treeitem"
-                          aria-selected={current === keyOf(i)}
-                          data-testid="diff-item"
-                          className={`flex items-center gap-1.5 px-2 py-0.5 text-xs hover:bg-accent ${
-                            current === keyOf(i) ? 'bg-accent' : ''
-                          }`}
-                          onClick={() => setCurrent(keyOf(i))}
-                        >
-                          {i.status !== 'identical' && (
-                            <input
-                              type="checkbox"
-                              aria-label={t('sync.include', { name: i.name })}
-                              checked={!excluded.has(keyOf(i))}
-                              onChange={(e) => toggle(i, e.target.checked)}
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                          )}
-                          <span className="text-muted-foreground">{t(`sync.types.${i.type}`)}</span>
-                          <span className="truncate font-mono">{i.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
+                <DiffTree
+                  items={items}
+                  excluded={excluded}
+                  onExcluded={setExcluded}
+                  current={current}
+                  onCurrent={setCurrent}
+                  showIdentical={showIdentical}
+                />
               </div>
               <div className="min-h-0 overflow-hidden rounded-md border">
                 {currentItem ? (

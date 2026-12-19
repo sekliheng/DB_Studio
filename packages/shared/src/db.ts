@@ -59,6 +59,8 @@ export interface DriverCapabilities {
   userManagement: boolean;
   /** Can ALTER TABLE move a column (MySQL FIRST/AFTER)? */
   columnReorder: boolean;
+  /** FULL OUTER JOIN (not MySQL/MariaDB): the query builder hides it otherwise. */
+  fullJoin: boolean;
   /** Column types offered by the table designer. */
   dataTypes: string[];
   nativeDumpTool?: 'mysqldump' | 'pg_dump';

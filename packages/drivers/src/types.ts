@@ -1,4 +1,5 @@
 import type {
+  BuilderQuery,
   Engine,
   FilterNode,
   RowChange,
@@ -212,6 +213,8 @@ export interface DataSqlGenerator {
   buildDeleteAll(table: TableTarget): string;
   /** After loading explicit key values: move identity/serial counters past them. */
   buildAfterLoad(table: TableTarget, columns: ColumnDef[]): string[];
+  /** The visual query builder's SELECT. */
+  buildQuery(q: BuilderQuery): string;
 }
 
 /* ------------------------------------------------------------------------------------------

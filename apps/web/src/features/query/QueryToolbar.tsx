@@ -16,6 +16,7 @@ import {
   Scissors,
   Square,
   TextCursorInput,
+  Workflow,
 } from 'lucide-react';
 import type { DriverCapabilities } from '@dbstudio/shared';
 import {
@@ -332,6 +333,18 @@ export function QueryToolbar(p: Props) {
           p.actions.save,
           { testId: 'query-save' },
         )}
+        <Tooltip content={t('builder.toggle')}>
+          <Button
+            variant={p.state.builderOpen ? 'outline' : 'ghost'}
+            size="icon"
+            aria-label={t('builder.toggle')}
+            aria-pressed={Boolean(p.state.builderOpen)}
+            disabled={!connectionId}
+            onClick={() => setTarget({ builderOpen: !p.state.builderOpen })}
+          >
+            <Workflow />
+          </Button>
+        </Tooltip>
         {side('history', t('query.history'), <History />)}
         {side('saved', t('query.saved'), <BookMarked />)}
         {side(

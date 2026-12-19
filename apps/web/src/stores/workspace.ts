@@ -11,7 +11,9 @@ export type TabKind =
   | 'data'
   | 'designer'
   | 'jobs'
-  | 'backups';
+  | 'backups'
+  | 'models'
+  | 'model';
 
 export interface WorkspaceTab {
   id: string;

@@ -27,6 +27,7 @@ import { FileStore } from './services/files.js';
 import { JobService } from './jobs/service.js';
 import { jobRoutes } from './routes/jobs.js';
 import { syncRoutes } from './routes/sync.js';
+import { modelRoutes } from './routes/models.js';
 import { wsRoutes } from './ws/index.js';
 import { connectionRoutes } from './routes/connections.js';
 import { metaRoutes } from './routes/meta.js';
@@ -160,6 +161,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(designRoutes);
       await api.register(jobRoutes);
       await api.register(syncRoutes);
+      await api.register(modelRoutes);
       api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: '/api' },

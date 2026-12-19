@@ -32,7 +32,7 @@
 | --------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
 | `@dbstudio/shared`    | zod                        | API contract: request/response schemas, roles, engines, error shape. Used by web and server. |
 | `@dbstudio/drivers`   | shared                     | `DatabaseDriver` interface, registry, and one adapter per engine (from Phase 1).             |
-| `@dbstudio/sql-tools` | shared                     | Statement splitter (done), formatter, autocomplete metadata, schema diff engine.             |
+| `@dbstudio/sql-tools` | shared                     | Splitter, formatter, autocomplete, schema diff, model ↔ table conversion, SELECT parser.     |
 | `@dbstudio/server`    | shared, drivers, sql-tools | HTTP + WS API, auth, session pool, app DB.                                                   |
 | `@dbstudio/worker`    | shared, drivers, sql-tools | Scheduled jobs (Phase 9). Import/export/transfer/sync/backup run in the server's JobService. |
 | `@dbstudio/web`       | shared                     | The UI. It never imports drivers; it only knows `capabilities` sent by the server.           |

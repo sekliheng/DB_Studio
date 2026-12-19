@@ -11,3 +11,5 @@ export * from './data.js';
 export * from './design.js';
 export * from './sync.js';
 export * from './jobs.js';
+export * from './model.js';
+export * from './builder.js';

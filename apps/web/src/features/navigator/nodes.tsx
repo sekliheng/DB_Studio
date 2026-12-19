@@ -1,3 +1,4 @@
+import { OBJECT_DRAG_TYPE } from '@/features/query/builder/drag';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -587,6 +588,20 @@ function ObjectNode({
           )
         }
         onSelect={() => select(nodeId, { kind: 'object', connectionId: conn.id, object })}
+        drag={
+          object.type === 'table' || object.type === 'view'
+            ? {
+                draggable: true,
+                onDragStart: (e) => {
+                  e.dataTransfer.setData(
+                    OBJECT_DRAG_TYPE,
+                    JSON.stringify({ connectionId: conn.id, object }),
+                  );
+                  e.dataTransfer.effectAllowed = 'copy';
+                },
+              }
+            : undefined
+        }
         onActivate={() => {
           select(nodeId, { kind: 'object', connectionId: conn.id, object });
           if (hasData) openTableData(conn.id, object);

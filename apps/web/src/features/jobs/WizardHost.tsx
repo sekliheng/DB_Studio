@@ -23,6 +23,12 @@ const BackupWizard = lazy(() =>
 const RestoreWizard = lazy(() =>
   import('@/features/sync/RestoreWizard').then((m) => ({ default: m.RestoreWizard })),
 );
+const ReverseWizard = lazy(() =>
+  import('@/features/models/ReverseWizard').then((m) => ({ default: m.ReverseWizard })),
+);
+const ModelSyncWizard = lazy(() =>
+  import('@/features/models/ModelSyncWizard').then((m) => ({ default: m.ModelSyncWizard })),
+);
 
 /** Renders the open job wizard. */
 export function WizardHost() {
@@ -38,6 +44,8 @@ export function WizardHost() {
       {wizard.kind === 'dataSync' && <DataSyncWizard init={wizard} onClose={close} />}
       {wizard.kind === 'backup' && <BackupWizard init={wizard} onClose={close} />}
       {wizard.kind === 'restore' && <RestoreWizard init={wizard} onClose={close} />}
+      {wizard.kind === 'reverseModel' && <ReverseWizard init={wizard} onClose={close} />}
+      {wizard.kind === 'modelSync' && <ModelSyncWizard init={wizard} onClose={close} />}
     </Suspense>
   );
 }

@@ -190,10 +190,37 @@ Legend: [x] done · [ ] to do · [~] partial
   changes cannot be replaced in place (D29); SQL Server restores unqualified objects into the
   login's default schema; data sync needs a primary key on the source table
 
-## Phase 8: Modeling & visual query builder
+## Phase 8: Modeling & visual query builder ✅
 
-- [ ] ER diagrams: reverse/forward engineer, compare model ↔ DB, export PNG/SVG/PDF
-- [ ] Visual query builder with two-way SQL sync
+- [x] Data models stored in the app DB (`models` table, one JSON document each): Models tab (new,
+      open, delete), model tab with the shared `DiagramCanvas` (React Flow): table nodes with key
+      and foreign-key markers, relationship edges labelled 1:1 / 1:N / N:M, notes, layers with
+      colour and visibility, auto layout (parents left of children), logical/physical view
+- [x] Editing: tables, columns (type list from the engine, length, PK/NN/AI/UQ, default, order),
+      indexes, relationships drawn by dragging child → parent (foreign key columns added from the
+      parent's key), cardinality, column pairs, ON DELETE/UPDATE; Ctrl/Cmd+S saves (D50)
+- [x] Reverse engineering of a database/schema (all or picked tables; foreign keys become
+      relationships, 1:1 when they are the key or unique); navigator menu, toolbar and Models tab
+- [x] Forward engineering: CREATE script from the target engine's DDL generator (foreign keys after
+      the tables, a junction table per N:M relationship), preview, download, model checks
+- [x] Compare model ↔ database and synchronize as a job (structure-sync plan with the model as
+      the source; what the model leaves unspecified is taken from the database, D51); change the
+      model's engine (type mapping from Data Transfer)
+- [x] Diagram export to PNG, SVG and PDF (html-to-image and jsPDF, loaded on demand)
+- [x] Visual query builder in the query tab: tables from a picker or dragged from the navigator,
+      joins from foreign keys or by dragging column to column (inner/left/right, full where the
+      engine has it), column ticks, aggregates, aliases, WHERE/HAVING with AND/OR, GROUP BY,
+      ORDER BY, DISTINCT, limit; every change writes the SQL into the editor (undoable), rendered
+      by the connection's driver; "From SQL" reads a simple SELECT back (D52)
+- [x] Fix found on the way: React Flow's page-wide key handling (Space, Shift, Ctrl/Cmd) is off in
+      `DiagramCanvas`, which visual explain now uses too
+- [x] Tests: model conversion, builder SQL per dialect and SQL parsing unit tests; 6 integration
+      tests (PostgreSQL and MySQL: reverse, CRUD, forward DDL, sync into an empty schema then
+      identical, convert to MySQL and apply); 2 Playwright tests (SQLite)
+- Known issues: a model holds tables only (views and routines stay with structure sync); "From SQL"
+  handles simple SELECTs (no subqueries, UNION, CTEs, BETWEEN or OFFSET); converting a model to
+  another engine drops engine-specific defaults and options; the builder writes the whole editor
+  text on each change (Ctrl/Cmd+Z restores it)
 
 ## Phase 9: Automation, data generation, monitoring, charts
 
@@ -224,6 +251,8 @@ Legend: [x] done · [ ] to do · [~] partial
 - Running every database at once needs about 8 GB of Docker memory. With the default 4 GB, run the
   core set, or stop it before starting the `heavy` profile.
 - Toolbar buttons for future phases are shown disabled with a "Coming in phase N" tooltip.
+- Monaco's own key commands (select all, Home/End, Delete) do not run in headless Chromium, so e2e
+  tests type into empty editors only.
 - Phase 1 leaves for later: streaming and explain in the drivers (Phase 2), `buildAlterTable` (Phase 4),
   zod response schemas for the metadata routes (they validate params and query only).
 - SSH tunnels are opened per pooled session rather than shared per connection; fine at current scale.

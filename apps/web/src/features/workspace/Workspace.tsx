@@ -17,6 +17,11 @@ const BackupsTab = lazy(() =>
   import('@/features/sync/BackupsTab').then((m) => ({ default: m.BackupsTab })),
 );
 
+const ModelsTab = lazy(() =>
+  import('@/features/models/ModelsTab').then((m) => ({ default: m.ModelsTab })),
+);
+const ModelTab = lazy(() => import('@/features/models/ModelTab'));
+
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
   welcome: WelcomeTab,
   'admin-users': UsersTab,
@@ -27,6 +32,8 @@ const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element
   designer: ({ tab }) => <DesignerTab tab={tab} />,
   jobs: () => <JobsTab />,
   backups: () => <BackupsTab />,
+  models: () => <ModelsTab />,
+  model: ({ tab }) => <ModelTab tab={tab} />,
 };
 
 export function Workspace() {

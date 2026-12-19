@@ -98,11 +98,21 @@ export default function CommandPalette({ onClose }: { onClose(): void }) {
               >
                 <span className="truncate">{item.label}</span>
                 {item.detail && (
-                  <span className="min-w-0 truncate text-xs text-muted-foreground">
+                  <span
+                    className={cn(
+                      'min-w-0 truncate text-xs',
+                      i !== active && 'text-muted-foreground',
+                    )}
+                  >
                     {item.detail}
                   </span>
                 )}
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                <span
+                  className={cn(
+                    'ml-auto shrink-0 text-xs',
+                    i !== active && 'text-muted-foreground',
+                  )}
+                >
                   {item.keys || t(`palette.groups.${item.group}`)}
                 </span>
               </div>

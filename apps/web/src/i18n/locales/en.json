@@ -105,7 +105,8 @@
     "unsaved": "Unsaved changes",
     "discardTitle": "Discard unsaved changes?",
     "discardBody": "This tab has edits that were not applied to the database. Closing it discards them.",
-    "discardAndClose": "Discard and close"
+    "discardAndClose": "Discard and close",
+    "tabs": "Open tabs"
   },
   "infoPane": {
     "title": "Information",

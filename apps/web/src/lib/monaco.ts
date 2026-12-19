@@ -1,14 +1,20 @@
-import * as monaco from 'monaco-editor/editor/editor.main';
+// The full entry brings 80 languages and the JSON, CSS, HTML and TypeScript services. This is the
+// editor with all its features, plus the SQL grammars only.
+import * as monaco from 'monaco-editor/editor/editor.api';
+import 'monaco-editor/features/register.all';
+import 'monaco-editor/editor/contrib/caretOperations/browser/caretOperations';
+import 'monaco-editor/editor/contrib/dropOrPasteInto/browser/copyPasteContribution';
+import 'monaco-editor/languages/definitions/sql/register';
+import 'monaco-editor/languages/definitions/mysql/register';
+import 'monaco-editor/languages/definitions/pgsql/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
-import JsonWorker from 'monaco-editor/languages/features/json/json.worker?worker';
 import { loader } from '@monaco-editor/react';
 import type { Dialect } from '@dbstudio/sql-tools';
 
 // Bundle Monaco with the app (no CDN): the editor must work offline and behind strict CSPs.
 // This module is only imported from lazily loaded features, so Monaco is its own chunk.
 self.MonacoEnvironment = {
-  getWorker: (_id: string, label: string) =>
-    label === 'json' ? new JsonWorker() : new EditorWorker(),
+  getWorker: () => new EditorWorker(),
 };
 loader.config({ monaco });
 

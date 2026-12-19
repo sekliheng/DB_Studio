@@ -68,10 +68,7 @@ test.describe.serial('Phase 0 foundation', () => {
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect(page.getByRole('tab', { name: /Users/ })).toHaveAttribute('aria-selected', 'true');
 
-    await page
-      .getByRole('tab', { name: /Users/ })
-      .getByRole('button', { name: 'Close tab' })
-      .click();
+    await page.getByRole('tab', { name: /Users/ }).getByTestId('close-tab').click();
     await expect(page.getByRole('tab', { name: /Users/ })).toHaveCount(0);
     await signOut(page);
   });

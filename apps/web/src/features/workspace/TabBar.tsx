@@ -72,6 +72,17 @@ export function TabBar() {
     const next = tabs[(i + by + tabs.length) % tabs.length];
     if (next) activate(next.id);
   };
+  const onTabKey = (e: React.KeyboardEvent<HTMLElement>, id: string) => {
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (e.key === 'Delete') closeTab(id);
+    else if (e.key === 'Enter' || e.key === ' ') activate(id);
+    else if (by) {
+      step(by);
+      const strip = [...e.currentTarget.parentElement!.querySelectorAll<HTMLElement>('[role=tab]')];
+      strip.at((strip.indexOf(e.currentTarget) + by) % strip.length)?.focus();
+    } else return;
+    e.preventDefault();
+  };
   useCommands({
     closeTab: () => activeId && closeTab(activeId),
     nextTab: () => step(1),
@@ -79,7 +90,11 @@ export function TabBar() {
   });
 
   return (
-    <div role="tablist" className="flex h-9 shrink-0 items-end overflow-x-auto border-b bg-panel">
+    <div
+      role="tablist"
+      aria-label={t('workspace.tabs')}
+      className="flex h-9 shrink-0 items-end overflow-x-auto border-b bg-panel"
+    >
       {tabs.map((tab) => {
         const Icon = ICONS[tab.kind];
         const active = tab.id === activeId;
@@ -87,11 +102,14 @@ export function TabBar() {
           <div
             key={tab.id}
             role="tab"
+            id={`tab-${tab.id}`}
+            aria-controls={active ? 'workspace-panel' : undefined}
+            aria-keyshortcuts="Delete"
             aria-selected={active}
             tabIndex={active ? 0 : -1}
             onClick={() => activate(tab.id)}
             onAuxClick={(e) => e.button === 1 && closeTab(tab.id)}
-            onKeyDown={(e) => e.key === 'Enter' && activate(tab.id)}
+            onKeyDown={(e) => onTabKey(e, tab.id)}
             className={cn(
               'group flex h-full max-w-56 cursor-default items-center gap-1.5 border-r px-3 text-xs',
               active
@@ -109,17 +127,19 @@ export function TabBar() {
                 aria-label={t('workspace.unsaved')}
               />
             )}
-            <button
-              type="button"
-              aria-label={t('workspace.closeTab')}
+            {/* For the mouse only: a tab may not contain a button. Keys: Delete, or the shortcut. */}
+            <span
+              aria-hidden
+              data-testid="close-tab"
+              title={t('workspace.closeTab')}
               onClick={(e) => {
                 e.stopPropagation();
                 closeTab(tab.id);
               }}
-              className="ml-1 rounded p-0.5 opacity-0 hover:bg-accent group-hover:opacity-100 aria-selected:opacity-100 focus-visible:opacity-100"
+              className="ml-1 rounded p-0.5 opacity-0 hover:bg-accent group-hover:opacity-100 group-aria-selected:opacity-100"
             >
               <X className="size-3" />
-            </button>
+            </span>
           </div>
         );
       })}

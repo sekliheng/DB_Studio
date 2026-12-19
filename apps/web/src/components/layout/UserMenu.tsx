@@ -49,11 +49,12 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t('user.menu')}
-        className="ml-2 flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent"
-      >
-        <span className="flex size-7 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+      <DropdownMenuTrigger className="ml-2 flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent">
+        <span className="sr-only">{t('user.menu')}</span>
+        <span
+          aria-hidden
+          className="flex size-7 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary"
+        >
           {initials}
         </span>
         <span className="hidden text-left leading-tight lg:block">

@@ -3,14 +3,14 @@ import { cn } from '@/lib/utils';
 
 /** Neutral engine marker (abbreviation on a color), deliberately not vendor logos. */
 const STYLE: Record<Engine, [string, string]> = {
-  mysql: ['MY', 'bg-sky-600'],
+  mysql: ['MY', 'bg-sky-700'],
   mariadb: ['MA', 'bg-amber-700'],
   postgres: ['PG', 'bg-indigo-600'],
   mssql: ['MS', 'bg-rose-600'],
   oracle: ['OR', 'bg-red-700'],
   sqlite: ['SL', 'bg-cyan-700'],
-  mongodb: ['MG', 'bg-emerald-600'],
-  redis: ['RD', 'bg-red-500'],
+  mongodb: ['MG', 'bg-emerald-700'],
+  redis: ['RD', 'bg-orange-700'],
 };
 
 export function EngineBadge({

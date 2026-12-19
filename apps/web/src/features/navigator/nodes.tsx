@@ -179,7 +179,7 @@ export function ConnectionNode({
         expandable
         loading={dbs.isFetching && !dbs.data}
         band={conn.isProduction ? '#dc2626' : conn.color}
-        icon={<EngineBadge engine={conn.engine} className={isOpen ? '' : 'opacity-60 grayscale'} />}
+        icon={<EngineBadge engine={conn.engine} className={isOpen ? '' : 'grayscale'} />}
         label={<span className={isOpen ? 'font-medium' : ''}>{conn.name}</span>}
         title={`${conn.name} — ${conn.username ? `${conn.username}@` : ''}${conn.host ?? conn.filePath ?? ''}${conn.port ? `:${conn.port}` : ''}${conn.ownerName ? ` — ${t('navigator.sharedBy', { name: conn.ownerName })}` : ''}`}
         suffix={

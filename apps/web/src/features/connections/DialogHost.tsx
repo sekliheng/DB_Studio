@@ -1,11 +1,29 @@
+import { lazy, Suspense } from 'react';
 import { useNavigator } from '@/stores/navigator';
-import { ConnectionDialog } from './ConnectionDialog';
-import { ImportExportDialog } from './ImportExportDialog';
-import { ShareConnectionDialog } from '@/features/sharing/ShareConnectionDialog';
 import { PasswordDialog } from './PasswordDialog';
+
+const ConnectionDialog = lazy(() =>
+  import('./ConnectionDialog').then((m) => ({ default: m.ConnectionDialog })),
+);
+const ImportExportDialog = lazy(() =>
+  import('./ImportExportDialog').then((m) => ({ default: m.ImportExportDialog })),
+);
+const ShareConnectionDialog = lazy(() =>
+  import('@/features/sharing/ShareConnectionDialog').then((m) => ({
+    default: m.ShareConnectionDialog,
+  })),
+);
 
 /** Renders whichever connection dialog the navigator store asks for. */
 export function DialogHost() {
+  return (
+    <Suspense fallback={null}>
+      <CurrentDialog />
+    </Suspense>
+  );
+}
+
+function CurrentDialog() {
   const dialog = useNavigator((s) => s.dialog);
   const setDialog = useNavigator((s) => s.setDialog);
   const close = () => setDialog(null);

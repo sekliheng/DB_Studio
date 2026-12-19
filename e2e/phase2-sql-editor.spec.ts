@@ -122,7 +122,7 @@ test.describe.serial('Phase 2: SQL editor', () => {
     await expect(
       page
         .getByRole('complementary', { name: 'Saved' })
-        .getByRole('button', { name: 'The answer' }),
+        .getByRole('button', { name: 'The answer', exact: true }),
     ).toBeVisible();
   });
 });

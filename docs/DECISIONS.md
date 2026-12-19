@@ -508,3 +508,64 @@ can never change data. Data is capped at 10,000 rows and 60 seconds; a truncated
 Dashboard filters fill `:name` parameters as literals rendered by the driver; an empty filter is NULL,
 so a query opts in with `:region IS NULL OR region = :region`. Series colours come in a fixed order
 checked for colour-blind separation in light and dark themes, and every chart can be read as a table.
+
+### D58: MongoDB and Redis are their own modules behind the driver interface
+
+`capabilities.kind` sends document and key-value engines to their own tabs. The drivers offer
+`driver.mongo` and `driver.redis` operations beside the shared session and pool machinery; the SQL
+generators throw "not supported". Documents travel as Extended JSON and are shown in shell syntax,
+keeping what JSON would lose (int/long/double, decimals, ObjectId). Every change is previewed as the
+shell command or Redis commands that will run, follows the same rules as SQL (role, read-only,
+production, destructive) and is refused when the document or entry changed since it was read. The
+Redis console runs one command at a time on the shared session, so commands that would take over the
+connection (SUBSCRIBE, MONITOR, MULTI…) are refused.
+
+### D59: Sharing gives a level on a connection, never its secrets
+
+A connection is shared with a user or a project at one level: view (read only), use, or edit. Secrets
+are never sent to anyone. Someone else who changes the host, port or tunnel of a shared connection
+must enter the secrets again, and a copy of a shared connection has none; otherwise editing would be
+a way to send a stored password to another server. Projects hold saved queries, models, charts,
+dashboards and wizard profiles. Wizard profiles can be edited only by their owner, because the
+owner's schedules run them without asking again. Leaving or deleting a project returns items to the
+people who made them.
+
+### D60: The audit log is the query history of audited connections
+
+Auditing is switched on per connection. Statements from jobs, automations, table browsing, charts and
+EXPLAIN ANALYZE are recorded too, but hidden from the user's own history. Clearing the history hides
+audited rows instead of deleting them, and they outlive the connection. Administrators see every
+row; others see those of connections they own. Invitations work without e-mail: the admin copies a
+link whose token is in the URL fragment (so it never reaches a server log), is stored only as a hash
+and lasts 7 days. Open tabs are saved per user on the server and restored in another browser.
+
+### D61: The AI assistant can suggest, not act
+
+Optional and off until an administrator chooses a provider: Claude through the Anthropic SDK, or any
+OpenAI-compatible server, including a local one. The server sends SQL text, the question, an
+estimated execution plan and table and column names with types. It never sends rows, and the panel
+says what is sent. The assistant has no tools. SQL blocks in an answer get an "Insert into editor"
+button, which adds the statement after the current one and selects it; running it goes through the
+normal checks. The key is encrypted, never returned, and must be entered again when the provider or
+address changes. Only the configured key is used, never credentials from the server's environment.
+With supported Claude models at the default address, the API's server-side fallback is on: when a
+safety check declines a question, another Claude model may answer it. Conversations stay in the
+browser's memory.
+
+### D62: One listener turns keys into commands
+
+`lib/shortcuts.ts` holds the commands and their default keys; a single capture-phase listener looks
+up the pressed key and calls the handler registered by the mounted feature (`useCommands`). Query
+commands react only while the focus is in their tab. The command palette lists the same registry.
+Browsers do not let a page take Ctrl+W, so closing a tab also has Alt+W. Preferences are kept per
+browser. The date format changes grid display only: editing, copying and exporting keep the
+database's text, nothing is converted between time zones, and fractions and offsets stay visible.
+
+### D63: Monaco without its extra languages, and an automated accessibility scan
+
+The app imports Monaco's editor features plus the SQL, MySQL and PostgreSQL grammars instead of the
+full entry, which brought 80 languages and the TypeScript, CSS, HTML and JSON services. Administration,
+object lists and large dialogs load on demand. Hashed files are cached for a year and `index.html` is
+revalidated. `e2e/phase10-accessibility.spec.ts` checks the main screens with axe (WCAG 2.1 A and AA)
+in both themes. Monaco is excluded because it brings its own accessibility support. Workspace tabs
+close with Delete or the shortcut; the × is for the mouse only, since a tab must not contain a button.

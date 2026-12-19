@@ -95,8 +95,10 @@ test.describe.serial('import, export and data transfer', () => {
     // The Jobs tab lists the job and the profile; running the profile starts another export.
     await page.getByTestId('status-jobs').click();
     await expect(page.getByTestId('job-row').first()).toContainText('Export items to CSV');
+    // Other tests of the same admin may have left jobs in the list.
+    const jobs = await page.getByTestId('job-row').count();
     await page.getByRole('button', { name: 'Run Items to CSV' }).click();
-    await expect(page.getByTestId('job-row')).toHaveCount(2);
+    await expect(page.getByTestId('job-row')).toHaveCount(jobs + 1);
     await expect(page.getByTestId('job-row').first()).toContainText('Items to CSV');
   });
 

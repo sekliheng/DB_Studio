@@ -3,7 +3,12 @@
 A browser-based database administration and development tool for MySQL, MariaDB, PostgreSQL,
 SQL Server, Oracle, SQLite, MongoDB and Redis.
 
-**Status:** Phase 0 (foundation) is complete. See [docs/PROGRESS.md](docs/PROGRESS.md).
+It has a SQL editor with autocomplete and visual explain, a data grid, object designers, import and
+export, data transfer, structure and data sync, backups, ER models, a query builder, charts, scheduled
+jobs, a server monitor, connection sharing, an audit log and an optional AI assistant. It also runs as
+a desktop app.
+
+**Status:** all planned phases are complete. Known limits are in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Quick start
 

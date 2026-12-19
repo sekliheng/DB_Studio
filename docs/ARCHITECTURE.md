@@ -121,8 +121,7 @@ client → { type: 'query.cancel', id }
 The server splits scripts with `sql-tools/splitStatements` and runs them in order on the tab's
 session. Rows stream from `QueryStream.batches`; when the socket's buffered amount is high the
 server stops pulling (backpressure), so a 1M-row result never sits in server memory. The grid
-keeps a bounded window and pages beyond it with `LIMIT/OFFSET`, or keyset pagination when a PK is
-present.
+keeps a bounded window and pages beyond it with `LIMIT/OFFSET`.
 
 ## Data-changing actions
 
@@ -147,6 +146,24 @@ Every mutation follows **build → preview → confirm → execute**:
 - Web features: `automation/`, `generate/`, `monitor/`, `charts/`. All charts draw through
   `components/EChart.tsx`, which is loaded only when a chart is shown.
 
+## NoSQL, collaboration and the assistant (Phase 10)
+
+- `routes/nosql.ts` calls `driver.mongo` / `driver.redis`. Web features: `mongo/`, `redis/` and the
+  shared change preview in `nosql/` (D58).
+- `services/projects.ts` decides who sees and edits shared items; `services/connections.ts` resolves
+  a user's access to a connection. A shared connection at view level gets a read-only session, so the
+  pool key includes the access mode (D59).
+- `recordHistory` in `services/changes.ts` writes both the history and the audit log (D60).
+- `apps/server/src/ai/`: `settings.ts` (provider and encrypted key), `prompt.ts` (rules and schema
+  text), `providers.ts` (one streaming function per provider). `POST /api/ai/ask` answers with
+  newline-delimited JSON events. The web side is `features/ai/` (D61).
+
+## Shortcuts and commands
+
+`lib/shortcuts.ts` defines every command and its default keys. A feature handles commands with
+`useCommands({ save: … }, scopeRef)`; `OverlayHost` mounts the only key listener, the command palette
+and the preferences (D62).
+
 ## Auth and security
 
 - Passwords use argon2id (`@node-rs/argon2`, OWASP parameters). Login always runs one verify to
@@ -156,11 +173,11 @@ Every mutation follows **build → preview → confirm → execute**:
   are purged hourly.
 - CSRF: SameSite=Strict, plus JSON-only request bodies.
 - Roles: `admin > developer > viewer`. The first registered user becomes admin.
-  `requireRole(role)` is a Fastify preHandler. Per-connection sharing (Phase 10) narrows access
-  further.
+  `requireRole(role)` is a Fastify preHandler. Connection shares (view, use,
+  edit) decide what a user may do with a connection they do not own.
 - Secrets use `SecretBox` (AES-256-GCM, random 96-bit IV, `v1:` envelope). The owning record's id
   is the AAD, so a ciphertext cannot be moved to another row. The key comes from `APP_MASTER_KEY`.
-  pino redacts cookies, auth headers and any `password`/`privateKey`/`passphrase` field.
+  pino redacts cookies, auth headers and any `password`/`privateKey`/`passphrase`/`apiKey` field.
 
 ## App metadata DB
 
@@ -186,4 +203,5 @@ src/
 
 Workspace tabs are a discriminated union (`TabKind`). Each feature registers its tab view in
 `features/workspace/Workspace.tsx`. Tabs persist per user in localStorage (`dbs-workspace:<userId>`)
-so a reload restores them. Server-side persistence comes with Phase 10 collaboration.
+so a reload restores them, and are also saved on the server (`stores/workspace-sync.ts`) for other
+browsers.

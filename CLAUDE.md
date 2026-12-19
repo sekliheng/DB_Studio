@@ -80,7 +80,9 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
    Migrations run automatically at server start.
 9. Workspace packages build to `dist/`. Turbo builds dependencies first; run `pnpm build` once after
    a fresh clone before `pnpm typecheck` in a single app.
-10. Record any non-obvious choice in `docs/DECISIONS.md`; update `docs/PROGRESS.md` at the end of
+10. Keyboard shortcuts go through `useCommands` / `isCommand` in `apps/web/src/lib/shortcuts.ts`, never
+    a hard-coded key check. Keep `e2e/phase10-accessibility.spec.ts` passing.
+11. Record any non-obvious choice in `docs/DECISIONS.md`; update `docs/PROGRESS.md` at the end of
     each phase and commit.
 
 Uploaded files and exports live in `FILES_DIR` (default `apps/server/data/files`, D44).

@@ -205,7 +205,7 @@ test.describe.serial('Phase 3: data viewer / editor', () => {
     await page.keyboard.type('unsaved');
     await page.keyboard.press('Enter');
     const tab = page.getByRole('tab', { name: /e2e_people/ });
-    await tab.getByRole('button', { name: 'Close tab' }).click();
+    await tab.getByTestId('close-tab').click();
     await expect(page.getByRole('dialog')).toContainText('Discard unsaved changes?');
     await page.getByRole('button', { name: 'Discard and close' }).click();
     await expect(tab).toHaveCount(0);

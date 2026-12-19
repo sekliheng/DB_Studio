@@ -238,38 +238,49 @@ Legend: [x] done · [ ] to do · [~] partial
 - [x] Data-modifying CTEs and PostgreSQL `SELECT … INTO` now count as writes everywhere (read-only
       connections, production confirmation, chart queries)
 
-## Phase 10: NoSQL, collaboration, AI, polish
+## Phase 10: NoSQL, collaboration, AI, polish ✅
 
-- [ ] MongoDB module; Redis module
-- [ ] Per-connection sharing, shared projects, audit log, server-side workspace restore, invitations
-- [ ] AI assistant (pluggable provider, encrypted key, never auto-executes)
-- [ ] Command palette, configurable shortcuts
-- [ ] Performance pass (code-splitting), accessibility pass, docs
+- [x] MongoDB: databases and collections in the navigator; documents as grid, tree or JSON with
+      filter, sort and projection; insert, edit and delete with preview and conflict check;
+      aggregation pipeline editor; indexes; schema analysis; import/export as JSON, NDJSON and CSV;
+      server monitor (D58)
+- [x] Redis: key browser by prefix with SCAN, viewers and editors for every value type, expiry,
+      rename and delete, console, server monitor (D58)
+- [x] Connection sharing with users and projects (view, use, edit), shared projects for saved queries,
+      models, charts, dashboards and profiles, invitations by link, audit log, open tabs restored
+      from the server (D59, D60)
+- [x] AI assistant in the query tab: explain, optimize, write SQL and ask, with the current schema;
+      Claude or an OpenAI-compatible server; encrypted key; SQL is inserted, never run (D61)
+- [x] Command palette (Ctrl/Cmd+K), configurable shortcuts, preferences for theme, font size, grid
+      density, date format and NULL display (D62)
+- [x] Performance: Monaco trimmed to the SQL grammars (web build 18 MB → 8 MB), more features loaded on
+      demand, long-lived caching of hashed files (D63)
+- [x] Accessibility: axe scan of the main screens in light and dark; contrast, tab bar keyboard
+      control and names fixed (D63)
+- Not done: the optional Snowflake and ClickHouse drivers
 
 ## Known issues / notes
 
-- Main web bundle is ~760 kB minified (235 kB gzip). Monaco and React Flow are a separate lazy chunk
-  (4.7 MB, loaded when the first query tab opens). Monaco's full entry also emits TypeScript/CSS/HTML
-  workers that the app never loads; trimming them is part of the Phase 10 performance pass.
+- The main web bundle is mostly React, zod and the component libraries. Monaco, React Flow and ECharts
+  load when first needed. The server does not compress static files; put a reverse proxy in front for
+  that.
 - Monaco 0.58 uses the browser EditContext API: e2e tests type by clicking `.view-lines`, then
-  `keyboard.insertText`. Editor shortcuts are handled on the query tab (capture phase) as well as in
-  Monaco, because Ctrl/Cmd+Enter does not always reach Monaco's keybinding service.
+  `keyboard.insertText`. Shortcuts are
+  handled by one capture-phase listener (D62), not by Monaco's keybindings.
 - Vite logs `ws proxy socket error: ECONNRESET` when a browser tab closes abruptly (seen in Playwright
   runs). Harmless dev-proxy noise.
 - SQL Server runs under Rosetta on Apple Silicon (no arm64 image); first start takes about 1 minute.
 - Running every database at once needs about 8 GB of Docker memory. With the default 4 GB, run the
   core set, or stop it before starting the `heavy` profile.
-- Toolbar buttons for future phases are shown disabled with a "Coming in phase N" tooltip.
 - Monaco's own key commands (select all, Home/End, Delete) do not run in headless Chromium, so e2e
   tests type into empty editors only.
 - Phase 1 leaves for later: streaming and explain in the drivers (Phase 2), `buildAlterTable` (Phase 4),
   zod response schemas for the metadata routes (they validate params and query only).
 - SSH tunnels are opened per pooled session rather than shared per connection; fine at current scale.
-- Viewers can browse connections shared with them later (Phase 10), but cannot create connections.
+- Viewers can browse connections shared with them, but cannot create connections.
 - Only connections are drag-and-drop reorderable; groups keep alphabetical order.
 - Data viewer: find & replace works on the loaded page only; deep pages of huge tables use OFFSET
-  (fine to tens of millions of rows, slower beyond). Keyset paging can come with the Phase 10
-  performance pass.
+  (fine to tens of millions of rows, slower beyond). Keyset paging is not implemented.
 - MySQL string literals double backslashes, which assumes the server is not in
   `NO_BACKSLASH_ESCAPES` mode; PostgreSQL literals assume `standard_conforming_strings = on`
   (the default). Both are recorded in D25.
@@ -277,8 +288,6 @@ Legend: [x] done · [ ] to do · [~] partial
 - Desktop installers are unsigned: macOS Gatekeeper and Windows SmartScreen warn on first open
   (macOS: right-click › Open). Signing/notarization and auto-update need certificates (D37).
   Installers must be built on each target OS (native argon2 binaries are installed per platform).
-- The desktop app does not run the BullMQ worker; background jobs (Phase 6+) need an in-process
-  runner there (D36).
 - SQLite: Stop takes effect between row batches, so one long step (a big sort before the first row)
   runs to completion. Node 22 prints a one-time `ExperimentalWarning` for `node:sqlite` (D38).
   SQLite has no users, routines, events or sequences; those buttons are hidden for it.
@@ -293,6 +302,7 @@ Legend: [x] done · [ ] to do · [~] partial
   behind; remove its database access in the designer first.
 - Oracle user management reads the DBA_ views, so the account needs `SELECT_CATALOG_ROLE`. Existing
   Oracle and SQL Server test containers need the new grants at the top of their seed scripts.
-- Dashboards are private to their owner until sharing arrives in Phase 10.
+- Preferences and shortcuts are stored per browser, not on the server.
+- The AI assistant was tested against stand-in servers only, not with a real provider account.
 - MySQL user management needs `CREATE USER` and grant option on the target databases; the Docker
   seed now grants these to `dbstudio` (re-create the containers, or apply them by hand, see D34).

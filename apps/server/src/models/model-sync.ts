@@ -10,15 +10,17 @@ import { models } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import type { Executor, JobRun } from '../jobs/executor.js';
 import { writableTarget } from '../jobs/load.js';
+import { ProjectService } from '../services/projects.js';
 import { pathOf } from '../sync/objects.js';
 import { runPlan } from '../sync/structure.js';
 import { modelSyncPlan } from './model-sql.js';
 
-export async function loadModel(db: AppDb, ownerId: string, id: string) {
+/** A model the user may see: their own, or in one of their projects. */
+export async function loadModel(db: AppDb, userId: string, id: string) {
   const [row] = await db
     .select()
     .from(models)
-    .where(and(eq(models.id, id), eq(models.ownerId, ownerId)));
+    .where(and(eq(models.id, id), new ProjectService(db).canSee(models, userId)));
   if (!row) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Model not found');
   return { ...row, document: row.document as ModelDocument };
 }

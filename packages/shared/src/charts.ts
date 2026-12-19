@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ItemSharing } from './collab.js';
 import type { CellValue, ResultColumn } from './db.js';
 
 /**
@@ -43,7 +44,7 @@ export const saveChartSchema = z.object({
 });
 export type SaveChart = z.infer<typeof saveChartSchema>;
 
-export interface Chart extends SaveChart {
+export interface Chart extends SaveChart, ItemSharing {
   id: string;
   createdAt: string;
   updatedAt: string;
@@ -98,7 +99,7 @@ export const saveDashboardSchema = z.object({
 });
 export type SaveDashboard = z.infer<typeof saveDashboardSchema>;
 
-export interface Dashboard extends SaveDashboard {
+export interface Dashboard extends SaveDashboard, ItemSharing {
   id: string;
   createdAt: string;
   updatedAt: string;

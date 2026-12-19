@@ -15,6 +15,7 @@ import {
   Pencil,
   Plug,
   RefreshCw,
+  Share2,
   Trash2,
   Unplug,
   CopyPlus,
@@ -70,6 +71,7 @@ import { designerKindFor, openDesigner, openNewDesigner } from '@/features/desig
 import { useObjectCommands } from '@/features/designers/ObjectCommands';
 import { hasRole } from '@dbstudio/shared';
 import { useMe } from '@/features/auth/hooks';
+import { useCanShare } from '@/features/sharing/api';
 
 /** Can the current user change objects on this connection? */
 function useCanDesign(conn: PublicConnection): boolean {
@@ -160,6 +162,9 @@ export function ConnectionNode({
   const dup = useDuplicateConnection();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const isOpen = Boolean(dbs.data);
+  const owner = conn.access === 'owner';
+  const canEdit = owner || conn.access === 'edit';
+  const canShare = useCanShare();
 
   const closeConnection = () => {
     toggle(nodeId, false);
@@ -176,7 +181,7 @@ export function ConnectionNode({
         band={conn.isProduction ? '#dc2626' : conn.color}
         icon={<EngineBadge engine={conn.engine} className={isOpen ? '' : 'opacity-60 grayscale'} />}
         label={<span className={isOpen ? 'font-medium' : ''}>{conn.name}</span>}
-        title={`${conn.name} — ${conn.username ? `${conn.username}@` : ''}${conn.host ?? conn.filePath ?? ''}${conn.port ? `:${conn.port}` : ''}`}
+        title={`${conn.name} — ${conn.username ? `${conn.username}@` : ''}${conn.host ?? conn.filePath ?? ''}${conn.port ? `:${conn.port}` : ''}${conn.ownerName ? ` — ${t('navigator.sharedBy', { name: conn.ownerName })}` : ''}`}
         suffix={
           <>
             {conn.isProduction && (
@@ -220,9 +225,16 @@ export function ConnectionNode({
               </ContextMenuItem>
             )}
             <ContextMenuSeparator />
-            <ContextMenuItem onSelect={() => setDialog({ kind: 'connection', id: conn.id })}>
-              <Pencil /> {t('navigator.editConnection')}
-            </ContextMenuItem>
+            {canEdit && (
+              <ContextMenuItem onSelect={() => setDialog({ kind: 'connection', id: conn.id })}>
+                <Pencil /> {t('navigator.editConnection')}
+              </ContextMenuItem>
+            )}
+            {owner && canShare && (
+              <ContextMenuItem onSelect={() => setDialog({ kind: 'share', id: conn.id })}>
+                <Share2 /> {t('navigator.shareConnection')}
+              </ContextMenuItem>
+            )}
             <ContextMenuItem onSelect={() => dup.mutate(conn.id)}>
               <CopyPlus /> {t('navigator.duplicateConnection')}
             </ContextMenuItem>
@@ -234,10 +246,14 @@ export function ConnectionNode({
             <ContextMenuItem disabled={!isOpen} onSelect={() => void dbs.refetch()}>
               <RefreshCw /> {t('common.refresh')}
             </ContextMenuItem>
-            <ContextMenuSeparator />
-            <ContextMenuItem destructive onSelect={() => setConfirmDelete(true)}>
-              <Trash2 /> {t('navigator.deleteConnection')}
-            </ContextMenuItem>
+            {owner && (
+              <>
+                <ContextMenuSeparator />
+                <ContextMenuItem destructive onSelect={() => setConfirmDelete(true)}>
+                  <Trash2 /> {t('navigator.deleteConnection')}
+                </ContextMenuItem>
+              </>
+            )}
           </>
         }
       >

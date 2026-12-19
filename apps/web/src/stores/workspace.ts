@@ -2,25 +2,29 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 /** Each feature adds its own tab kind (query, table-data, designer, …) in later phases. */
-export type TabKind =
-  | 'welcome'
-  | 'admin-users'
-  | 'admin-settings'
-  | 'objects'
-  | 'query'
-  | 'data'
-  | 'designer'
-  | 'jobs'
-  | 'backups'
-  | 'models'
-  | 'model'
-  | 'monitor'
-  | 'automations'
-  | 'charts'
-  | 'chart'
-  | 'dashboard'
-  | 'collection'
-  | 'redis';
+export const TAB_KINDS = [
+  'welcome',
+  'admin-users',
+  'admin-settings',
+  'objects',
+  'query',
+  'data',
+  'designer',
+  'jobs',
+  'backups',
+  'models',
+  'model',
+  'monitor',
+  'automations',
+  'charts',
+  'chart',
+  'dashboard',
+  'collection',
+  'redis',
+  'projects',
+  'audit',
+] as const;
+export type TabKind = (typeof TAB_KINDS)[number];
 
 export interface WorkspaceTab {
   id: string;
@@ -53,7 +57,7 @@ const WELCOME: WorkspaceTab = {
 
 /**
  * Open tabs survive reloads ("workspace restore"). The storage key is per user, set by
- * `bindWorkspaceToUser` after login, so two accounts on one browser keep separate layouts.
+ * `bindWorkspaceToUser` (workspace-sync.ts) after login, so two accounts on one browser keep separate layouts.
  */
 export const useWorkspace = create<WorkspaceState>()(
   persist(
@@ -108,11 +112,3 @@ export const useWorkspace = create<WorkspaceState>()(
     },
   ),
 );
-
-export async function bindWorkspaceToUser(userId: string): Promise<void> {
-  const name = `dbs-workspace:${userId}`;
-  useWorkspace.persist.setOptions({ name });
-  // Restore the saved layout if there is one; resetting first would overwrite it.
-  if (localStorage.getItem(name)) await useWorkspace.persist.rehydrate();
-  else useWorkspace.getState().reset();
-}

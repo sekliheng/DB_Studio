@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/form';
 import { useDrivers } from '@/features/connections/api';
 import { openWizard } from '@/features/jobs/actions';
+import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { useWorkspace } from '@/stores/workspace';
 import { openModel } from './actions';
 import { useDeleteModel, useModels, useSaveModel } from './api';
@@ -103,15 +104,18 @@ export function ModelsTab() {
                   <td className="px-3 py-1">{ENGINE_LABELS[m.engine]}</td>
                   <td className="px-3 py-1 text-right tabular-nums">{m.entities}</td>
                   <td className="px-3 py-1">{new Date(m.updatedAt).toLocaleString()}</td>
-                  <td className="px-3 py-1 text-right">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={t('model.delete', { name: m.name })}
-                      onClick={() => setDeleting(m)}
-                    >
-                      <Trash2 />
-                    </Button>
+                  <td className="flex items-center justify-end px-3 py-1">
+                    <ItemSharing kind="model" item={m} />
+                    {m.mine && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t('model.delete', { name: m.name })}
+                        onClick={() => setDeleting(m)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    )}
                   </td>
                 </tr>
               ))}

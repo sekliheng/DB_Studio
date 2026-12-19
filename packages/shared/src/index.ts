@@ -19,3 +19,4 @@ export * from './automation.js';
 export * from './charts.js';
 export * from './mongo-text.js';
 export * from './nosql.js';
+export * from './collab.js';

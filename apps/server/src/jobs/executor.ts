@@ -48,6 +48,15 @@ export interface JobRun {
   connections: ConnectionService;
   db: AppDb;
   log(level: JobLogEntry['level'], message: string, detail?: string): void;
+  /** Record a statement in the audit log (only when the connection is audited). */
+  audit(entry: {
+    connectionId: string;
+    database?: string;
+    sql: string;
+    durationMs: number;
+    rowCount?: number | null;
+    error?: string;
+  }): Promise<void>;
   /** Mutable progress; call `changed()` after updating it. */
   progress: { done: number; total?: number; failed: number; items: JobItem[] };
   changed(): void;

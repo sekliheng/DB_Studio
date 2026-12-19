@@ -14,6 +14,7 @@ import {
   type Engine,
   type ImportInspectResult,
   type JobKind,
+  type ItemSharing,
   type JobProfile,
   type TypeMapResult,
 } from '@dbstudio/shared';
@@ -27,7 +28,8 @@ const idParams = z.object({ id: z.uuid() });
 const SAMPLE_ROWS = 1000;
 const PREVIEW_ROWS = 50;
 
-const toProfile = (r: JobProfileRow): JobProfile => ({
+const toProfile = (r: JobProfileRow, sharing: ItemSharing): JobProfile => ({
+  ...sharing,
   id: r.id,
   kind: r.kind as JobKind,
   name: r.name,
@@ -35,6 +37,12 @@ const toProfile = (r: JobProfileRow): JobProfile => ({
   createdAt: r.createdAt.toISOString(),
   updatedAt: r.updatedAt.toISOString(),
 });
+
+/**
+ * Only its owner edits a profile, also in a shared project: the owner's schedules may run it
+ * without asking again.
+ */
+const ownProfile = (s: ItemSharing): ItemSharing => ({ ...s, canEdit: s.mine });
 
 /** RFC 6266 attachment header with a UTF-8 file name and an ASCII fallback. */
 function attachment(name: string): string {
@@ -212,14 +220,15 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (req) => {
-      const conds = [eq(jobProfiles.ownerId, req.user!.id)];
+      const conds = [app.projects.canSee(jobProfiles, req.user!.id)];
       if (req.query.kind) conds.push(eq(jobProfiles.kind, req.query.kind));
       const rows = await app.db
         .select()
         .from(jobProfiles)
         .where(and(...conds))
         .orderBy(desc(jobProfiles.updatedAt));
-      return { profiles: rows.map(toProfile) };
+      const sharing = await app.projects.sharing(req.user!.id);
+      return { profiles: rows.map((r) => toProfile(r, ownProfile(sharing(r)))) };
     },
   );
 
@@ -233,7 +242,9 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
         spec: req.body.spec,
       })
       .returning();
-    return reply.status(201).send({ profile: toProfile(row!) });
+    return reply
+      .status(201)
+      .send({ profile: toProfile(row!, (await app.projects.sharing(req.user!.id))(row!)) });
   });
 
   app.put(
@@ -251,7 +262,7 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
         .where(and(eq(jobProfiles.id, req.params.id), eq(jobProfiles.ownerId, req.user!.id)))
         .returning();
       if (!row) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Profile not found');
-      return { profile: toProfile(row) };
+      return { profile: toProfile(row, (await app.projects.sharing(req.user!.id))(row)) };
     },
   );
 
@@ -275,7 +286,9 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
       const [row] = await app.db
         .select()
         .from(jobProfiles)
-        .where(and(eq(jobProfiles.id, req.params.id), eq(jobProfiles.ownerId, req.user!.id)));
+        .where(
+          and(eq(jobProfiles.id, req.params.id), app.projects.canSee(jobProfiles, req.user!.id)),
+        );
       if (!row) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Profile not found');
       const spec = jobSpecSchema.parse({ kind: row.kind, spec: row.spec });
       const job = await app.jobs.start(

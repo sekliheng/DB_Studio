@@ -26,6 +26,7 @@ import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { downloadFile, useJobActions, useJobs, useProfileMutations, useProfiles } from './api';
 import { openWizard } from './actions';
+import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { JobProgress, StatusBadge } from './JobProgress';
 
 const KIND_ICON: Record<JobKind, typeof FileDown> = {
@@ -177,6 +178,7 @@ function Profiles() {
             >
               <Icon className="size-3.5 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate">{p.name}</span>
+              <ItemSharing kind="profile" item={p} />
               <Button
                 size="icon-sm"
                 variant="ghost"
@@ -185,22 +187,26 @@ function Profiles() {
               >
                 <Play />
               </Button>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t('jobs.editProfile', { name: p.name })}
-                onClick={() => hasWizard(kind) && openWizard({ kind, profile: p })}
-              >
-                <Pencil />
-              </Button>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t('common.delete')}
-                onClick={() => m.remove.mutate(p.id)}
-              >
-                <Trash2 />
-              </Button>
+              {p.mine && (
+                <>
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={t('jobs.editProfile', { name: p.name })}
+                    onClick={() => hasWizard(kind) && openWizard({ kind, profile: p })}
+                  >
+                    <Pencil />
+                  </Button>
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={t('common.delete')}
+                    onClick={() => m.remove.mutate(p.id)}
+                  >
+                    <Trash2 />
+                  </Button>
+                </>
+              )}
             </li>
           );
         })}

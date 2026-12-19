@@ -14,6 +14,7 @@ import {
   Network,
   DatabaseBackup,
   PencilRuler,
+  ScrollText,
   Settings,
   Sheet,
   Users,
@@ -44,6 +45,8 @@ const ICONS: Record<TabKind, typeof Home> = {
   dashboard: LayoutDashboard,
   collection: FileJson2,
   redis: KeyRound,
+  projects: Users,
+  audit: ScrollText,
 };
 
 export function TabBar() {

@@ -20,6 +20,7 @@ import { ErrorBox } from '@/components/ErrorBox';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { openQueryTab } from './actions';
+import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { savedKeys } from './useSaveQuery';
 import { snippetText } from './snippets';
 
@@ -210,14 +211,17 @@ function SavedList({ connectionId }: { connectionId?: string }) {
               >
                 {q.name}
               </button>
-              <button
-                type="button"
-                aria-label={t('common.delete')}
-                className="opacity-0 group-hover:opacity-100"
-                onClick={() => setDel(q)}
-              >
-                <Trash2 className="size-3.5 text-muted-foreground hover:text-destructive" />
-              </button>
+              <ItemSharing kind="query" item={q} />
+              {q.mine && (
+                <button
+                  type="button"
+                  aria-label={t('common.delete')}
+                  className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+                  onClick={() => setDel(q)}
+                >
+                  <Trash2 className="size-3.5 text-muted-foreground hover:text-destructive" />
+                </button>
+              )}
             </div>
           ))}
         </div>

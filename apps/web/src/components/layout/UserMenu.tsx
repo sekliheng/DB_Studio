@@ -1,5 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { LogOut, Monitor, Moon, Settings, Sun, Users } from 'lucide-react';
+import {
+  FolderKanban,
+  LogOut,
+  Monitor,
+  Moon,
+  ScrollText,
+  Settings,
+  Sun,
+  Users,
+} from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { hasRole } from '@dbstudio/shared';
 import {
@@ -13,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuthConfig, useLogout, useMe } from '@/features/auth/hooks';
+import { openAuditTab, openProjectsTab } from '@/features/sharing/actions';
 import { useSettings, type Theme } from '@/stores/settings';
 import { useWorkspace } from '@/stores/workspace';
 
@@ -69,6 +79,15 @@ export function UserMenu() {
             <Monitor /> {t('theme.system')}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        {!desktop && (
+          <DropdownMenuItem onSelect={openProjectsTab}>
+            <FolderKanban /> {t('projects.title')}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={openAuditTab}>
+          <ScrollText /> {t('audit.title')}
+        </DropdownMenuItem>
         {hasRole(user.role, 'admin') && (
           <>
             <DropdownMenuSeparator />

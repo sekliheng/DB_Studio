@@ -18,6 +18,7 @@ import {
 } from '@dbstudio/shared';
 import type { AppDb } from '../db/client.js';
 import { files, jobs, type JobRow } from '../db/schema.js';
+import { recordHistory } from '../services/changes.js';
 import { HttpError, toApiErrorBody } from '../errors.js';
 import type { ConnectionService } from '../services/connections.js';
 import { toStoredFile, type FileStore } from '../services/files.js';
@@ -40,6 +41,8 @@ interface Active {
   user: JobUser;
   progress: Progress;
   log: JobLogEntry[];
+  /** Connections the job opened (for the audit log). */
+  connections: Set<string>;
   abort: AbortController;
   emitTimer?: NodeJS.Timeout;
   savedAt: number;
@@ -129,6 +132,7 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
       user,
       progress: { done: 0, failed: 0, items: [] },
       log: [],
+      connections: new Set(),
       abort: new AbortController(),
       savedAt: 0,
     };
@@ -277,10 +281,12 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
       connections: deps.connections,
       db: deps.db,
       log: add,
+      audit: (entry) => recordHistory(deps, { ...entry, userId: user.id, auditOnly: true }),
       progress: a?.progress ?? { done: 0, failed: 0, items: [] },
       changed: () => a && this.#emit(a),
       session: (connectionId, database, fn, role = 'main') => {
         if (!a) return deps.pool.run(user.id, connectionId, { database }, fn);
+        a.connections.add(connectionId);
         const sessionKey = `job:${id}:${role}`;
         keys.add(`${connectionId}|${sessionKey}`);
         return deps.pool.run(user.id, connectionId, { sessionKey, database }, fn);
@@ -349,6 +355,17 @@ export class JobService extends EventEmitter<{ update: [ownerId: string, job: Jo
         result: a.row.result ?? null,
       })
       .where(eq(jobs.id, a.row.id));
+    for (const connectionId of a.connections)
+      await recordHistory(this.deps, {
+        userId: a.user.id,
+        connectionId,
+        sql: `-- Job "${a.row.title}" (${a.row.kind}), ${a.progress.done} row(s)`,
+        status: status === 'cancelled' ? 'cancelled' : status === 'succeeded' ? 'ok' : 'error',
+        durationMs: a.row.finishedAt.getTime() - (a.row.startedAt ?? a.row.finishedAt).getTime(),
+        rowCount: a.progress.done,
+        error: (a.row.error as ApiError['error'] | null)?.message,
+        auditOnly: true,
+      });
     this.#emit(a, true);
     this.#active.delete(a.row.id);
   }

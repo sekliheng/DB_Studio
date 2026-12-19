@@ -22,6 +22,7 @@ import { connectionGroups, connections } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth, requireRole } from '../plugins/auth.js';
 import {
+  assertSecretsStay,
   mergeSecrets,
   settingsFromInput,
   toDriverConfig,
@@ -57,8 +58,9 @@ export const connectionRoutes: FastifyPluginAsyncZod = async (app) => {
     '/connections',
     { schema: { response: { 200: connectionsListResponseSchema } } },
     async (req) => {
-      const [rows, groups] = await Promise.all([
+      const [own, shared, groups] = await Promise.all([
         svc.list(req.user!.id),
+        svc.listShared(req.user!.id),
         app.db
           .select()
           .from(connectionGroups)
@@ -66,7 +68,7 @@ export const connectionRoutes: FastifyPluginAsyncZod = async (app) => {
           .orderBy(asc(connectionGroups.sortOrder), asc(connectionGroups.name)),
       ]);
       return {
-        connections: rows.map((r) => svc.toPublic(r)),
+        connections: [...own, ...shared].map((r) => svc.toPublic(r)),
         groups: groups.map((g) => ({ id: g.id, name: g.name, sortOrder: g.sortOrder })),
       };
     },
@@ -111,8 +113,8 @@ export const connectionRoutes: FastifyPluginAsyncZod = async (app) => {
     '/connections/:id',
     { preHandler: developer, schema: { params: idParams } },
     async (req, reply) => {
-      await app.pool.closeConnection(req.params.id);
       await svc.remove(req.user!.id, req.params.id);
+      await app.pool.closeConnection(req.params.id);
       return reply.status(204).send();
     },
   );
@@ -165,7 +167,9 @@ export const connectionRoutes: FastifyPluginAsyncZod = async (app) => {
     async (req) => {
       const { id, ...input } = req.body;
       // Editing an existing connection: secrets the form left untouched come from storage.
-      const stored = id ? svc.decryptSecrets(await svc.get(req.user!.id, id)) : {};
+      const current = id ? await svc.getEditable(req.user!.id, id) : undefined;
+      const stored = current ? svc.decryptSecrets(current) : {};
+      if (current) assertSecretsStay(current, stored, input);
       const secrets = mergeSecrets(stored, { ...input, savePassword: true });
       if (!input.savePassword && input.password) secrets.password = input.password;
       const config = toDriverConfig(input.engine, settingsFromInput(input), secrets, {

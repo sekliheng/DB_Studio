@@ -66,7 +66,23 @@ async function runSql(ctx: JobRun, step: Extract<AutomationStep, { type: 'sql' }
   await ctx.session(step.connectionId, step.database, async (s) => {
     for (const p of plan) {
       if (ctx.signal.aborted) throw new HttpError(499, ERROR_CODES.CANCELLED, 'Cancelled');
-      const r = await s.query(p.sql, [], { signal: ctx.signal, maxRows: STEP_MAX_ROWS });
+      const started = performance.now();
+      const audit = (rowCount: number | null, error?: string) =>
+        ctx.audit({
+          connectionId: step.connectionId,
+          database: step.database,
+          sql: p.sql,
+          durationMs: performance.now() - started,
+          rowCount,
+          error,
+        });
+      const r = await s
+        .query(p.sql, [], { signal: ctx.signal, maxRows: STEP_MAX_ROWS })
+        .catch(async (err: unknown) => {
+          await audit(null, toApiErrorBody(err).message);
+          throw err;
+        });
+      await audit(r.affectedRows ?? r.rows.length);
       ctx.progress.done += r.affectedRows ?? 0;
       ctx.log(
         'info',

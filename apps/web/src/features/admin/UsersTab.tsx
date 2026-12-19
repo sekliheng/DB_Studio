@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ROLES, type PublicUser, type Role } from '@dbstudio/shared';
 import { api } from '@/lib/api';
+import { Invitations } from './Invitations';
 import { useMe } from '@/features/auth/hooks';
 import { FormError } from '@/features/auth/AuthLayout';
 
@@ -67,6 +68,7 @@ export function UsersTab() {
           })}
         </tbody>
       </table>
+      <Invitations />
     </div>
   );
 }

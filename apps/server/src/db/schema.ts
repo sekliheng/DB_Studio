@@ -6,8 +6,10 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
@@ -44,6 +46,60 @@ export const sessions = pgTable(
 export const appSettings = pgTable('app_settings', {
   key: varchar('key', { length: 100 }).primaryKey(),
   value: text('value').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A team's shared space: saved items and connections placed in it are visible to its members. */
+export const projects = pgTable(
+  'projects',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 100 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('projects_owner_idx').on(t.ownerId)],
+);
+export type ProjectRow = typeof projects.$inferSelect;
+
+/** Members besides the owner. */
+export const projectMembers = pgTable(
+  'project_members',
+  {
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: varchar('role', { length: 12 }).notNull(), // viewer | editor
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.projectId, t.userId] }),
+    index('project_members_user_idx').on(t.userId),
+  ],
+);
+
+/** Account invitations. The link carries a random token; only its SHA-256 hash is stored. */
+export const invitations = pgTable('invitations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: varchar('email', { length: 254 }).notNull().unique(),
+  role: roleEnum('role').notNull(),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+export type InvitationRow = typeof invitations.$inferSelect;
+
+/** Each user's open tabs, so they follow the user to another browser. */
+export const workspaces = pgTable('workspaces', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  state: jsonb('state').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -97,13 +153,35 @@ export const connections = pgTable(
     savePassword: boolean('save_password').notNull().default(true),
     isProduction: boolean('is_production').notNull().default(false),
     readOnly: boolean('read_only').notNull().default(false),
+    auditEnabled: boolean('audit_enabled').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('connections_owner_idx').on(t.ownerId)],
 );
 
-/** One row per executed statement (SQL editor history and, later, the audit log). */
+/** Who else may use a connection: exactly one of `userId` and `projectId` is set. */
+export const connectionShares = pgTable(
+  'connection_shares',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    connectionId: uuid('connection_id')
+      .notNull()
+      .references(() => connections.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    level: varchar('level', { length: 8 }).notNull(), // view | use | edit
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('connection_shares_user_idx').on(t.connectionId, t.userId),
+    uniqueIndex('connection_shares_project_idx').on(t.connectionId, t.projectId),
+    index('connection_shares_by_user_idx').on(t.userId),
+    index('connection_shares_by_project_idx').on(t.projectId),
+  ],
+);
+
+/** One row per executed statement: the SQL editor history and the audit log. */
 export const queryHistory = pgTable(
   'query_history',
   {
@@ -118,9 +196,18 @@ export const queryHistory = pgTable(
     durationMs: integer('duration_ms').notNull(),
     rowCount: integer('row_count'),
     error: text('error'),
+    /** Part of the audit log: the connection had auditing on. Kept when history is cleared. */
+    audited: boolean('audited').notNull().default(false),
+    /** Not shown in the user's own history (cleared, or written only for the audit log). */
+    hidden: boolean('hidden').notNull().default(false),
+    /** Kept for audited rows, so they stay readable after the connection is deleted. */
+    connectionName: varchar('connection_name', { length: 100 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('query_history_user_idx').on(t.userId, t.createdAt)],
+  (t) => [
+    index('query_history_user_idx').on(t.userId, t.createdAt),
+    index('query_history_audit_idx').on(t.audited, t.createdAt),
+  ],
 );
 
 export const savedQueries = pgTable(
@@ -130,6 +217,8 @@ export const savedQueries = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /** Shared with the members of this project. */
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
     connectionId: uuid('connection_id').references(() => connections.id, { onDelete: 'cascade' }),
     folder: varchar('folder', { length: 200 }).notNull().default(''),
     name: varchar('name', { length: 200 }).notNull(),
@@ -239,6 +328,8 @@ export const jobProfiles = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /** Shared with the members of this project. */
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
     kind: varchar('kind', { length: 32 }).notNull(),
     name: varchar('name', { length: 200 }).notNull(),
     spec: jsonb('spec').notNull(),
@@ -263,6 +354,8 @@ export const models = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /** Shared with the members of this project. */
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
     name: varchar('name', { length: 200 }).notNull(),
     engine: varchar('engine', { length: 32 }).notNull(),
     /** ModelDocument. */
@@ -315,6 +408,8 @@ export const charts = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /** Shared with the members of this project. */
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
     name: varchar('name', { length: 200 }).notNull(),
     connectionId: uuid('connection_id')
       .notNull()
@@ -339,6 +434,8 @@ export const dashboards = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /** Shared with the members of this project. */
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
     name: varchar('name', { length: 200 }).notNull(),
     items: jsonb('items').notNull(),
     filters: jsonb('filters').notNull(),

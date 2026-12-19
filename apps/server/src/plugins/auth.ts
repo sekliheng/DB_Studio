@@ -1,5 +1,10 @@
 import fp from 'fastify-plugin';
-import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
+import type {
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+  preHandlerAsyncHookHandler,
+} from 'fastify';
 import { ERROR_CODES, hasRole, type PublicUser, type Role } from '@dbstudio/shared';
 import type { UserRow } from '../db/schema.js';
 import { SESSION_COOKIE } from '../auth/sessions.js';
@@ -28,6 +33,26 @@ export const authPlugin = fp(async (app) => {
     req.user = token ? await app.sessions.resolve(token) : null;
   });
 });
+
+/** Sign the user in: a new session, its token in an HTTP-only cookie. */
+export async function setSessionCookie(
+  app: FastifyInstance,
+  req: FastifyRequest,
+  reply: FastifyReply,
+  userId: string,
+): Promise<void> {
+  const { token, expiresAt } = await app.sessions.create(userId, {
+    userAgent: req.headers['user-agent'],
+    ip: req.ip,
+  });
+  void reply.setCookie(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: app.config.COOKIE_SECURE,
+    path: '/',
+    expires: expiresAt,
+  });
+}
 
 export const requireAuth: preHandlerAsyncHookHandler = async (
   req: FastifyRequest,

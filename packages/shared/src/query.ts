@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ItemSharing } from './collab.js';
 import type { JobSummary } from './jobs.js';
 import type { ApiError } from './errors.js';
 import type { CellValue, ResultColumn } from './db.js';
@@ -146,7 +147,7 @@ export const savedQuerySchema = savedQueryInputSchema.extend({
   createdAt: z.string(),
   updatedAt: z.string(),
 });
-export type SavedQuery = z.infer<typeof savedQuerySchema>;
+export type SavedQuery = z.infer<typeof savedQuerySchema> & ItemSharing;
 
 export const snippetInputSchema = z.object({
   name: z.string().trim().min(1).max(100),

@@ -7,6 +7,7 @@ import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import { useConnections } from '@/features/connections/api';
 import { selectionTarget } from '@/features/navigator/selection';
+import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { useNavigator } from '@/stores/navigator';
 import { useWorkspace } from '@/stores/workspace';
 import { openChart, openDashboard } from './actions';
@@ -25,19 +26,28 @@ export function ChartsTab() {
   const closeTab = useWorkspace((s) => s.closeTab);
   const [deleting, setDeleting] = useState<Deleting>();
   const remove = deleting?.kind === 'dashboard' ? dashM.remove : chartM.remove;
-  const row = (key: string, name: string, info: string, open: () => void, del: () => void) => (
-    <li key={key} className="flex items-center border-b hover:bg-accent/50">
+  const row = (
+    kind: 'chart' | 'dashboard',
+    item: Chart | Dashboard,
+    info: string,
+    open: () => void,
+    del: () => void,
+  ) => (
+    <li key={item.id} className="flex items-center border-b hover:bg-accent/50">
       <button type="button" className="flex-1 px-3 py-1.5 text-left text-sm" onClick={open}>
-        {name} <span className="ml-2 text-xs text-muted-foreground">{info}</span>
+        {item.name} <span className="ml-2 text-xs text-muted-foreground">{info}</span>
       </button>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label={t('charts.delete', { name })}
-        onClick={del}
-      >
-        <Trash2 />
-      </Button>
+      <ItemSharing kind={kind} item={item} />
+      {item.mine && (
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t('charts.delete', { name: item.name })}
+          onClick={del}
+        >
+          <Trash2 />
+        </Button>
+      )}
     </li>
   );
   return (
@@ -69,8 +79,8 @@ export function ChartsTab() {
         <ul className="border-t" aria-label={t('charts.dashboards')}>
           {dashboards.data?.map((x) =>
             row(
-              x.id,
-              x.name,
+              'dashboard',
+              x,
               t('charts.chartCount', { count: x.items.length }),
               () => openDashboard(x.id, x.name),
               () => setDeleting({ kind: 'dashboard', item: x }),
@@ -94,8 +104,8 @@ export function ChartsTab() {
         <ul className="border-t" aria-label={t('charts.charts')}>
           {charts.data?.map((c) =>
             row(
-              c.id,
-              c.name,
+              'chart',
+              c,
               [
                 t(`charts.types.${c.type}`),
                 conns.data?.connections.find((x) => x.id === c.connectionId)?.name,

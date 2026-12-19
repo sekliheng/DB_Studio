@@ -60,7 +60,13 @@ function ConnectionDialogBody({
         className="max-w-2xl"
       >
         {form ? (
-          <ConnectionEditor id={existing?.id} form={form} setForm={setForm} onClose={onClose} />
+          <ConnectionEditor
+            id={existing?.id}
+            owner={!existing || existing.access === 'owner'}
+            form={form}
+            setForm={setForm}
+            onClose={onClose}
+          />
         ) : (
           <EnginePicker onPick={(engine) => setForm(emptyForm(engine))} />
         )}
@@ -103,11 +109,14 @@ function EnginePicker({ onPick }: { onPick(e: Engine): void }) {
 
 function ConnectionEditor({
   id,
+  owner,
   form: f,
   setForm,
   onClose,
 }: {
   id?: string;
+  /** The owner's groups and the audit switch are not offered to others. */
+  owner: boolean;
   form: ConnectionForm;
   setForm(f: ConnectionForm): void;
   onClose(): void;
@@ -203,20 +212,22 @@ function ConnectionEditor({
                 ))}
               </div>
             </Field>
-            <Field label={t('connection.group')} htmlFor="conn-group">
-              <Select
-                id="conn-group"
-                value={f.groupId ?? ''}
-                onChange={(e) => set('groupId', e.target.value || null)}
-              >
-                <option value="">{t('connection.noGroup')}</option>
-                {groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            {owner && (
+              <Field label={t('connection.group')} htmlFor="conn-group">
+                <Select
+                  id="conn-group"
+                  value={f.groupId ?? ''}
+                  onChange={(e) => set('groupId', e.target.value || null)}
+                >
+                  <option value="">{t('connection.noGroup')}</option>
+                  {groups.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
             {isFile ? (
               <Field
                 label={t('connection.filePath')}
@@ -325,6 +336,13 @@ function ConnectionEditor({
                   checked={f.readOnly}
                   onChange={(e) => set('readOnly', e.target.checked)}
                 />
+                {owner && (
+                  <Checkbox
+                    label={t('connection.audit')}
+                    checked={f.auditEnabled}
+                    onChange={(e) => set('auditEnabled', e.target.checked)}
+                  />
+                )}
               </div>
             </Field>
           </TabsContent>

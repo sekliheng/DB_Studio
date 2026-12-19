@@ -1,16 +1,36 @@
-import { and, asc, eq, inArray, max } from 'drizzle-orm';
+import { and, asc, eq, inArray, max, ne, or } from 'drizzle-orm';
 import type { ConnectionConfig } from '@dbstudio/drivers';
 import { splitStatements } from '@dbstudio/sql-tools';
 import {
   ERROR_CODES,
+  SHARE_LEVELS,
+  type ConnectionAccess,
+  type ShareLevel,
   type ConnectionInputParsed,
   type Engine,
   type PublicConnection,
 } from '@dbstudio/shared';
 import type { AppDb } from '../db/client.js';
-import { connections, type ConnectionRow, type ConnectionSettingsJson } from '../db/schema.js';
+import {
+  connectionShares,
+  connections,
+  savedQueries,
+  users,
+  type ConnectionRow,
+  type ConnectionSettingsJson,
+} from '../db/schema.js';
+import type { ProjectService } from './projects.js';
 import type { SecretBox } from '../security/crypto.js';
 import { HttpError } from '../errors.js';
+
+/**
+ * A connection as one user sees it. For a `view` share `readOnly` is always true, so every check
+ * and every session that honours the flag enforces the share too.
+ */
+export type AccessibleConnection = ConnectionRow & {
+  access: ConnectionAccess;
+  ownerName: string | null;
+};
 
 export interface ConnectionSecrets {
   password?: string;
@@ -68,10 +88,55 @@ export function settingsFromInput(input: ConnectionInputParsed): ConnectionSetti
   };
 }
 
+/** Everything that decides where, and as whom, the stored secrets are sent. */
+function endpointOf(engine: string, s: ConnectionSettingsJson): string {
+  const advanced = s.advanced as { engineOptions?: Record<string, unknown> };
+  const options = Object.entries(advanced.engineOptions ?? {}).sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
+  const ssh = s.ssh.enabled ? [s.ssh.host, s.ssh.port, s.ssh.username, s.ssh.authType] : null;
+  return JSON.stringify([
+    engine,
+    s.host ?? null,
+    s.port ?? null,
+    s.username ?? null,
+    s.filePath ?? null,
+    s.ssl.mode,
+    ssh,
+    options,
+  ]);
+}
+
+/**
+ * Someone a connection is shared with may use its secrets but must not learn them. Pointing the
+ * connection at another server would send them there, so then they have to be entered again.
+ */
+export function assertSecretsStay(
+  current: AccessibleConnection,
+  stored: ConnectionSecrets,
+  input: ConnectionInputParsed,
+): void {
+  if (current.access === 'owner') return;
+  if (
+    endpointOf(current.engine, current.settings) ===
+    endpointOf(input.engine, settingsFromInput(input))
+  )
+    return;
+  const kept = mergeSecrets(stored, { ...input, savePassword: true });
+  const given = mergeSecrets({}, { ...input, savePassword: true });
+  if (JSON.stringify(kept) !== JSON.stringify(given))
+    throw new HttpError(
+      400,
+      ERROR_CODES.VALIDATION,
+      'This connection is shared with you. To change its server, sign-in or tunnel, enter (or clear) its passwords, keys and certificates again.',
+    );
+}
+
 export class ConnectionService {
   constructor(
     private readonly db: AppDb,
     private readonly box: SecretBox,
+    private readonly projects: ProjectService,
   ) {}
 
   decryptSecrets(row: Pick<ConnectionRow, 'id' | 'secrets'>): ConnectionSecrets {
@@ -87,14 +152,15 @@ export class ConnectionService {
     return empty ? null : this.box.encrypt(JSON.stringify(secrets), id);
   }
 
-  toPublic(row: ConnectionRow): PublicConnection {
+  toPublic(row: AccessibleConnection): PublicConnection {
     const s = this.decryptSecrets(row);
     const st = row.settings;
     return {
       id: row.id,
       name: row.name,
       engine: row.engine as Engine,
-      groupId: row.groupId,
+      // Groups belong to the owner.
+      groupId: row.access === 'owner' ? row.groupId : null,
       color: row.color,
       sortOrder: row.sortOrder,
       host: st.host,
@@ -106,6 +172,9 @@ export class ConnectionService {
       hasPassword: Boolean(s.password),
       isProduction: row.isProduction,
       readOnly: row.readOnly,
+      auditEnabled: row.auditEnabled,
+      access: row.access,
+      ownerName: row.ownerName,
       advanced: st.advanced,
       ssl: {
         mode: st.ssl.mode as PublicConnection['ssl']['mode'],
@@ -125,29 +194,89 @@ export class ConnectionService {
     };
   }
 
-  async list(ownerId: string): Promise<ConnectionRow[]> {
-    return this.db
+  async list(ownerId: string): Promise<AccessibleConnection[]> {
+    const rows = await this.db
       .select()
       .from(connections)
       .where(eq(connections.ownerId, ownerId))
       .orderBy(asc(connections.sortOrder), asc(connections.name));
+    return rows.map(owned);
   }
 
-  async listByIds(ownerId: string, ids: string[]): Promise<ConnectionRow[]> {
+  /** Connections of other people shared with this user, directly or through a project. */
+  async listShared(userId: string, id?: string): Promise<AccessibleConnection[]> {
+    const rows = await this.db
+      .select({ conn: connections, level: connectionShares.level, ownerName: users.displayName })
+      .from(connectionShares)
+      .innerJoin(connections, eq(connectionShares.connectionId, connections.id))
+      .innerJoin(users, eq(connections.ownerId, users.id))
+      .where(
+        and(
+          id ? eq(connectionShares.connectionId, id) : undefined,
+          or(
+            eq(connectionShares.userId, userId),
+            inArray(connectionShares.projectId, this.projects.ids(userId)),
+          ),
+        ),
+      )
+      .orderBy(asc(connections.name));
+    const best = new Map<string, (typeof rows)[number]>();
+    const rank = (level: string) => SHARE_LEVELS.indexOf(level as ShareLevel);
+    for (const r of rows) {
+      if (r.conn.ownerId === userId) continue;
+      const seen = best.get(r.conn.id);
+      if (!seen || rank(r.level) > rank(seen.level)) best.set(r.conn.id, r);
+    }
+    return [...best.values()].map((r) => ({
+      ...r.conn,
+      readOnly: r.conn.readOnly || r.level === 'view',
+      access: r.level as ShareLevel,
+      ownerName: r.ownerName,
+    }));
+  }
+
+  async listByIds(ownerId: string, ids: string[]): Promise<AccessibleConnection[]> {
     if (!ids.length) return [];
-    return this.db
+    const rows = await this.db
       .select()
       .from(connections)
       .where(and(eq(connections.ownerId, ownerId), inArray(connections.id, ids)));
+    return rows.map(owned);
   }
 
-  async get(ownerId: string, id: string): Promise<ConnectionRow> {
+  /** The connection as `userId` may use it: their own, or shared with them. */
+  async get(userId: string, id: string): Promise<AccessibleConnection> {
     const [row] = await this.db
       .select()
       .from(connections)
-      .where(and(eq(connections.id, id), eq(connections.ownerId, ownerId)))
+      .where(and(eq(connections.id, id), eq(connections.ownerId, userId)))
       .limit(1);
-    if (!row) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Connection not found');
+    if (row) return owned(row);
+    const [shared] = await this.listShared(userId, id);
+    if (!shared) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Connection not found');
+    return shared;
+  }
+
+  /** For what only the owner may do: share, delete. */
+  async getOwned(userId: string, id: string): Promise<AccessibleConnection> {
+    const row = await this.get(userId, id);
+    if (row.access !== 'owner')
+      throw new HttpError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Only the owner of the connection can do this',
+      );
+    return row;
+  }
+
+  async getEditable(userId: string, id: string): Promise<AccessibleConnection> {
+    const row = await this.get(userId, id);
+    if (row.access !== 'owner' && row.access !== 'edit')
+      throw new HttpError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'This connection is shared with you to use, not to edit',
+      );
     return row;
   }
 
@@ -155,7 +284,7 @@ export class ConnectionService {
     ownerId: string,
     input: ConnectionInputParsed,
     rawSecrets?: ConnectionSecrets,
-  ): Promise<ConnectionRow> {
+  ): Promise<AccessibleConnection> {
     const id = crypto.randomUUID();
     const secrets = rawSecrets ?? mergeSecrets({}, input);
     const [{ maxOrder } = { maxOrder: 0 }] = await this.db
@@ -177,18 +306,26 @@ export class ConnectionService {
         savePassword: input.savePassword,
         isProduction: input.isProduction,
         readOnly: input.readOnly,
+        auditEnabled: input.auditEnabled ?? false,
       })
       .returning();
-    return row!;
+    return owned(row!);
   }
 
-  async update(ownerId: string, id: string, input: ConnectionInputParsed): Promise<ConnectionRow> {
-    const current = await this.get(ownerId, id);
-    const secrets = mergeSecrets(this.decryptSecrets(current), input);
+  async update(
+    userId: string,
+    id: string,
+    input: ConnectionInputParsed,
+  ): Promise<AccessibleConnection> {
+    const current = await this.getEditable(userId, id);
+    const mine = current.access === 'owner';
+    const stored = this.decryptSecrets(current);
+    assertSecretsStay(current, stored, input);
+    const secrets = mergeSecrets(stored, input);
     const [row] = await this.db
       .update(connections)
       .set({
-        groupId: input.groupId === undefined ? current.groupId : input.groupId,
+        groupId: input.groupId === undefined || !mine ? current.groupId : input.groupId,
         name: input.name,
         engine: input.engine,
         color: input.color === undefined ? current.color : input.color,
@@ -197,22 +334,29 @@ export class ConnectionService {
         savePassword: input.savePassword,
         isProduction: input.isProduction,
         readOnly: input.readOnly,
+        // The audit log also watches the people the connection is shared with.
+        auditEnabled: mine ? (input.auditEnabled ?? current.auditEnabled) : current.auditEnabled,
         updatedAt: new Date(),
       })
-      .where(and(eq(connections.id, id), eq(connections.ownerId, ownerId)))
+      .where(eq(connections.id, id))
       .returning();
-    return row!;
+    return { ...row!, access: current.access, ownerName: current.ownerName };
   }
 
-  async duplicate(ownerId: string, id: string): Promise<ConnectionRow> {
-    const src = await this.get(ownerId, id);
+  async duplicate(userId: string, id: string): Promise<AccessibleConnection> {
+    const { access, ownerName: _, ...src } = await this.get(userId, id);
+    const mine = access === 'owner';
     const newId = crypto.randomUUID();
-    const secrets = this.decryptSecrets(src);
+    // A copy of someone else's connection starts without their secrets.
+    const secrets = mine ? this.decryptSecrets(src) : {};
     const [row] = await this.db
       .insert(connections)
       .values({
         ...src,
         id: newId,
+        ownerId: userId,
+        groupId: mine ? src.groupId : null,
+        auditEnabled: mine && src.auditEnabled,
         name: `${src.name} (copy)`.slice(0, 100),
         sortOrder: src.sortOrder + 1,
         secrets: this.encryptSecrets(newId, secrets),
@@ -220,16 +364,27 @@ export class ConnectionService {
         updatedAt: new Date(),
       })
       .returning();
-    return row!;
+    return owned(row!);
   }
 
   async remove(ownerId: string, id: string): Promise<void> {
-    await this.get(ownerId, id);
+    await this.getOwned(ownerId, id);
+    // Queries other people saved on this connection are theirs: keep them, unassigned.
+    await this.db
+      .update(savedQueries)
+      .set({ connectionId: null })
+      .where(and(eq(savedQueries.connectionId, id), ne(savedQueries.ownerId, ownerId)));
     await this.db
       .delete(connections)
       .where(and(eq(connections.id, id), eq(connections.ownerId, ownerId)));
   }
 }
+
+const owned = (row: ConnectionRow): AccessibleConnection => ({
+  ...row,
+  access: 'owner',
+  ownerName: null,
+});
 
 /** Build the driver config. `password` overrides (for connections that don't save it). */
 export function toDriverConfig(

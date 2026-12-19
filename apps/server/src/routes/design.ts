@@ -8,7 +8,7 @@ import {
   type DesignAction,
   type DesignResult,
 } from '@dbstudio/shared';
-import { queryHistory } from '../db/schema.js';
+import { recordHistory } from '../services/changes.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';
 
@@ -105,22 +105,15 @@ export const designRoutes: FastifyPluginAsyncZod = async (app) => {
             if (transactional) await s.rollback().catch(() => undefined);
           }
           const durationMs = performance.now() - started;
-          await app.db
-            .insert(queryHistory)
-            .values({
-              userId: user.id,
-              connectionId: conn.id,
-              database: database ?? null,
-              sql: shown
-                .map((x) => `${x};`)
-                .join('\n')
-                .slice(0, 100_000),
-              status: failure ? 'error' : 'ok',
-              durationMs: Math.round(durationMs),
-              rowCount: null,
-              error: failure instanceof Error ? mask(failure.message).slice(0, 10_000) : null,
-            })
-            .catch((err: unknown) => req.log.warn({ err }, 'could not record history'));
+          await recordHistory(app, {
+            userId: user.id,
+            connectionId: conn.id,
+            database,
+            sql: shown.map((x) => `${x};`).join('\n'),
+            status: failure ? 'error' : 'ok',
+            durationMs,
+            error: failure instanceof Error ? mask(failure.message) : null,
+          });
 
           if (failure) {
             if (failure instanceof DriverError) {

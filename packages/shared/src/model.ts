@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ItemSharing } from './collab.js';
 import { engineSchema, type Engine } from './engines.js';
 import { jobEndpointSchema, syncObjectRefSchema } from './sync.js';
 
@@ -124,7 +125,7 @@ export const emptyModel = (engine: Engine): ModelDocument => ({
   layers: [],
 });
 
-export interface ModelSummary {
+export interface ModelSummary extends ItemSharing {
   id: string;
   name: string;
   engine: Engine;

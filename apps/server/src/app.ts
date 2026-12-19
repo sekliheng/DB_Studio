@@ -36,6 +36,12 @@ import { connectionRoutes } from './routes/connections.js';
 import { metaRoutes } from './routes/meta.js';
 import { adminRoutes } from './routes/admin.js';
 import { registerBuiltinDrivers } from '@dbstudio/drivers';
+import { ProjectService } from './services/projects.js';
+import { shareRoutes } from './routes/shares.js';
+import { projectRoutes } from './routes/projects.js';
+import { invitationRoutes } from './routes/invitations.js';
+import { auditRoutes } from './routes/audit.js';
+import { workspaceRoutes } from './routes/workspace.js';
 import { ConnectionService } from './services/connections.js';
 import { NetworkPolicyService } from './services/network.js';
 import { SqliteFilePolicy } from './services/sqlite-files.js';
@@ -56,6 +62,7 @@ declare module 'fastify' {
     sessions: SessionStore;
     secrets: SecretBox;
     connections: ConnectionService;
+    projects: ProjectService;
     network: NetworkPolicyService;
     sqliteFiles: SqliteFilePolicy;
     pool: SessionPool;
@@ -102,7 +109,9 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const secrets = new SecretBox(config.APP_MASTER_KEY);
   app.decorate('secrets', secrets);
   registerBuiltinDrivers();
-  const connectionService = new ConnectionService(appDb.db, secrets);
+  const projectService = new ProjectService(appDb.db);
+  app.decorate('projects', projectService);
+  const connectionService = new ConnectionService(appDb.db, secrets, projectService);
   const network = new NetworkPolicyService(appDb.db);
   app.decorate('connections', connectionService);
   app.decorate('network', network);
@@ -190,6 +199,11 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(jobRoutes);
       await api.register(syncRoutes);
       await api.register(modelRoutes);
+      await api.register(shareRoutes);
+      await api.register(projectRoutes);
+      await api.register(invitationRoutes);
+      await api.register(auditRoutes);
+      await api.register(workspaceRoutes);
       api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: '/api' },

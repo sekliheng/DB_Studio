@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { connectionAccessSchema } from './collab.js';
 import { engineSchema } from './engines.js';
 
 /**
@@ -59,6 +60,8 @@ export const connectionInputSchema = z.object({
   filePath: z.string().max(1024).optional(),
   isProduction: z.boolean().default(false),
   readOnly: z.boolean().default(false),
+  /** Record every statement of every user in the audit log. Only the owner can change it. */
+  auditEnabled: z.boolean().optional(),
   advanced: advancedOptionsSchema.default({}),
   ssl: sslInput.default({ mode: 'disable' }),
   ssh: sshInput.default({ enabled: false, port: 22, authType: 'password' }),
@@ -86,7 +89,12 @@ export const publicConnectionSchema = z.object({
   savePassword: z.boolean(),
   hasPassword: z.boolean(),
   isProduction: z.boolean(),
+  /** Includes the effect of a `view` share. */
   readOnly: z.boolean(),
+  auditEnabled: z.boolean(),
+  access: connectionAccessSchema,
+  /** Set when someone else shared this connection. */
+  ownerName: z.string().nullable(),
   advanced: advancedOptionsSchema,
   ssl: z.object({
     mode: sslModeSchema,

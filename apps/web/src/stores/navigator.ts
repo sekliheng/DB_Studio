@@ -21,6 +21,7 @@ interface NavigatorState {
     | { kind: 'connection'; id?: string }
     | { kind: 'password'; id: string }
     | { kind: 'importExport' }
+    | { kind: 'share'; id: string }
     | null;
   toggle(nodeId: string, value?: boolean): void;
   setOpen(connectionId: string, open: boolean): void;

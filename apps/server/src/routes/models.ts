@@ -9,7 +9,9 @@ import {
   modelDdlSchema,
   reverseEngineerSchema,
   saveModelSchema,
+  ERROR_CODES,
   type Engine,
+  type ItemSharing,
   type ModelDdlResult,
   type ModelDetail,
   type ModelDocument,
@@ -18,6 +20,7 @@ import {
 } from '@dbstudio/shared';
 import { checkModel } from '@dbstudio/sql-tools';
 import { models, type ModelRow } from '../db/schema.js';
+import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';
 import { compareModel, convertModel, forwardScript, reverseEngineer } from '../models/model-sql.js';
 import { loadModel } from '../models/model-sync.js';
@@ -25,7 +28,9 @@ import { pathOf } from '../sync/objects.js';
 
 const idParams = z.object({ id: z.uuid() });
 
-const summary = (r: ModelRow): ModelSummary => ({
+type Sharing = (row: { ownerId: string; projectId: string | null }) => ItemSharing;
+const summary = (r: ModelRow, sharing: Sharing): ModelSummary => ({
+  ...sharing(r),
   id: r.id,
   name: r.name,
   engine: r.engine as Engine,
@@ -33,8 +38,8 @@ const summary = (r: ModelRow): ModelSummary => ({
   createdAt: r.createdAt.toISOString(),
   updatedAt: r.updatedAt.toISOString(),
 });
-const detail = (r: ModelRow): ModelDetail => ({
-  ...summary(r),
+const detail = (r: ModelRow, sharing: Sharing): ModelDetail => ({
+  ...summary(r, sharing),
   document: r.document as ModelDocument,
 });
 
@@ -54,15 +59,16 @@ export const modelRoutes: FastifyPluginAsyncZod = async (app) => {
     const rows = await app.db
       .select()
       .from(models)
-      .where(eq(models.ownerId, req.user!.id))
+      .where(app.projects.canSee(models, req.user!.id))
       .orderBy(desc(models.updatedAt))
       .limit(1000);
-    return { models: rows.map(summary) };
+    const sharing = await app.projects.sharing(req.user!.id);
+    return { models: rows.map((r) => summary(r, sharing)) };
   });
 
   app.get('/models/:id', { schema: { params: idParams } }, async (req) => {
     const row = await loadModel(app.db, req.user!.id, req.params.id);
-    return { model: detail(row) };
+    return { model: detail(row, await app.projects.sharing(req.user!.id)) };
   });
 
   app.post('/models', { schema: { body: saveModelSchema } }, async (req, reply) => {
@@ -75,7 +81,9 @@ export const modelRoutes: FastifyPluginAsyncZod = async (app) => {
         document: req.body.document,
       })
       .returning();
-    return reply.status(201).send({ model: detail(row!) });
+    return reply
+      .status(201)
+      .send({ model: detail(row!, await app.projects.sharing(req.user!.id)) });
   });
 
   app.put('/models/:id', { schema: { params: idParams, body: saveModelSchema } }, async (req) => {
@@ -88,14 +96,19 @@ export const modelRoutes: FastifyPluginAsyncZod = async (app) => {
         document: req.body.document,
         updatedAt: new Date(),
       })
-      .where(and(eq(models.id, req.params.id), eq(models.ownerId, req.user!.id)))
+      .where(and(eq(models.id, req.params.id), app.projects.canEdit(models, req.user!.id)))
       .returning();
-    return { model: detail(row!) };
+    if (!row)
+      throw new HttpError(403, ERROR_CODES.FORBIDDEN, 'You can view this model but not change it');
+    return { model: detail(row, await app.projects.sharing(req.user!.id)) };
   });
 
   app.delete('/models/:id', { schema: { params: idParams } }, async (req, reply) => {
-    await loadModel(app.db, req.user!.id, req.params.id);
-    await app.db.delete(models).where(eq(models.id, req.params.id));
+    const [row] = await app.db
+      .delete(models)
+      .where(and(eq(models.id, req.params.id), eq(models.ownerId, req.user!.id)))
+      .returning();
+    if (!row) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Model not found');
     return reply.status(204).send();
   });
 

@@ -9,10 +9,13 @@ import {
   historyQuerySchema,
   savedQueryInputSchema,
   snippetInputSchema,
+  type ItemSharing,
+  type SavedQuery,
 } from '@dbstudio/shared';
 import { queryHistory, savedQueries, snippets } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth, requireRole } from '../plugins/auth.js';
+import { recordHistory } from '../services/changes.js';
 
 const idParams = z.object({ id: z.uuid() });
 const iso = (d: Date) => d.toISOString();
@@ -24,7 +27,7 @@ export const queryRoutes: FastifyPluginAsyncZod = async (app) => {
   /* ---------- history ---------- */
   app.get('/history', { schema: { querystring: historyQuerySchema } }, async (req) => {
     const q = req.query;
-    const conds = [eq(queryHistory.userId, req.user!.id)];
+    const conds = [eq(queryHistory.userId, req.user!.id), eq(queryHistory.hidden, false)];
     if (q.connectionId) conds.push(eq(queryHistory.connectionId, q.connectionId));
     if (q.search) conds.push(ilike(queryHistory.sql, `%${q.search.replace(/[%_\\]/g, '\\$&')}%`));
     if (q.before) conds.push(lt(queryHistory.createdAt, new Date(q.before)));
@@ -50,12 +53,18 @@ export const queryRoutes: FastifyPluginAsyncZod = async (app) => {
   });
 
   app.delete('/history', async (req, reply) => {
-    await app.db.delete(queryHistory).where(eq(queryHistory.userId, req.user!.id));
+    const mine = eq(queryHistory.userId, req.user!.id);
+    // Audited rows stay in the audit log; they only leave the user's own history.
+    await app.db.transaction(async (tx) => {
+      await tx.delete(queryHistory).where(and(mine, eq(queryHistory.audited, false)));
+      await tx.update(queryHistory).set({ hidden: true }).where(mine);
+    });
     return reply.status(204).send();
   });
 
   /* ---------- saved queries ---------- */
-  const toSaved = (r: typeof savedQueries.$inferSelect) => ({
+  const toSaved = (r: typeof savedQueries.$inferSelect, sharing: ItemSharing): SavedQuery => ({
+    ...sharing,
     id: r.id,
     name: r.name,
     folder: r.folder,
@@ -66,11 +75,13 @@ export const queryRoutes: FastifyPluginAsyncZod = async (app) => {
     createdAt: iso(r.createdAt),
     updatedAt: iso(r.updatedAt),
   });
-  const ownSaved = async (userId: string, id: string) => {
+  const sharingOf = async (userId: string, r: typeof savedQueries.$inferSelect) =>
+    (await app.projects.sharing(userId))(r);
+  const visibleSaved = async (userId: string, id: string) => {
     const [row] = await app.db
       .select()
       .from(savedQueries)
-      .where(and(eq(savedQueries.id, id), eq(savedQueries.ownerId, userId)));
+      .where(and(eq(savedQueries.id, id), app.projects.canSee(savedQueries, userId)));
     if (!row) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Saved query not found');
     return row;
   };
@@ -82,20 +93,22 @@ export const queryRoutes: FastifyPluginAsyncZod = async (app) => {
     '/saved-queries',
     { schema: { querystring: z.object({ connectionId: z.uuid().optional() }) } },
     async (req) => {
-      const conds = [eq(savedQueries.ownerId, req.user!.id)];
+      const conds = [app.projects.canSee(savedQueries, req.user!.id)];
       if (req.query.connectionId) conds.push(eq(savedQueries.connectionId, req.query.connectionId));
       const rows = await app.db
         .select()
         .from(savedQueries)
         .where(and(...conds))
         .orderBy(savedQueries.folder, savedQueries.name);
-      return { queries: rows.map(toSaved) };
+      const sharing = await app.projects.sharing(req.user!.id);
+      return { queries: rows.map((r) => toSaved(r, sharing(r))) };
     },
   );
 
-  app.get('/saved-queries/:id', { schema: { params: idParams } }, async (req) => ({
-    query: toSaved(await ownSaved(req.user!.id, req.params.id)),
-  }));
+  app.get('/saved-queries/:id', { schema: { params: idParams } }, async (req) => {
+    const row = await visibleSaved(req.user!.id, req.params.id);
+    return { query: toSaved(row, await sharingOf(req.user!.id, row)) };
+  });
 
   app.post(
     '/saved-queries',
@@ -106,7 +119,7 @@ export const queryRoutes: FastifyPluginAsyncZod = async (app) => {
         .insert(savedQueries)
         .values({ ...req.body, ownerId: req.user!.id })
         .returning();
-      return reply.status(201).send({ query: toSaved(row!) });
+      return reply.status(201).send({ query: toSaved(row!, await sharingOf(req.user!.id, row!)) });
     },
   );
 
@@ -114,20 +127,33 @@ export const queryRoutes: FastifyPluginAsyncZod = async (app) => {
     '/saved-queries/:id',
     { schema: { params: idParams, body: savedQueryInputSchema.partial() } },
     async (req) => {
-      await ownSaved(req.user!.id, req.params.id);
-      await checkConnection(req.user!.id, req.body.connectionId);
+      const current = await visibleSaved(req.user!.id, req.params.id);
+      // A project editor may not have access to the connection the query already points at.
+      if (req.body.connectionId !== current.connectionId)
+        await checkConnection(req.user!.id, req.body.connectionId);
       const [row] = await app.db
         .update(savedQueries)
         .set({ ...req.body, updatedAt: new Date() })
-        .where(eq(savedQueries.id, req.params.id))
+        .where(
+          and(eq(savedQueries.id, req.params.id), app.projects.canEdit(savedQueries, req.user!.id)),
+        )
         .returning();
-      return { query: toSaved(row!) };
+      if (!row)
+        throw new HttpError(
+          403,
+          ERROR_CODES.FORBIDDEN,
+          'You can view this query but not change it',
+        );
+      return { query: toSaved(row, await sharingOf(req.user!.id, row)) };
     },
   );
 
   app.delete('/saved-queries/:id', { schema: { params: idParams } }, async (req, reply) => {
-    await ownSaved(req.user!.id, req.params.id);
-    await app.db.delete(savedQueries).where(eq(savedQueries.id, req.params.id));
+    const [row] = await app.db
+      .delete(savedQueries)
+      .where(and(eq(savedQueries.id, req.params.id), eq(savedQueries.ownerId, req.user!.id)))
+      .returning();
+    if (!row) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Saved query not found');
     return reply.status(204).send();
   });
 
@@ -207,7 +233,18 @@ export const queryRoutes: FastifyPluginAsyncZod = async (app) => {
         async (s) => {
           if (req.body.database || req.body.schema)
             await s.setContext({ database: req.body.database, schema: req.body.schema });
-          return { plan: await s.explain(req.body.sql, { analyze: req.body.analyze }) };
+          const started = performance.now();
+          const plan = await s.explain(req.body.sql, { analyze: req.body.analyze });
+          if (req.body.analyze)
+            await recordHistory(app, {
+              userId: req.user!.id,
+              connectionId: conn.id,
+              database: req.body.database ?? req.body.schema,
+              sql: `-- EXPLAIN ANALYZE\n${req.body.sql}`,
+              durationMs: performance.now() - started,
+              auditOnly: true,
+            });
+          return { plan };
         },
       );
     },

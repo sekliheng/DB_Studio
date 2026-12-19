@@ -10,15 +10,13 @@ import {
 } from '@dbstudio/shared';
 import type { z } from 'zod';
 import type { AppDb } from '../db/client.js';
-import { queryHistory } from '../db/schema.js';
+import { recordHistory } from './changes.js';
 import { HttpError, toApiErrorBody } from '../errors.js';
 import type { ConnectionService } from './connections.js';
 import type { SessionPool } from './pool.js';
 
 type RunRequest = z.output<typeof queryRunSchema>;
 type Send = (msg: ServerMessage) => void;
-
-const HISTORY_SQL_LIMIT = 64 * 1024;
 
 export interface StatementPlan {
   index: number;
@@ -308,20 +306,13 @@ export class QueryRunner {
       error: string | null;
     },
   ): Promise<void> {
-    try {
-      await this.deps.db.insert(queryHistory).values({
-        userId,
-        connectionId: req.connectionId,
-        database: req.database ?? req.schema ?? null,
-        sql: sql.slice(0, HISTORY_SQL_LIMIT),
-        status: r.status,
-        durationMs: Math.round(r.durationMs),
-        rowCount: r.rowCount,
-        error: r.error?.slice(0, 2000) ?? null,
-      });
-    } catch (err) {
-      this.deps.log.warn({ err }, 'could not record query history');
-    }
+    await recordHistory(this.deps, {
+      userId,
+      connectionId: req.connectionId,
+      database: req.database ?? req.schema,
+      sql,
+      ...r,
+    });
   }
 }
 

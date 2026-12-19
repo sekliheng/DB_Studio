@@ -14,6 +14,7 @@ import {
   type Dashboard,
   type DashboardFilter,
   type DashboardItem,
+  type ItemSharing,
   type SaveChart,
 } from '@dbstudio/shared';
 import {
@@ -27,11 +28,13 @@ import {
 import { charts, dashboards, type ChartRow, type DashboardRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';
+import { recordHistory } from '../services/changes.js';
 
 const idParams = z.object({ id: z.uuid() });
 const TIMEOUT_MS = 60_000;
 
-const toChart = (r: ChartRow): Chart => ({
+const toChart = (r: ChartRow, sharing: ItemSharing): Chart => ({
+  ...sharing,
   id: r.id,
   name: r.name,
   connectionId: r.connectionId,
@@ -43,7 +46,8 @@ const toChart = (r: ChartRow): Chart => ({
   createdAt: r.createdAt.toISOString(),
   updatedAt: r.updatedAt.toISOString(),
 });
-const toDashboard = (r: DashboardRow): Dashboard => ({
+const toDashboard = (r: DashboardRow, sharing: ItemSharing): Dashboard => ({
+  ...sharing,
   id: r.id,
   name: r.name,
   items: r.items as DashboardItem[],
@@ -87,6 +91,15 @@ export const chartRoutes: FastifyPluginAsyncZod = async (app) => {
         async (s, d) => {
           if (schema && d.capabilities.schemas) await s.setContext({ database, schema });
           const r = await s.query(text, [], { maxRows: CHART_MAX_ROWS, timeoutMs: TIMEOUT_MS });
+          await recordHistory(app, {
+            userId: user.id,
+            connectionId,
+            database: database ?? schema,
+            sql: text,
+            durationMs: r.durationMs,
+            rowCount: r.rows.length,
+            auditOnly: true,
+          });
           return { columns: r.columns, rows: r.rows, truncated: r.truncated };
         },
       );
@@ -95,8 +108,9 @@ export const chartRoutes: FastifyPluginAsyncZod = async (app) => {
 
   /* ---------- charts ---------- */
 
-  const chartValues = async (userId: string, b: SaveChart) => {
-    await app.connections.get(userId, b.connectionId); // must be the user's
+  const chartValues = async (userId: string, b: SaveChart, currentConnection?: string) => {
+    // A project editor may not have access to the connection the chart already uses.
+    if (b.connectionId !== currentConnection) await app.connections.get(userId, b.connectionId);
     return { ...b, database: b.database ?? null, schema: b.schema ?? null };
   };
   const ownChart = (userId: string, id: string) =>
@@ -106,13 +120,20 @@ export const chartRoutes: FastifyPluginAsyncZod = async (app) => {
     return row;
   };
 
+  /** Why an update matched nothing: not visible, or visible but read-only. */
+  const refuse = (visible: boolean, what: string) =>
+    visible
+      ? new HttpError(403, ERROR_CODES.FORBIDDEN, `You can view this ${what} but not change it`)
+      : new HttpError(404, ERROR_CODES.NOT_FOUND, `${what} not found`);
+
   app.get('/charts', async (req) => {
     const rows = await app.db
       .select()
       .from(charts)
-      .where(eq(charts.ownerId, req.user!.id))
+      .where(app.projects.canSee(charts, req.user!.id))
       .orderBy(charts.name);
-    return { charts: rows.map(toChart) };
+    const sharing = await app.projects.sharing(req.user!.id);
+    return { charts: rows.map((r) => toChart(r, sharing(r))) };
   });
 
   app.post('/charts', { schema: { body: saveChartSchema } }, async (req, reply) => {
@@ -121,17 +142,28 @@ export const chartRoutes: FastifyPluginAsyncZod = async (app) => {
       .insert(charts)
       .values({ ownerId: userId, ...(await chartValues(userId, req.body)) })
       .returning();
-    return reply.status(201).send({ chart: toChart(row!) });
+    return reply
+      .status(201)
+      .send({ chart: toChart(row!, (await app.projects.sharing(userId))(row!)) });
   });
 
   app.put('/charts/:id', { schema: { params: idParams, body: saveChartSchema } }, async (req) => {
     const userId = req.user!.id;
+    const [current] = await app.db
+      .select()
+      .from(charts)
+      .where(and(eq(charts.id, req.params.id), app.projects.canSee(charts, userId)));
+    if (!current) throw refuse(false, 'chart');
     const [row] = await app.db
       .update(charts)
-      .set({ ...(await chartValues(userId, req.body)), updatedAt: new Date() })
-      .where(ownChart(userId, req.params.id))
+      .set({
+        ...(await chartValues(userId, req.body, current.connectionId)),
+        updatedAt: new Date(),
+      })
+      .where(and(eq(charts.id, req.params.id), app.projects.canEdit(charts, userId)))
       .returning();
-    return { chart: toChart(found(row, 'Chart')) };
+    if (!row) throw refuse(true, 'chart');
+    return { chart: toChart(row, (await app.projects.sharing(userId))(row)) };
   });
 
   app.delete('/charts/:id', { schema: { params: idParams } }, async (req, reply) => {
@@ -152,9 +184,10 @@ export const chartRoutes: FastifyPluginAsyncZod = async (app) => {
     const rows = await app.db
       .select()
       .from(dashboards)
-      .where(eq(dashboards.ownerId, req.user!.id))
+      .where(app.projects.canSee(dashboards, req.user!.id))
       .orderBy(dashboards.name);
-    return { dashboards: rows.map(toDashboard) };
+    const sharing = await app.projects.sharing(req.user!.id);
+    return { dashboards: rows.map((r) => toDashboard(r, sharing(r))) };
   });
 
   app.post('/dashboards', { schema: { body: saveDashboardSchema } }, async (req, reply) => {
@@ -162,7 +195,8 @@ export const chartRoutes: FastifyPluginAsyncZod = async (app) => {
       .insert(dashboards)
       .values({ ownerId: req.user!.id, ...req.body })
       .returning();
-    return reply.status(201).send({ dashboard: toDashboard(row!) });
+    const sharing = await app.projects.sharing(req.user!.id);
+    return reply.status(201).send({ dashboard: toDashboard(row!, sharing(row!)) });
   });
 
   app.put(
@@ -172,9 +206,20 @@ export const chartRoutes: FastifyPluginAsyncZod = async (app) => {
       const [row] = await app.db
         .update(dashboards)
         .set({ ...req.body, updatedAt: new Date() })
-        .where(ownDashboard(req.user!.id, req.params.id))
+        .where(
+          and(eq(dashboards.id, req.params.id), app.projects.canEdit(dashboards, req.user!.id)),
+        )
         .returning();
-      return { dashboard: toDashboard(found(row, 'Dashboard')) };
+      if (!row) {
+        const [seen] = await app.db
+          .select({ id: dashboards.id })
+          .from(dashboards)
+          .where(
+            and(eq(dashboards.id, req.params.id), app.projects.canSee(dashboards, req.user!.id)),
+          );
+        throw refuse(Boolean(seen), 'dashboard');
+      }
+      return { dashboard: toDashboard(row, (await app.projects.sharing(req.user!.id))(row)) };
     },
   );
 

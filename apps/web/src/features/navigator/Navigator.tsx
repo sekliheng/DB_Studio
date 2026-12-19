@@ -39,7 +39,8 @@ export function Navigator() {
   const [groupPrompt, setGroupPrompt] = useState<{ id?: string; name?: string } | null>(null);
   const [groupDelete, setGroupDelete] = useState<ConnectionGroup | null>(null);
 
-  const connections = data?.connections ?? [];
+  const connections = data?.connections.filter((c) => c.access === 'owner') ?? [];
+  const shared = data?.connections.filter((c) => c.access !== 'owner') ?? [];
   const lower = filter.toLowerCase();
   const visible = (c: PublicConnection) =>
     !filter ||
@@ -137,7 +138,7 @@ export function Navigator() {
             {error.message}
           </TreeMessage>
         )}
-        {data && connections.length === 0 && (
+        {data && data.connections.length === 0 && (
           <div className="flex flex-col items-center gap-2 p-6 text-center">
             <Plug className="size-8 text-muted-foreground/50" strokeWidth={1.4} />
             <div className="text-sm font-medium">{t('navigator.empty')}</div>
@@ -185,6 +186,16 @@ export function Navigator() {
           .map((c) => (
             <ConnectionNode key={c.id} conn={c} depth={0} drag={dragFor(c)} />
           ))}
+        {shared.some(visible) && (
+          <>
+            <div className="px-3 pb-0.5 pt-3 text-[11px] font-semibold text-muted-foreground">
+              {t('navigator.sharedWithMe')}
+            </div>
+            {shared.filter(visible).map((c) => (
+              <ConnectionNode key={c.id} conn={c} depth={0} drag={{}} />
+            ))}
+          </>
+        )}
       </div>
 
       {groupPrompt && (

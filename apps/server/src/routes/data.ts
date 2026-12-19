@@ -11,7 +11,7 @@ import {
   type ApplyChangesResult,
   type DataPage,
 } from '@dbstudio/shared';
-import { queryHistory } from '../db/schema.js';
+import { recordHistory } from '../services/changes.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';
 
@@ -51,6 +51,15 @@ export const dataRoutes: FastifyPluginAsyncZod = async (app) => {
         const q = req.body;
         const sql = d.buildSelectPage({ ...q, limit: q.limit, offset: q.offset });
         const r = await s.query(sql, [], { maxRows: q.limit + 1 });
+        await recordHistory(app, {
+          userId: req.user!.id,
+          connectionId: conn.id,
+          database: q.table.database ?? q.table.schema,
+          sql,
+          durationMs: r.durationMs,
+          rowCount: Math.min(r.rows.length, q.limit),
+          auditOnly: true,
+        });
         return {
           columns: r.columns,
           rows: r.rows.slice(0, q.limit),
@@ -134,22 +143,14 @@ export const dataRoutes: FastifyPluginAsyncZod = async (app) => {
           throw err;
         }
         const durationMs = performance.now() - started;
-        await app.db
-          .insert(queryHistory)
-          .values({
-            userId: user.id,
-            connectionId: conn.id,
-            database: body.table.database ?? body.table.schema ?? null,
-            sql: statements
-              .map((x) => `${x};`)
-              .join('\n')
-              .slice(0, 100_000),
-            status: 'ok',
-            durationMs: Math.round(durationMs),
-            rowCount: affected.reduce((a, b) => a + b, 0),
-            error: null,
-          })
-          .catch((err: unknown) => req.log.warn({ err }, 'could not record history'));
+        await recordHistory(app, {
+          userId: user.id,
+          connectionId: conn.id,
+          database: body.table.database ?? body.table.schema,
+          sql: statements.map((x) => `${x};`).join('\n'),
+          durationMs,
+          rowCount: affected.reduce((a, b) => a + b, 0),
+        });
         return { statements, affected, durationMs };
       });
     },

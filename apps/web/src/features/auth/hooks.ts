@@ -7,6 +7,7 @@ import type {
 } from '@dbstudio/shared';
 import { api, ApiRequestError } from '@/lib/api';
 import i18n from '@/i18n';
+import { releaseWorkspace } from '@/stores/workspace-sync';
 
 export const authKeys = { me: ['auth', 'me'] as const, config: ['auth', 'config'] as const };
 
@@ -54,7 +55,10 @@ export function useRegister() {
 export function useLogout() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api<void>('POST', '/auth/logout'),
+    mutationFn: async () => {
+      await releaseWorkspace();
+      await api<void>('POST', '/auth/logout');
+    },
     onSuccess: () => {
       qc.clear();
       qc.setQueryData(authKeys.me, null);

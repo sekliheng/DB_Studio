@@ -7,7 +7,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui
 import { Field } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ErrorBox } from '@/components/ErrorBox';
-import { api } from '@/lib/api';
+import { api, ApiRequestError } from '@/lib/api';
 import { toast } from '@/lib/toast';
 import { useWorkspace, type WorkspaceTab } from '@/stores/workspace';
 import type { QueryTabState } from './actions';
@@ -28,16 +28,23 @@ export function useSaveQuery(
   const [folder, setFolder] = useState('');
 
   const mutation = useMutation({
-    mutationFn: async (input: SavedQueryInput) =>
-      state.savedQueryId
-        ? (await api<{ query: SavedQuery }>('PUT', `/saved-queries/${state.savedQueryId}`, input))
-            .query
+    mutationFn: async ({ id, input }: { id?: string; input: SavedQueryInput }) =>
+      id
+        ? (await api<{ query: SavedQuery }>('PUT', `/saved-queries/${id}`, input)).query
         : (await api<{ query: SavedQuery }>('POST', '/saved-queries', input)).query,
     onSuccess: (q) => {
       updateTab(tab.id, { title: q.name, translate: false, state: { savedQueryId: q.id, sql } });
       void qc.invalidateQueries({ queryKey: savedKeys.all });
       toast.success(t('query.savedToast', { name: q.name }));
       setAsking(false);
+    },
+    onError: (e, { id }) => {
+      if (!id) return; // shown in the dialog
+      // A shared query this user may only view, or one that was deleted: offer to save a copy.
+      if (e instanceof ApiRequestError && (e.status === 403 || e.status === 404)) {
+        setName(tab.title);
+        setAsking(true);
+      } else toast.error(e.message);
     },
   });
 
@@ -48,7 +55,8 @@ export function useSaveQuery(
     schema: state.schema ?? null,
   };
   const save = () => {
-    if (state.savedQueryId) mutation.mutate({ ...base, name: tab.title });
+    if (state.savedQueryId)
+      mutation.mutate({ id: state.savedQueryId, input: { ...base, name: tab.title } });
     else {
       setName('');
       setAsking(true);
@@ -61,7 +69,7 @@ export function useSaveQuery(
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            mutation.mutate({ ...base, name, folder });
+            mutation.mutate({ input: { ...base, name, folder } });
           }}
         >
           <DialogBody className="space-y-3">

@@ -2,6 +2,7 @@ import { modelSyncSpecSchema } from './model.js';
 import { generateSpecSchema } from './generate.js';
 import { mongoExportSpecSchema, mongoImportSpecSchema } from './nosql.js';
 import { z } from 'zod';
+import type { ItemSharing } from './collab.js';
 import type { ApiError } from './errors.js';
 import { columnDefSchema } from './design.js';
 import { filterNodeSchema, sortSchema } from './data.js';
@@ -412,7 +413,7 @@ export const saveProfileSchema = z.intersection(
 );
 export type SaveProfileInput = z.input<typeof saveProfileSchema>;
 
-export interface JobProfile {
+export interface JobProfile extends ItemSharing {
   id: string;
   kind: JobKind;
   name: string;

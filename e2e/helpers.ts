@@ -8,6 +8,12 @@ export const ADMIN = {
 
 /** Sign in as the admin, creating the account first when the app still needs setup. */
 export async function signInAdmin(page: Page): Promise<void> {
+  // The admin is shared by all tests: start without the tabs earlier tests saved on the server.
+  await page.route('**/api/workspace', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ json: { state: null, updatedAt: null } })
+      : route.continue(),
+  );
   await page.goto('/');
   const toolbar = page.getByRole('toolbar', { name: 'Main toolbar' });
   const setup = page.getByRole('heading', { name: 'Set up DBStudio Web' });

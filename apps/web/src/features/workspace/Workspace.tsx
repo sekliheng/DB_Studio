@@ -32,6 +32,12 @@ const ChartTab = lazy(() => import('@/features/charts/ChartTab'));
 const DashboardTab = lazy(() => import('@/features/charts/DashboardTab'));
 const MonitorTab = lazy(() => import('@/features/monitor/MonitorTab'));
 const MongoTab = lazy(() => import('@/features/mongo/MongoTab'));
+const ProjectsTab = lazy(() =>
+  import('@/features/sharing/ProjectsTab').then((m) => ({ default: m.ProjectsTab })),
+);
+const AuditTab = lazy(() =>
+  import('@/features/audit/AuditTab').then((m) => ({ default: m.AuditTab })),
+);
 const RedisTab = lazy(() => import('@/features/redis/RedisTab'));
 
 const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element> = {
@@ -53,6 +59,8 @@ const VIEWS: Record<TabKind, (props: { tab: WorkspaceTab }) => React.JSX.Element
   dashboard: ({ tab }) => <DashboardTab tab={tab} />,
   collection: ({ tab }) => <MongoTab tab={tab} />,
   redis: ({ tab }) => <RedisTab tab={tab} />,
+  projects: () => <ProjectsTab />,
+  audit: () => <AuditTab />,
 };
 
 export function Workspace() {

@@ -37,6 +37,7 @@ export interface ConnectionForm {
   engineOptions: Record<string, string | number | boolean>;
   isProduction: boolean;
   readOnly: boolean;
+  auditEnabled: boolean;
   connectTimeoutSec: string;
   queryTimeoutSec: string;
   keepAliveSec: string;
@@ -74,6 +75,7 @@ export function emptyForm(engine: Engine): ConnectionForm {
     engineOptions: {},
     isProduction: false,
     readOnly: false,
+    auditEnabled: false,
     connectTimeoutSec: '10',
     queryTimeoutSec: '',
     keepAliveSec: '30',
@@ -114,6 +116,7 @@ export function formFromConnection(c: PublicConnection): ConnectionForm {
     engineOptions: c.advanced.engineOptions ?? {},
     isProduction: c.isProduction,
     readOnly: c.readOnly,
+    auditEnabled: c.auditEnabled,
     connectTimeoutSec: sec(c.advanced.connectTimeoutMs),
     queryTimeoutSec: sec(c.advanced.queryTimeoutMs),
     keepAliveSec: sec(c.advanced.keepAliveIntervalMs),
@@ -166,6 +169,7 @@ export function formToInput(f: ConnectionForm): ConnectionInput {
     filePath: f.filePath.trim() || undefined,
     isProduction: f.isProduction,
     readOnly: f.readOnly,
+    auditEnabled: f.auditEnabled,
     advanced: {
       connectTimeoutMs: ms(f.connectTimeoutSec),
       queryTimeoutMs: ms(f.queryTimeoutSec),

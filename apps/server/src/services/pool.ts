@@ -115,7 +115,8 @@ export class SessionPool {
     const dbPart = driver.capabilities.databaseScopedSessions
       ? (opts.database ?? row.settings.database ?? '')
       : '';
-    const key = `${userId}|${connectionId}|${opts.sessionKey ?? 'meta'}|${dbPart}`;
+    // The mode is part of the key: after a share is lowered to `view`, no writable session is reused.
+    const key = `${userId}|${connectionId}|${opts.sessionKey ?? 'meta'}|${dbPart}|${row.readOnly ? 'ro' : 'rw'}`;
     const existing = this.#entries.get(key);
     if (existing) {
       existing.lastUsed = Date.now();

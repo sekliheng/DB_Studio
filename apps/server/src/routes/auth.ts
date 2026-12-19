@@ -1,5 +1,4 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import type { FastifyReply } from 'fastify';
 import { count, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import {
@@ -13,27 +12,11 @@ import { users } from '../db/schema.js';
 import { SESSION_COOKIE } from '../auth/sessions.js';
 import { dummyHash, hashPassword, verifyPassword } from '../security/password.js';
 import { HttpError } from '../errors.js';
-import { requireAuth, toPublicUser } from '../plugins/auth.js';
+import { requireAuth, setSessionCookie, toPublicUser } from '../plugins/auth.js';
 
 export const authRoutes: FastifyPluginAsyncZod = async (app) => {
   const authRateLimit = { rateLimit: { max: app.config.AUTH_RATE_LIMIT, timeWindow: '1 minute' } };
   const userCount = async () => (await app.db.select({ n: count() }).from(users))[0]?.n ?? 0;
-
-  const setSessionCookie = async (
-    reply: FastifyReply,
-    userId: string,
-    ua?: string,
-    ip?: string,
-  ) => {
-    const { token, expiresAt } = await app.sessions.create(userId, { userAgent: ua, ip });
-    void reply.setCookie(SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: 'strict',
-      secure: app.config.COOKIE_SECURE,
-      path: '/',
-      expires: expiresAt,
-    });
-  };
 
   app.get('/auth/config', { schema: { response: { 200: authConfigResponseSchema } } }, async () => {
     const n = await userCount();
@@ -79,7 +62,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
           role: n === 0 ? 'admin' : 'developer',
         })
         .returning();
-      await setSessionCookie(reply, user!.id, req.headers['user-agent'], req.ip);
+      await setSessionCookie(app, req, reply, user!.id);
       return reply.status(201).send({ user: toPublicUser(user!) });
     },
   );
@@ -100,7 +83,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
       const ok = await verifyPassword(user?.passwordHash ?? (await dummyHash()), req.body.password);
       if (!user || !ok)
         throw new HttpError(401, ERROR_CODES.INVALID_CREDENTIALS, 'Invalid email or password');
-      await setSessionCookie(reply, user.id, req.headers['user-agent'], req.ip);
+      await setSessionCookie(app, req, reply, user.id);
       return { user: toPublicUser(user) };
     },
   );

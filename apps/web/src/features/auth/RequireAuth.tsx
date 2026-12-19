@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { bindWorkspaceToUser } from '@/stores/workspace';
+import { bindWorkspaceToUser } from '@/stores/workspace-sync';
 import { useAuthConfig, useMe } from './hooks';
 
 /** Gate for the app shell; also restores the signed-in user's saved workspace. */

@@ -18,6 +18,7 @@ import {
   Scissors,
   Square,
   TextCursorInput,
+  Sparkles,
   Workflow,
 } from 'lucide-react';
 import type { DriverCapabilities } from '@dbstudio/shared';
@@ -66,6 +67,8 @@ interface Props {
   };
   onRunScript(sql: string, stopOnError: boolean): void;
   saving: boolean;
+  /** Offer the AI assistant. */
+  ai: boolean;
 }
 
 function Elapsed({ since }: { since: number }) {
@@ -140,7 +143,11 @@ export function QueryToolbar(p: Props) {
     </Tooltip>
   );
 
-  const side = (key: 'history' | 'saved' | 'snippets', label: string, icon: React.ReactNode) => (
+  const side = (
+    key: 'history' | 'saved' | 'snippets' | 'ai',
+    label: string,
+    icon: React.ReactNode,
+  ) => (
     <Tooltip content={label}>
       <Button
         variant={p.state.side === key ? 'outline' : 'ghost'}
@@ -353,6 +360,7 @@ export function QueryToolbar(p: Props) {
             <Workflow />
           </Button>
         </Tooltip>
+        {p.ai && side('ai', t('query.ai'), <Sparkles />)}
         {side('history', t('query.history'), <History />)}
         {side('saved', t('query.saved'), <BookMarked />)}
         {side(

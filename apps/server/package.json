@@ -14,6 +14,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@dbstudio/drivers": "workspace:*",
     "@dbstudio/shared": "workspace:*",
     "@dbstudio/sql-tools": "workspace:*",

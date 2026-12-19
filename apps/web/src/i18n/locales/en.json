@@ -333,6 +333,20 @@
       "testTo": "Send a test to…",
       "test": "Send test",
       "sent": "Test e-mail sent"
+    },
+    "ai": {
+      "title": "AI assistant",
+      "body": "Optional. Explains, optimizes and writes SQL in the query editor. Questions, SQL text, execution plans and the names and types of tables and columns are sent to this provider. Table rows are never sent, but values written in SQL are.",
+      "provider": "Provider",
+      "providers": {
+        "anthropic": "Claude (Anthropic)",
+        "openai": "OpenAI-compatible server"
+      },
+      "model": "Model",
+      "baseUrl": "API address",
+      "baseUrlDefault": "Default address",
+      "key": "API key",
+      "remove": "Turn off"
     }
   },
   "sqlPreview": {
@@ -441,7 +455,8 @@
       }
     },
     "editResult": "Edit",
-    "stopEditing": "Done editing"
+    "stopEditing": "Done editing",
+    "ai": "Assistant"
   },
   "plan": {
     "cost": "Cost",
@@ -1938,5 +1953,28 @@
     "acceptTitle": "Join the workspace",
     "acceptHint": "You are invited as {{role}}. Choose a name and a password.",
     "invalid": "This invitation is no longer valid. Ask an admin for a new link."
+  },
+  "ai": {
+    "explain": "Explain this SQL",
+    "optimize": "Optimize",
+    "write": "Write SQL",
+    "ask": "Ask",
+    "chat": "Question",
+    "stop": "Stop",
+    "clear": "Clear conversation",
+    "question": "Question for the assistant",
+    "placeholder": "Describe the query you need, or ask a question",
+    "empty": "Select a statement or put the cursor in one, then explain or optimize it. Or describe the query you need below.",
+    "needConnection": "Choose a connection first.",
+    "needStatement": "Put the cursor in a statement first.",
+    "tooLong": "This statement is too long for the assistant.",
+    "insert": "Insert into editor",
+    "thinking": "Writing…",
+    "stopped": "Stopped.",
+    "truncated": "The answer was cut off because it reached the length limit.",
+    "partialSchema": "This schema is large: only part of its columns were sent, so check the names.",
+    "privacy": "Sends your SQL, its execution plan and table and column names to {{model}}. Never runs SQL.",
+    "notSetUp": "The AI assistant is optional and not set up yet. Choose a provider in the settings.",
+    "openSettings": "Open settings"
   }
 }

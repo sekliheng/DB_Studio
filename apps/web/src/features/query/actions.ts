@@ -8,8 +8,8 @@ export interface QueryTabState {
   schema?: string;
   sql: string;
   savedQueryId?: string;
-  /** Side panel: history, saved queries or snippets. */
-  side?: 'history' | 'saved' | 'snippets' | null;
+  /** Side panel: history, saved queries, snippets or the AI assistant. */
+  side?: 'history' | 'saved' | 'snippets' | 'ai' | null;
   /** Visual query builder shown above the editor, and its query. */
   builderOpen?: boolean;
   builder?: BuilderQuery;

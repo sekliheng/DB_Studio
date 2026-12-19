@@ -1,5 +1,6 @@
 import { useWorkspace, type WorkspaceTab } from '@/stores/workspace';
 import { useDataEdits } from '@/features/data/store';
+import { clearAi } from '@/features/ai/store';
 import { closeTabSession } from './runner';
 
 /** Tab kinds that own a server session keyed by the tab id. */
@@ -21,6 +22,7 @@ export function watchSessionTabs(): void {
     for (const t of prev) {
       const conn = t.state?.connectionId;
       if (!SESSION_TABS.has(t.kind) || ids.has(t.id)) continue;
+      clearAi(t.id);
       if (typeof conn === 'string') {
         closeTabSession(t.id, conn);
         // Editable query results apply on a session of their own.

@@ -49,6 +49,8 @@ import { delimiter } from 'node:path';
 import { SessionPool } from './services/pool.js';
 import { APP_VERSION } from './version.js';
 import { staticWebApp } from './plugins/static.js';
+import { AiSettingsService } from './ai/settings.js';
+import { aiRoutes } from './routes/ai.js';
 import { SmtpService } from './services/smtp.js';
 import { Scheduler } from './automation/scheduler.js';
 import { chartRoutes } from './routes/charts.js';
@@ -70,6 +72,7 @@ declare module 'fastify' {
     files: FileStore;
     jobs: JobService;
     smtp: SmtpService;
+    ai: AiSettingsService;
     scheduler: Scheduler;
   }
 }
@@ -83,6 +86,7 @@ const REDACT = [
   '*.passwordHash',
   '*.privateKey',
   '*.passphrase',
+  '*.apiKey',
 ];
 
 export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
@@ -150,6 +154,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   app.decorate('jobs', jobService);
   const smtp = new SmtpService(appDb.db, secrets, network);
   app.decorate('smtp', smtp);
+  app.decorate('ai', new AiSettingsService(appDb.db, secrets));
   const scheduler = new Scheduler({
     db: appDb.db,
     jobs: jobService,
@@ -204,6 +209,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(invitationRoutes);
       await api.register(auditRoutes);
       await api.register(workspaceRoutes);
+      await api.register(aiRoutes);
       api.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: '/api' },

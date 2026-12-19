@@ -24,7 +24,7 @@ import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { savedKeys } from './useSaveQuery';
 import { snippetText } from './snippets';
 
-type Side = 'history' | 'saved' | 'snippets';
+type Side = 'history' | 'saved' | 'snippets' | 'ai';
 
 export function SidePanel(p: {
   side: Side;
@@ -32,15 +32,18 @@ export function SidePanel(p: {
   onClose(): void;
   onChangeSide(s: Side): void;
   onInsert(text: string): void;
+  /** The assistant; absent when it is not available to this user. */
+  ai?: React.ReactNode;
 }) {
   const { t } = useTranslation();
+  const sides: Side[] = ['history', 'saved', 'snippets', ...(p.ai ? (['ai'] as const) : [])];
   return (
     <aside
-      className="flex w-72 shrink-0 flex-col border-l bg-panel"
+      className="flex w-80 shrink-0 flex-col border-l bg-panel"
       aria-label={t(`query.${p.side}`)}
     >
       <div className="flex h-8 shrink-0 items-center border-b text-xs">
-        {(['history', 'saved', 'snippets'] as const).map((s) => (
+        {sides.map((s) => (
           <button
             key={s}
             type="button"
@@ -69,6 +72,7 @@ export function SidePanel(p: {
           <HistoryList connectionId={p.connectionId} onInsert={p.onInsert} />
         )}
         {p.side === 'saved' && <SavedList connectionId={p.connectionId} />}
+        {p.side === 'ai' && p.ai}
         {p.side === 'snippets' && <SnippetList onInsert={p.onInsert} />}
       </div>
     </aside>

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Group, Panel, Separator } from 'react-resizable-panels';
-import type { editor } from 'monaco-editor';
+import type { editor, IRange } from 'monaco-editor';
 import { findParameters, formatSQL, statementAt, type Dialect } from '@dbstudio/sql-tools';
 import { SqlEditor } from '@/components/SqlEditor';
 import { monaco } from '@/lib/monaco';
@@ -19,6 +19,10 @@ import { ParamsDialog } from './ParamsDialog';
 import { RunConfirmDialog } from './RunConfirmDialog';
 import { useExplain } from './useExplain';
 import { useSaveQuery } from './useSaveQuery';
+import { AiPanel } from '@/features/ai/AiPanel';
+import { useAiStatus } from '@/features/ai/api';
+import { insertionAfter } from '@/features/ai/insert';
+import { useMe } from '@/features/auth/hooks';
 import { BuilderPanel } from './builder/BuilderPanel';
 
 export interface PendingRun {
@@ -65,6 +69,10 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
   }, [modelPath, qc, state.connectionId, state.database, state.schema, dialect]);
   useEffect(() => () => clearEditorContext(modelPath), [modelPath]);
 
+  const aiStatus = useAiStatus();
+  const me = useMe();
+  // Administrators see it before it is set up, with a way to the settings.
+  const ai = Boolean(aiStatus.data && (aiStatus.data.enabled || me.data?.role === 'admin'));
   const explain = useExplain(tabId, target);
   const save = useSaveQuery(tab, sql);
 
@@ -86,6 +94,38 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
       return stmt ? { sql: stmt.sql, baseOffset: stmt.start } : null;
     }
     return { sql: text, baseOffset: 0 };
+  };
+
+  /** Puts a whole statement after the current one (or in place of the selection) and selects it. */
+  const insertStatement = (text: string) => {
+    const ed = editorRef.current;
+    const model = ed?.getModel();
+    const sel = ed?.getSelection();
+    if (!ed || !model || !sel) return;
+    let range: IRange = sel;
+    let before = '';
+    let after = '';
+    if (sel.isEmpty()) {
+      const offset = model.getOffsetAt(sel.getStartPosition());
+      const place = insertionAfter(model.getValue(), offset, text, dialect);
+      ({ before, after } = place);
+      range = monaco.Range.fromPositions(model.getPositionAt(place.at));
+    }
+    const from = model.getOffsetAt({
+      lineNumber: range.startLineNumber,
+      column: range.startColumn,
+    });
+    ed.pushUndoStop();
+    ed.executeEdits('assistant', [{ range, text: before + text + after }]);
+    ed.pushUndoStop();
+    const eol = model.getEOL().length;
+    const normalized = (s: string) => s.replace(/\r?\n/g, eol === 2 ? '\r\n' : '\n').length;
+    const start = from + normalized(before);
+    const a = model.getPositionAt(start);
+    const b = model.getPositionAt(start + normalized(text));
+    ed.setSelection(monaco.Range.fromPositions(a, b));
+    ed.revealPositionInCenterIfOutsideViewport(a);
+    ed.focus();
   };
 
   const start = (run: PendingRun) => {
@@ -199,6 +239,7 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
           start({ sql: text, baseOffset: 0, mode: 'script', stopOnError })
         }
         saving={save.pending}
+        ai={ai}
       />
       <div className="flex min-h-0 flex-1">
         <Group orientation="vertical" className="min-w-0 flex-1">
@@ -249,6 +290,21 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
           <SidePanel
             side={state.side}
             connectionId={state.connectionId}
+            ai={
+              ai && (
+                <AiPanel
+                  tabId={tabId}
+                  target={{
+                    connectionId: state.connectionId,
+                    database: state.database,
+                    schema: state.schema,
+                  }}
+                  getStatement={() => pick('current')?.sql ?? ''}
+                  getEditorText={() => editorRef.current?.getValue() ?? sql}
+                  onInsert={insertStatement}
+                />
+              )
+            }
             onClose={() => updateTab(tabId, { state: { side: null } })}
             onChangeSide={(side) => updateTab(tabId, { state: { side } })}
             onInsert={(text) => {

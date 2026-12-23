@@ -1,14 +1,16 @@
 {
-  "name": "@dbstudio/desktop",
+  "name": "@treedb/desktop",
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "DBStudio desktop app (Electron shell around the DBStudio server and web UI)",
+  "description": "TreeDB desktop app (Electron shell around the bundled server and web UI)",
   "scripts": {
     "bundle": "node scripts/bundle.mjs",
     "start": "node scripts/bundle.mjs && electron build/app",
-    "dist": "node scripts/bundle.mjs && electron-builder --config electron-builder.yml",
+    "dist": "node scripts/bundle.mjs && electron-builder --config electron-builder.yml --publish never",
+    "release": "node scripts/bundle.mjs && electron-builder --config electron-builder.yml --publish always",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
     "icon": "node scripts/icon.mjs"
   },
   "devDependencies": {

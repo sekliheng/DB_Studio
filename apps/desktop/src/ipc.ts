@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { BrowserWindow, clipboard, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron';
 
 const SQLITE_FILTERS = [
   { name: 'SQLite databases', extensions: ['db', 'sqlite', 'sqlite3', 'db3'] },
@@ -13,7 +13,9 @@ export function registerIpc(serverOrigin: () => string | undefined): void {
     return Boolean(origin && frame && new URL(frame).origin === origin);
   };
 
-  ipcMain.handle('dbstudio:pick-sqlite-file', async (e, mode: unknown) => {
+  ipcMain.handle('treedb:clipboard-read', (e) => (trusted(e) ? clipboard.readText() : ''));
+
+  ipcMain.handle('treedb:pick-sqlite-file', async (e, mode: unknown) => {
     if (!trusted(e)) return null;
     const win = BrowserWindow.fromWebContents(e.sender) ?? undefined;
     if (mode === 'create') {

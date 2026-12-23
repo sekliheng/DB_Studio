@@ -3,6 +3,7 @@ import type { Dialect } from '@dbstudio/sql-tools';
 import { languageFor } from '@/lib/monaco';
 import { useIsDark } from '@/lib/useIsDark';
 import { useSettings } from '@/stores/settings';
+import { brand } from '@/lib/brand';
 
 /** Side-by-side, read-only diff of two SQL texts (structure sync, model compare). */
 export function DiffViewer({
@@ -31,7 +32,7 @@ export function DiffViewer({
           original={original}
           modified={modified}
           language={languageFor(dialect)}
-          theme={dark ? 'vs-dark' : 'vs'}
+          theme={dark ? brand.editorTheme.dark : brand.editorTheme.light}
           // Kept models avoid Monaco's "TextModel got disposed" error on unmount; fixed paths
           // reuse the same two models instead of leaking one per diff.
           keepCurrentOriginalModel

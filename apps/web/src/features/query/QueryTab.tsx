@@ -25,6 +25,7 @@ import { useAiStatus } from '@/features/ai/api';
 import { insertionAfter } from '@/features/ai/insert';
 import { useMe } from '@/features/auth/hooks';
 import { BuilderPanel } from './builder/BuilderPanel';
+import { ProductionBar } from '@/components/ProductionMarker';
 
 export interface PendingRun {
   sql: string;
@@ -193,9 +194,7 @@ export default function QueryTab({ tab }: { tab: WorkspaceTab }) {
 
   return (
     <div className="flex h-full flex-col" data-testid="query-tab" ref={rootRef}>
-      {conn?.isProduction && (
-        <div className="h-1 shrink-0 bg-red-600" title={t('query.production')} />
-      )}
+      {conn?.isProduction && <ProductionBar />}
       <QueryToolbar
         tab={tab}
         state={state}

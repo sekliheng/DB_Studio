@@ -5,6 +5,8 @@ import { useNavigator } from '@/stores/navigator';
 import { useConnection } from '@/features/connections/api';
 import { useJobs } from '@/features/jobs/api';
 import { openJobsTab } from '@/features/jobs/actions';
+import { ProductionBadge } from '@/components/ProductionMarker';
+import { showProductionStripes } from '@/lib/production';
 
 export function StatusBar({ socket }: { socket: SocketStatus }) {
   const { t } = useTranslation();
@@ -33,6 +35,7 @@ export function StatusBar({ socket }: { socket: SocketStatus }) {
           />
           {conn.name}
           {where && <span>· {where}</span>}
+          {showProductionStripes && conn.isProduction && <ProductionBadge />}
         </span>
       ) : (
         <span>{t('status.noConnection')}</span>

@@ -24,6 +24,7 @@ export function RunConfirmDialog({
       statements={confirm.items.map((i) => i.sql)}
       confirmLabel={t('query.confirm.run')}
       destructive={destructive}
+      production={production}
       onClose={() => dismissConfirm(tabId)}
       onConfirm={() => {
         dismissConfirm(tabId);

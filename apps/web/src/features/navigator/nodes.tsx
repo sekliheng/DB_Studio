@@ -72,6 +72,8 @@ import { useObjectCommands } from '@/features/designers/ObjectCommands';
 import { hasRole } from '@dbstudio/shared';
 import { useMe } from '@/features/auth/hooks';
 import { useCanShare } from '@/features/sharing/api';
+import { ProductionBadge } from '@/components/ProductionMarker';
+import { productionBand } from '@/lib/production';
 
 /** Can the current user change objects on this connection? */
 function useCanDesign(conn: PublicConnection): boolean {
@@ -178,17 +180,13 @@ export function ConnectionNode({
         depth={depth}
         expandable
         loading={dbs.isFetching && !dbs.data}
-        band={conn.isProduction ? '#dc2626' : conn.color}
+        band={conn.isProduction ? productionBand : conn.color}
         icon={<EngineBadge engine={conn.engine} className={isOpen ? '' : 'grayscale'} />}
         label={<span className={isOpen ? 'font-medium' : ''}>{conn.name}</span>}
         title={`${conn.name} — ${conn.username ? `${conn.username}@` : ''}${conn.host ?? conn.filePath ?? ''}${conn.port ? `:${conn.port}` : ''}${conn.ownerName ? ` — ${t('navigator.sharedBy', { name: conn.ownerName })}` : ''}`}
         suffix={
           <>
-            {conn.isProduction && (
-              <span className="rounded bg-red-600 px-1 text-[9px] font-bold text-white">
-                {t('navigator.prod')}
-              </span>
-            )}
+            {conn.isProduction && <ProductionBadge />}
             {conn.readOnly && (
               <span className="rounded border px-1 text-[9px] text-muted-foreground">
                 {t('navigator.ro')}

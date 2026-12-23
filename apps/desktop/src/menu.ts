@@ -1,30 +1,47 @@
-import { app, dialog, Menu, shell, type MenuItemConstructorOptions } from 'electron';
+import { join } from 'node:path';
+import { app, dialog, Menu, nativeImage, shell, type MenuItemConstructorOptions } from 'electron';
 
-/** Native application menu. Editing roles keep copy/paste working in inputs and the SQL editor. */
-export function buildMenu(opts: { dataDir: string; homepage: string }): Menu {
+/**
+ * Native application menu. The Edit menu's roles (undo, redo, cut, copy, paste, select all) are
+ * what make ⌘C / ⌘V / ⌘X / ⌘A work on macOS, in inputs, grid cell editors and the SQL editor.
+ */
+export function buildMenu(opts: {
+  dataDir: string;
+  homepage: string;
+  appRoot: string;
+  migrated: boolean;
+}): Menu {
   const mac = process.platform === 'darwin';
   const about = () =>
     void dialog.showMessageBox({
       type: 'info',
       title: `About ${app.name}`,
+      icon: nativeImage.createFromPath(join(opts.appRoot, 'assets/icon.png')),
       message: `${app.name} ${app.getVersion()}`,
-      detail: `Data folder: ${opts.dataDir}\nElectron ${process.versions.electron} · Node ${process.versions.node}`,
+      detail: [
+        'Database administration and development: browse, query, edit, design, compare and sync databases.',
+        '',
+        `Data folder: ${opts.dataDir}`,
+        ...(opts.migrated ? ['Settings and connections were moved from the previous app.'] : []),
+        `Electron ${process.versions.electron} · Node ${process.versions.node}`,
+      ].join('\n'),
     });
+  const aboutItem: MenuItemConstructorOptions = { label: `About ${app.name}`, click: about };
   const template: MenuItemConstructorOptions[] = [
     ...(mac
       ? [
           {
             label: app.name,
             submenu: [
-              { label: `About ${app.name}`, click: about },
+              aboutItem,
               { type: 'separator' },
               { role: 'services' },
               { type: 'separator' },
-              { role: 'hide' },
+              { role: 'hide', label: `Hide ${app.name}` },
               { role: 'hideOthers' },
               { role: 'unhide' },
               { type: 'separator' },
-              { role: 'quit' },
+              { role: 'quit', label: `Quit ${app.name}` },
             ],
           } satisfies MenuItemConstructorOptions,
         ]
@@ -59,7 +76,8 @@ export function buildMenu(opts: { dataDir: string; homepage: string }): Menu {
       role: 'help',
       submenu: [
         { label: 'Project on GitHub', click: () => void shell.openExternal(opts.homepage) },
-        ...(mac ? [] : [{ label: `About ${app.name}`, click: about }]),
+        { type: 'separator' },
+        aboutItem,
       ],
     },
   ];

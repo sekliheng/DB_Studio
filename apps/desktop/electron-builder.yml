@@ -1,6 +1,7 @@
-appId: dev.dbstudio.desktop
-productName: DBStudio
-copyright: Copyright © 2026 DBStudio
+appId: com.treedb.app
+productName: TreeDB
+executableName: TreeDB
+copyright: Copyright © 2026 TreeDB
 directories:
   app: build/app
   output: release
@@ -19,21 +20,49 @@ extraResources:
 asarUnpack:
   - node_modules/@electric-sql/pglite/**
   - '**/*.node'
+# Releases are published to GitHub by .github/workflows/release-desktop.yml.
+publish:
+  provider: github
+  owner: sekliheng
+  repo: DB_Studio
+  releaseType: release
 mac:
   category: public.app-category.developer-tools
+  icon: icon.icns
+  artifactName: TreeDB-${version}-mac-${arch}.${ext}
+  extendInfo:
+    CFBundleName: TreeDB
+    CFBundleDisplayName: TreeDB
   target:
     - target: dmg
     - target: zip
+dmg:
+  title: TreeDB ${version}
 win:
+  icon: icon.ico
   target: nsis
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  artifactName: TreeDB-Setup-${version}.${ext}
+  shortcutName: TreeDB
+  uninstallDisplayName: TreeDB
 linux:
+  icon: icons
   category: Development
+  synopsis: Database administration and development tool
+  maintainer: TreeDB <noreply@users.noreply.github.com>
+  desktop:
+    entry:
+      Name: TreeDB
+      StartupWMClass: TreeDB
   target:
     - AppImage
     - deb
+appImage:
+  artifactName: TreeDB-${version}.${ext}
+deb:
+  artifactName: treedb_${version}_${arch}.${ext}
 # Native modules (argon2, cpu-features for ssh2) use N-API or are optional: no Electron rebuild.
 npmRebuild: false
 nodeGypRebuild: false

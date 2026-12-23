@@ -72,6 +72,7 @@ export function useDesign(
       warnings={warnings}
       confirmLabel={plan?.destructive ? t('designer.executeDestructive') : t('designer.execute')}
       destructive={plan?.destructive || conn?.isProduction}
+      production={conn?.isProduction}
       pending={state.pending}
       error={state.error}
       onConfirm={() => void execute()}

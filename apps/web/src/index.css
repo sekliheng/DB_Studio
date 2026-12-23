@@ -87,3 +87,109 @@ body {
 :focus-visible {
   @apply outline-2 outline-offset-1 outline-ring;
 }
+
+/* ---------- TreeDB brand (desktop build only: `brand-treedb` on <html>, VITE_BRAND=treedb) ---------- */
+
+@theme {
+  --color-brand-50: #fef2f2;
+  --color-brand-100: #fee2e2;
+  --color-brand-200: #fecaca;
+  --color-brand-300: #fca5a5;
+  --color-brand-400: #f87171;
+  --color-brand-500: #ef4444;
+  --color-brand-600: #dc2626;
+  --color-brand-700: #b91c1c;
+  --color-brand-800: #991b1b;
+  --color-brand-900: #7f1d1d;
+  --color-brand-950: #450a0a;
+}
+
+/* Light: zinc neutrals, red-600 primary (white text 4.83:1), red-800 destructive. */
+.brand-treedb {
+  --background: #ffffff;
+  --foreground: #18181b;
+  --panel: #fafafa;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #dc2626;
+  --primary: #dc2626;
+  --primary-foreground: #ffffff;
+  --accent: #fef2f2;
+  --accent-foreground: #7f1d1d;
+  --destructive: #991b1b;
+  --destructive-foreground: #ffffff;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --brand-selected: #fef2f2;
+  --xy-edge-stroke-selected-default: #dc2626;
+}
+
+/* Dark: zinc-950 / zinc-900, red-400 primary with red-950 text (5.9:1), outline destructive. */
+.brand-treedb.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --panel: #18181b;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --input: #3f3f46;
+  --ring: #f87171;
+  --primary: #f87171;
+  --primary-foreground: #450a0a;
+  --accent: rgb(127 29 29 / 0.35);
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --destructive-foreground: #450a0a;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --brand-selected: rgb(127 29 29 / 0.4);
+  --xy-edge-stroke-selected-default: #f87171;
+}
+
+.brand-treedb ::selection {
+  background: rgb(220 38 38 / 0.25);
+}
+.brand-treedb.dark ::selection {
+  background: rgb(248 113 113 / 0.35);
+}
+
+/* Controls follow the brand: checkboxes, radios, sliders, progress bars. */
+.brand-treedb {
+  accent-color: var(--primary);
+}
+
+/* Destructive actions: filled red-800 in light mode, red-400 outline in dark mode. */
+.brand-treedb.dark .btn-destructive {
+  background: transparent;
+  border: 1px solid #f87171;
+  color: #f87171;
+}
+.brand-treedb.dark .btn-destructive:hover {
+  background: rgb(248 113 113 / 0.12);
+}
+
+/* Navigator: selected node gets a tint and a red bar on the left. */
+.brand-treedb .tree-row-selected {
+  background: var(--brand-selected);
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+/* Diagrams: primary keys in brand red. */
+.brand-treedb .pk-icon {
+  color: var(--primary);
+}
+
+/* Sign-in screen background. */
+.auth-brand-bg {
+  background: linear-gradient(180deg, #fef2f2, #ffffff);
+}
+.dark .auth-brand-bg {
+  background: linear-gradient(180deg, #09090b, #450a0a);
+}
+
+/* Production connections: amber diagonal stripes (red means "brand" in TreeDB, not "danger"). */
+.production-stripes {
+  background: repeating-linear-gradient(-45deg, #f59e0b 0 6px, #d97706 6px 12px);
+}

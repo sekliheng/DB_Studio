@@ -4,6 +4,9 @@ import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { ErrorBox } from './ErrorBox';
+import { ProductionBar } from './ProductionMarker';
+import { showProductionStripes } from '@/lib/production';
+import { brand } from '@/lib/brand';
 
 export interface SqlPreviewDialogProps {
   title: string;
@@ -17,6 +20,8 @@ export interface SqlPreviewDialogProps {
   destructive?: boolean;
   pending?: boolean;
   error?: unknown;
+  /** The target is a production connection: TreeDB shows its striped band on top. */
+  production?: boolean;
   /** Read-only preview: only a Close button. */
   previewOnly?: boolean;
   onConfirm?(): void;
@@ -30,6 +35,7 @@ export function SqlPreviewDialog(p: SqlPreviewDialogProps) {
     <Dialog open onOpenChange={(o) => !o && p.onClose()}>
       <DialogContent title={p.title} description={p.description} className="max-w-3xl">
         <DialogBody className="space-y-3">
+          {p.production && showProductionStripes && <ProductionBar className="-mx-1 rounded-sm" />}
           {p.warnings?.map((w) => (
             <div
               key={w}
@@ -63,6 +69,7 @@ export function SqlPreviewDialog(p: SqlPreviewDialogProps) {
               disabled={p.pending || !p.statements.length}
               autoFocus
             >
+              {p.destructive && brand.id === 'treedb' && <AlertTriangle />}
               {p.confirmLabel}
             </Button>
           )}

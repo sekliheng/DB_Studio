@@ -88,6 +88,7 @@ export function useApply(
       warnings={warnings}
       confirmLabel={t('data.apply')}
       destructive={deletes > 0 || conn?.isProduction}
+      production={conn?.isProduction}
       pending={preview.pending}
       error={preview.error}
       onConfirm={() => void confirm()}

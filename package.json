@@ -21,9 +21,9 @@
     "db:down": "docker compose -f docker/docker-compose.yml --profile heavy down",
     "check": "bash scripts/ci.sh",
     "test:integration": "turbo run test:integration --concurrency=1",
-    "desktop:bundle": "pnpm --filter @dbstudio/desktop bundle",
-    "desktop:start": "pnpm --filter @dbstudio/desktop start",
-    "desktop:dist": "pnpm --filter @dbstudio/desktop dist",
+    "desktop:bundle": "pnpm --filter @treedb/desktop bundle",
+    "desktop:start": "pnpm --filter @treedb/desktop start",
+    "desktop:dist": "pnpm --filter @treedb/desktop dist",
     "test:desktop": "pnpm desktop:bundle && playwright test -c playwright.desktop.config.ts"
   },
   "devDependencies": {

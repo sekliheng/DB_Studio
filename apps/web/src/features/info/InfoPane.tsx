@@ -16,6 +16,8 @@ import {
 } from '@/features/connections/api';
 import { OBJECT_ICONS } from '@/features/navigator/icons';
 import { objectTypeLabel } from '@/features/navigator/actions';
+import { productionNoteClass } from '@/lib/production';
+import { cn } from '@/lib/utils';
 
 function Props({ rows }: { rows: [string, ReactNode][] }) {
   return (
@@ -68,7 +70,7 @@ function ConnectionInfo({ conn }: { conn: PublicConnection }) {
         </div>
       </div>
       {conn.isProduction && (
-        <div className="rounded border border-red-600/40 bg-red-600/10 px-2 py-1 text-xs text-red-700 dark:text-red-400">
+        <div className={cn('rounded border px-2 py-1 text-xs', productionNoteClass)}>
           {t('info.productionNote')}
         </div>
       )}

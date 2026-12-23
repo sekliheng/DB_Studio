@@ -1,8 +1,7 @@
 {
   "app": {
-    "name": "DBStudio Web",
     "tagline": "Database management in your browser",
-    "desktopName": "DBStudio"
+    "taglineDesktop": "Database management on your desktop"
   },
   "auth": {
     "signIn": "Sign in",
@@ -15,11 +14,11 @@
     "displayName": "Display name",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
-    "setupTitle": "Set up DBStudio Web",
+    "setupTitle": "Set up {{app}}",
     "setupHint": "Create the first account. It becomes the administrator of this installation.",
     "registrationClosed": "Registration is closed. Ask an administrator for an account.",
     "passwordHint": "At least 8 characters",
-    "desktopSessionLost": "The local session has ended. Restart DBStudio to sign in again."
+    "desktopSessionLost": "The local session has ended. Restart {{product}} to sign in again."
   },
   "toolbar": {
     "connection": "Connection",
@@ -145,6 +144,7 @@
     "you": "you"
   },
   "common": {
+    "production": "PRODUCTION",
     "loading": "Loading…",
     "error": "Something went wrong",
     "retry": "Retry",
@@ -180,7 +180,7 @@
     "group": "Group",
     "noGroup": "(none)",
     "filePath": "File path",
-    "filePathHint": "Absolute path of the database file on the machine running DBStudio.",
+    "filePathHint": "Absolute path of the database file on the machine running {{product}}.",
     "filePathPlaceholder": "/path/to/database.db",
     "createIfMissing": "Create the file if it does not exist",
     "browseFile": "Browse…",
@@ -196,6 +196,7 @@
     "serviceNameHint": "The Oracle service, e.g. FREEPDB1 or ORCLPDB1.",
     "safety": "Safety",
     "production": "Production connection (red band, confirm every change)",
+    "productionStriped": "Production connection (amber striped band, confirm every change)",
     "readOnly": "Read-only",
     "connectTimeout": "Connect timeout (s)",
     "queryTimeout": "Query timeout (s)",
@@ -251,7 +252,7 @@
     "file": "File",
     "chooseFile": "Choose file…",
     "fileChosen": "File loaded",
-    "badFile": "This is not a DBStudio connections file.",
+    "badFile": "This is not a {{product}} connections file.",
     "imported_one": "Imported {{count}} connection",
     "imported_other": "Imported {{count}} connections"
   },

@@ -569,3 +569,51 @@ object lists and large dialogs load on demand. Hashed files are cached for a yea
 revalidated. `e2e/phase10-accessibility.spec.ts` checks the main screens with axe (WCAG 2.1 A and AA)
 in both themes. Monaco is excluded because it brings its own accessibility support. Workspace tabs
 close with Delete or the shortcut; the × is for the mouse only, since a tab must not contain a button.
+
+### D64: The desktop app is TreeDB, a brand switched on at build time (desktop)
+
+The desktop app is Electron with electron-builder (D35, D37), and its window shows the shared web
+frontend from `apps/web`, served by the bundled server. So the rebrand cannot edit the web app's
+name, colors or logo: `packages/shared/src/brand.ts` holds two brands, `default` (the web, as before)
+and `treedb`. `VITE_BRAND=treedb` is set only by `apps/desktop/scripts/bundle.mjs`, which builds the
+web app a second time into `apps/web/dist-desktop`; `apps/web/dist` (the web deployment) is built
+without it. In the TreeDB build a Vite plugin adds `class="brand-treedb"` to `<html>`, the TreeDB
+title and favicon, and `@/lib/brand-logo` resolves to the logo files (the web build aliases it to an
+empty module, so its bundle carries none of them). Everything brand-specific reads the brand config:
+product names (i18n `{{app}}` / `{{product}}` variables), the `<Logo>` component, Monaco themes
+`treedb-light` / `treedb-dark`, the chart palette, and the production marker.
+
+- **Red theme.** The CSS variables (`--primary`, `--ring`, `--accent`, `--destructive`, neutrals in
+  zinc) are overridden under `.brand-treedb` and `.brand-treedb.dark`, plus `brand-50…950` Tailwind
+  colors. Components already used the `primary` tokens; the remaining blue/sky/indigo/cyan classes
+  mean something else (engine badges, JSON and binary values, foreign keys, info notices, connection
+  color choices) and stay. Pending edits stay amber; inserted rows green.
+- **Contrast (WCAG AA).** White on red-600 4.83:1 and red-600 on white 4.83:1 (light primary, links,
+  focus ring). In dark mode red-400 is the primary: on zinc-950 7.19:1, but white text on it would be
+  2.8:1, so dark buttons use red-950 text (5.84:1). Destructive: white on red-800 8.31:1; the dark
+  outline style red-400 on zinc-900 6.40:1. Selected rows and navigator nodes keep 14:1 or more.
+- **Brand red vs danger.** Destructive buttons are filled red-800 with an icon in light mode and a
+  red-400 outline in dark mode. Production connections are marked with amber diagonal stripes and a
+  "PRODUCTION" label (navigator band and badge, tab underline, status bar, confirmation dialogs,
+  query editor band) instead of a red band. The web brand keeps its red band.
+- **Renamed in the desktop app only:** product name, `appId com.treedb.app`, installer names,
+  icons, window and menu titles, About box, splash screen, the `@treedb/desktop` package, the preload
+  bridge (`window.treedb`, IPC `treedb:*`) and desktop env vars (`TREEDB_*`, with `DBSTUDIO_*` still
+  read once with a deprecation warning). The web app, server, `@dbstudio/*` packages, Docker test
+  databases and the connections export format (`dbstudio-connections`, so old exports still import)
+  are unchanged.
+- **Icons** live in `apps/desktop/resources` (electron-builder's `buildResources`; `build/` is the
+  staging folder): `icon.icns` (mark at 824/1024 px, Apple's grid), `icon.ico` (16–256 px PNG
+  entries), `icons/NxN.png` for Linux, made from `resources/brand/treedb-mark.svg` by
+  `scripts/icon.mjs`. There is no tray; `tray-16/32.png` are generated for when there is one.
+- **Keeping the user's data.** The data folder follows the app name (`…/DBStudio` → `…/TreeDB`). On
+  the first start, before anything opens it, `src/legacy.ts` copies the old folder (app DB with
+  connections and encrypted credentials, Local Storage with settings and layout, query history,
+  files) without caches and locks, and leaves the old folder untouched. The master key is sealed with
+  the OS keychain under the app name ("DBStudio Safe Storage" on macOS), which the new name cannot
+  read through `safeStorage`. So the copied `master-key.bin` is unsealed once: on Windows the copied
+  `Local State` makes `safeStorage` read it directly; on macOS the old keychain password is read with
+  `security` (macOS asks the user to allow it once) and the Chromium `v10` format is decrypted
+  (PBKDF2-SHA1 "saltysalt", AES-128-CBC); on Linux the old keyring secret or the no-keyring default.
+  The key is then sealed for TreeDB. If none works, TreeDB starts with a new key and tells the user
+  to enter saved passwords again.

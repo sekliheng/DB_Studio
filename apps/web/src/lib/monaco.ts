@@ -53,6 +53,52 @@ monaco.languages.setMonarchTokensProvider('mongo', {
   },
 });
 
+// TreeDB editor themes: red cursor, red-tinted selection and line highlight, red keywords.
+monaco.editor.defineTheme('treedb-light', {
+  base: 'vs',
+  inherit: true,
+  rules: [
+    { token: 'keyword', foreground: 'B91C1C', fontStyle: 'bold' },
+    { token: 'operator.sql', foreground: '991B1B' },
+    { token: 'string', foreground: '0F766E' },
+    { token: 'number', foreground: '6D28D9' },
+    { token: 'comment', foreground: '71717A', fontStyle: 'italic' },
+    { token: 'predefined', foreground: 'B45309' },
+  ],
+  colors: {
+    'editor.background': '#FFFFFF',
+    'editorCursor.foreground': '#DC2626',
+    'editor.selectionBackground': '#FECACA',
+    'editor.inactiveSelectionBackground': '#FEE2E2',
+    'editor.lineHighlightBackground': '#FEF2F2',
+    'editor.lineHighlightBorder': '#FEF2F2',
+    'editorLineNumber.activeForeground': '#B91C1C',
+    focusBorder: '#DC2626',
+  },
+});
+monaco.editor.defineTheme('treedb-dark', {
+  base: 'vs-dark',
+  inherit: true,
+  rules: [
+    { token: 'keyword', foreground: 'F87171', fontStyle: 'bold' },
+    { token: 'operator.sql', foreground: 'FCA5A5' },
+    { token: 'string', foreground: '5EEAD4' },
+    { token: 'number', foreground: 'C4B5FD' },
+    { token: 'comment', foreground: 'A1A1AA', fontStyle: 'italic' },
+    { token: 'predefined', foreground: 'FCD34D' },
+  ],
+  colors: {
+    'editor.background': '#09090B',
+    'editorCursor.foreground': '#F87171',
+    'editor.selectionBackground': '#7F1D1D99',
+    'editor.inactiveSelectionBackground': '#7F1D1D55',
+    'editor.lineHighlightBackground': '#450A0A66',
+    'editor.lineHighlightBorder': '#450A0A66',
+    'editorLineNumber.activeForeground': '#F87171',
+    focusBorder: '#F87171',
+  },
+});
+
 export { monaco };
 export type Monaco = typeof monaco;
 

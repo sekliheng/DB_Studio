@@ -15,11 +15,18 @@ const root = resolve(desktop, '../..');
 const out = join(desktop, 'build/app');
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
-// 1. Build the web app and the workspace packages the server imports.
-if (!process.env.SKIP_WORKSPACE_BUILD)
+// 1. Build the workspace packages the server and web app import, then the web app with the
+//    TreeDB brand into apps/web/dist-desktop (the web deployment keeps apps/web/dist unbranded).
+if (!process.env.SKIP_WORKSPACE_BUILD) {
   run(
-    'pnpm turbo run build --filter=@dbstudio/web --filter=@dbstudio/drivers --output-logs=errors-only',
+    'pnpm turbo run build --filter=@dbstudio/web^... --filter=@dbstudio/drivers --output-logs=errors-only',
   );
+  execSync('pnpm exec vite build --outDir dist-desktop --emptyOutDir --logLevel warn', {
+    cwd: join(root, 'apps/web'),
+    stdio: 'inherit',
+    env: { ...process.env, VITE_BRAND: 'treedb' },
+  });
+}
 
 mkdirSync(join(out, 'server'), { recursive: true });
 
@@ -63,12 +70,17 @@ for (const name of ['main', 'preload'])
 
 // 3. Static assets: the built web app and the app-DB migrations.
 for (const [from, to] of [
-  ['apps/web/dist', 'web'],
+  ['apps/web/dist-desktop', 'web'],
   ['apps/server/drizzle', 'drizzle'],
 ]) {
   rmSync(join(out, to), { recursive: true, force: true });
   cpSync(join(root, from), join(out, to), { recursive: true });
 }
+
+// 3b. Brand images for the splash screen and About box.
+mkdirSync(join(out, 'assets'), { recursive: true });
+cpSync(join(desktop, 'resources/brand/treedb-mark.svg'), join(out, 'assets/treedb-mark.svg'));
+cpSync(join(desktop, 'resources/icons/256x256.png'), join(out, 'assets/icon.png'));
 
 // 4. package.json with the npm packages the bundle imports, pinned to the installed versions.
 const pkgName = (spec) =>
@@ -115,11 +127,12 @@ const electronVersion = JSON.parse(
   ),
 ).version;
 const appPkg = {
-  name: 'dbstudio',
-  productName: 'DBStudio',
+  name: 'treedb',
+  productName: 'TreeDB',
   version: desktopPkg.version,
-  description: 'Database administration and development tool',
-  author: 'DBStudio',
+  description: 'TreeDB: database administration and development tool',
+  author: 'TreeDB',
+  homepage: 'https://github.com/sekliheng/DB_Studio',
   license: 'UNLICENSED',
   private: true,
   main: 'main.cjs',

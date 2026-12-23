@@ -10,6 +10,7 @@ import {
 import { CanvasRenderer } from 'echarts/renderers';
 import { resolveDark, useSettings } from '@/stores/settings';
 import { cn } from '@/lib/utils';
+import { brand } from '@/lib/brand';
 
 registerCharts([
   BarChart,
@@ -24,7 +25,7 @@ registerCharts([
 ]);
 
 /** Categorical colours in fixed order, checked for colour-blind separation per theme. */
-const PALETTE = {
+const PALETTE = brand.chartPalette ?? {
   light: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
   dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'],
 };

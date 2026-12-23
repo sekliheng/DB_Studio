@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { ErrorBox } from './ErrorBox';
+import { Trash2 } from 'lucide-react';
+import { brand } from '@/lib/brand';
 
 export function ConfirmDialog({
   title,
@@ -42,6 +44,7 @@ export function ConfirmDialog({
             disabled={pending}
             autoFocus
           >
+            {destructive && brand.id === 'treedb' && <Trash2 />}
             {confirmLabel}
           </Button>
         </DialogFooter>

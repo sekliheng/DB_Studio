@@ -4,6 +4,7 @@ import {
   BrowserWindow,
   dialog,
   Menu,
+  nativeTheme,
   session,
   shell,
   utilityProcess,
@@ -11,17 +12,38 @@ import {
 } from 'electron';
 import { loadMasterKey } from './master-key.js';
 import { registerIpc } from './ipc.js';
+import { desktopEnv, migrateLegacyData } from './legacy.js';
 import { buildMenu } from './menu.js';
+import { showSplash } from './splash.js';
 import { windowState } from './window-state.js';
 
 /**
- * DBStudio desktop shell. The bundled server runs in an Electron utility process on a random
+ * TreeDB desktop shell. The bundled server runs in an Electron utility process on a random
  * loopback port; the window loads the web UI from it, signed in as the local user with a session
  * cookie the shell sets. Nothing listens on a public interface.
  */
 
+const APP_NAME = 'TreeDB';
 const HOMEPAGE = 'https://github.com/sekliheng/DB_Studio';
-app.setName('DBStudio');
+app.setName(APP_NAME);
+app.setAboutPanelOptions({
+  applicationName: APP_NAME,
+  applicationVersion: app.getVersion(),
+  copyright: 'Copyright © 2026 TreeDB',
+  website: HOMEPAGE,
+});
+
+// Tests point the app-data folder elsewhere to exercise the migration below.
+if (process.env.TREEDB_TEST_APP_DATA) {
+  app.setPath('appData', process.env.TREEDB_TEST_APP_DATA);
+  app.setPath('userData', join(process.env.TREEDB_TEST_APP_DATA, APP_NAME));
+}
+
+// Before anything opens the data folder: bring the DBStudio data over on TreeDB's first start
+// (skipped when a test or the user passes --user-data-dir).
+const migrated = app.commandLine.hasSwitch('user-data-dir')
+  ? false
+  : migrateLegacyData(app.getPath('appData'), app.getPath('userData'));
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -42,7 +64,7 @@ interface Ready {
 function startServer(userData: string, masterKey: string): Promise<Ready> {
   return new Promise((resolve, reject) => {
     const child = utilityProcess.fork(join(appRoot, 'server', 'desktop-main.mjs'), [], {
-      serviceName: 'DBStudio server',
+      serviceName: 'TreeDB server',
       stdio: 'inherit',
       env: {
         ...process.env,
@@ -53,7 +75,7 @@ function startServer(userData: string, masterKey: string): Promise<Ready> {
         FILES_DIR: join(userData, 'files'),
         APP_MIGRATIONS_DIR: join(resources, 'drizzle'),
         STATIC_DIR: join(resources, 'web'),
-        LOG_LEVEL: process.env.DBSTUDIO_LOG_LEVEL ?? 'warn',
+        LOG_LEVEL: desktopEnv('LOG_LEVEL') ?? 'warn',
         // The shell signs in once per launch; keep that session for the whole run.
         SESSION_TTL_HOURS: String(24 * 365),
       },
@@ -66,11 +88,11 @@ function startServer(userData: string, masterKey: string): Promise<Ready> {
     child.on('exit', (code) => {
       server = null;
       if (!quitting) {
-        reject(new Error(`The DBStudio server stopped (exit code ${code}).`));
+        reject(new Error(`The TreeDB server stopped (exit code ${code}).`));
         if (win) {
           dialog.showErrorBox(
-            'DBStudio',
-            `The DBStudio server stopped unexpectedly (exit code ${code}).`,
+            APP_NAME,
+            `The TreeDB server stopped unexpectedly (exit code ${code}).`,
           );
           app.quit();
         }
@@ -86,8 +108,10 @@ async function createWindow(url: string, userData: string) {
     minWidth: 960,
     minHeight: 600,
     show: false,
-    title: 'DBStudio',
-    backgroundColor: '#ffffff',
+    title: APP_NAME,
+    // Matches the page background, so there is no white flash in dark mode.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#09090b' : '#ffffff',
+    icon: process.platform === 'linux' ? join(appRoot, 'assets/icon.png') : undefined,
     webPreferences: {
       contextIsolation: true,
       sandbox: true,
@@ -120,20 +144,37 @@ async function createWindow(url: string, userData: string) {
 
 async function boot() {
   const userData = app.getPath('userData');
-  // The page never needs camera, notifications, etc.
-  session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  // The page may use the clipboard (copy and paste in grids); never camera, notifications, etc.
+  let serverOrigin: string | undefined;
+  const allowed = (perm: string, origin: string | undefined) =>
+    (perm === 'clipboard-read' || perm === 'clipboard-sanitized-write') &&
+    Boolean(origin && serverOrigin && new URL(origin).origin === serverOrigin);
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb) =>
+    cb(allowed(perm, wc.getURL())),
+  );
+  session.defaultSession.setPermissionCheckHandler((_wc, perm, origin) => allowed(perm, origin));
+  const splash = showSplash(appRoot);
   // Exports download through the normal Save dialog, starting in the Downloads folder.
   session.defaultSession.on('will-download', (_e, item) => {
     item.setSaveDialogOptions({ defaultPath: join(app.getPath('downloads'), item.getFilename()) });
   });
   try {
-    const { key, protectedByKeychain } = loadMasterKey(userData);
+    const { key, protectedByKeychain, lostLegacyKey } = loadMasterKey(userData);
     if (!protectedByKeychain)
       console.warn(
-        'DBStudio: no OS keychain available; the master key is stored in a user-only file.',
+        'TreeDB: no OS keychain available; the master key is stored in a user-only file.',
       );
+    if (lostLegacyKey)
+      void dialog.showMessageBox({
+        type: 'warning',
+        title: APP_NAME,
+        message: 'Saved passwords could not be moved',
+        detail:
+          'Your connections, settings and history were copied from DBStudio, but its keychain entry could not be unlocked. Enter saved passwords again where a connection asks for them.',
+      });
     const ready = await startServer(userData, key);
     const url = `http://127.0.0.1:${ready.port}`;
+    serverOrigin = new URL(url).origin;
     await session.defaultSession.cookies.set({
       url,
       name: 'dbs_session',
@@ -142,9 +183,12 @@ async function boot() {
       sameSite: 'strict',
       expirationDate: Math.floor(Date.now() / 1000) + 365 * 24 * 3600,
     });
-    Menu.setApplicationMenu(buildMenu({ dataDir: userData, homepage: HOMEPAGE }));
-    registerIpc(() => new URL(url).origin);
+    Menu.setApplicationMenu(
+      buildMenu({ dataDir: userData, homepage: HOMEPAGE, appRoot, migrated }),
+    );
+    registerIpc(() => serverOrigin);
     await createWindow(url, userData);
+    splash?.close();
     app.on('second-instance', () => {
       if (!win) return;
       if (win.isMinimized()) win.restore();
@@ -154,10 +198,8 @@ async function boot() {
       if (!win) void createWindow(url, userData);
     });
   } catch (err) {
-    dialog.showErrorBox(
-      'DBStudio could not start',
-      err instanceof Error ? err.message : String(err),
-    );
+    splash?.close();
+    dialog.showErrorBox('TreeDB could not start', err instanceof Error ? err.message : String(err));
     app.exit(1);
   }
 }

@@ -5,6 +5,7 @@ import type { Dialect } from '@dbstudio/sql-tools';
 import { languageFor, monaco } from '@/lib/monaco';
 import { useIsDark } from '@/lib/useIsDark';
 import { useSettings } from '@/stores/settings';
+import { brand } from '@/lib/brand';
 
 export interface EditorMarker {
   /** Character offsets in the model. */
@@ -62,7 +63,7 @@ export function SqlEditor(props: SqlEditorProps) {
       value={props.value}
       path={props.path}
       language={props.language ?? languageFor(props.dialect)}
-      theme={dark ? 'vs-dark' : 'vs'}
+      theme={dark ? brand.editorTheme.dark : brand.editorTheme.light}
       onChange={(v) => props.onChange?.(v ?? '')}
       onMount={(ed) => {
         ref.current = ed;

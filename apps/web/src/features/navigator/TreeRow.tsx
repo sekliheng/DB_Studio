@@ -59,7 +59,7 @@ export function TreeRow({
       data-node-id={nodeId}
       className={cn(
         'relative flex h-6 cursor-default select-none items-center gap-1 pr-2 text-[13px] outline-none',
-        selected ? 'bg-accent text-accent-foreground' : 'hover:bg-muted',
+        selected ? 'tree-row-selected bg-accent text-accent-foreground' : 'hover:bg-muted',
       )}
       style={{ paddingLeft: depth * 14 + 4 }}
       onClick={() => onSelect?.()}

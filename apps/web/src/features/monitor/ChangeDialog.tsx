@@ -40,6 +40,7 @@ export function ChangeDialog({
       warnings={warnings}
       confirmLabel={t('monitor.execute')}
       destructive={what === 'kill'}
+      production={production}
       pending={preview.isPending || run.isPending}
       error={preview.error ?? run.error}
       onClose={onClose}

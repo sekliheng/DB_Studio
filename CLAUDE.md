@@ -22,10 +22,10 @@ pnpm dev                           # server :4000, web :5173 (proxies /api and /
 
 Open http://localhost:5173. The first account you register becomes the Admin.
 
-### Desktop app (Electron)
+### Desktop app: TreeDB (Electron)
 
 ```bash
-pnpm desktop:start                 # build, stage apps/desktop/build/app and launch Electron
+pnpm desktop:start                 # build (VITE_BRAND=treedb), stage apps/desktop/build/app, launch
 pnpm desktop:dist                  # installers in apps/desktop/release (.dmg/.zip, .exe, AppImage/.deb)
 pnpm test:desktop                  # launch the staged app with Playwright (e2e-desktop/)
 ```
@@ -34,6 +34,9 @@ The desktop app runs the same server in an Electron utility process on a random 
 (`apps/server/src/desktop-main.ts`), with embedded PGlite in the user data folder, the master key
 sealed by the OS keychain, and one local admin signed in automatically (`APP_MODE=desktop`).
 Installers are built per OS on that OS; they are unsigned until signing certificates are configured.
+The desktop app is branded **TreeDB** (red theme, own logo) while the web stays DBStudio Web: brand
+config in `packages/shared/src/brand.ts`, switched on only by `VITE_BRAND=treedb` in the desktop
+bundle (D64). Never hard-code a product name or the brand color; use `brand` / `<Logo>` / `primary`.
 
 ## Quality gates (all must pass before a phase is done)
 
@@ -55,7 +58,7 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 | `apps/server`        | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/`    |
 | `apps/worker`        | Reserved. All jobs and the scheduler run in the server: `apps/server/src/jobs/`, |
 |                      | `src/sync/`, `src/automation/`, `src/generate/` (D43, D47–D49, D53)              |
-| `apps/desktop`       | Electron shell: `src/main.ts`, staging/bundling in `scripts/bundle.mjs`          |
+| `apps/desktop`       | TreeDB Electron shell: `src/main.ts`, bundling in `scripts/bundle.mjs`           |
 | `packages/shared`    | zod schemas and types shared by web and server: the API contract                 |
 | `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                              |
 | `packages/sql-tools` | SQL splitting, formatting, autocomplete metadata, diff engine                    |

@@ -1,7 +1,13 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { _electron as electron, expect, test, type ElectronApplication } from '@playwright/test';
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test';
 
 const APP_DIR = join(import.meta.dirname, '../apps/desktop/build/app');
 
@@ -9,31 +15,39 @@ let app: ElectronApplication;
 let userData: string;
 
 test.beforeAll(async () => {
-  userData = mkdtempSync(join(tmpdir(), 'dbstudio-desktop-'));
-  // DBSTUDIO_EXECUTABLE: test a packaged build (e.g. release/mac-arm64/DBStudio.app/…/DBStudio).
-  const executablePath = process.env.DBSTUDIO_EXECUTABLE;
+  userData = mkdtempSync(join(tmpdir(), 'treedb-desktop-'));
+  // TREEDB_EXECUTABLE: test a packaged build (e.g. release/mac-arm64/TreeDB.app/Contents/MacOS/TreeDB).
+  const executablePath = process.env.TREEDB_EXECUTABLE ?? process.env.DBSTUDIO_EXECUTABLE;
   app = await electron.launch(
     executablePath
       ? { executablePath, args: [`--user-data-dir=${userData}`] }
       : { args: [APP_DIR, `--user-data-dir=${userData}`] },
   );
 });
+/** The main window (the splash screen opens first, from a data: URL). */
+async function mainWindow(): Promise<Page> {
+  for (;;) {
+    const page = app.windows().find((w) => w.url().startsWith('http://127.0.0.1'));
+    if (page) return page;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
 test.afterAll(async () => {
   await app?.close();
   rmSync(userData, { recursive: true, force: true });
 });
 
 test('opens signed in as the local admin, with no sign-in or sign-out', async () => {
-  const page = await app.firstWindow();
+  const page = await mainWindow();
   await expect(page.getByRole('toolbar', { name: 'Main toolbar' })).toBeVisible({
     timeout: 30_000,
   });
   // Served from the bundled server on a random loopback port.
   expect(page.url()).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
-  await expect(
-    page.getByRole('heading', { name: 'Welcome to DBStudio', exact: true }),
-  ).toBeVisible();
-  await expect(page).toHaveTitle('DBStudio');
+  await expect(page.getByRole('heading', { name: 'Welcome to TreeDB', exact: true })).toBeVisible();
+  await expect(page).toHaveTitle(/TreeDB$/);
+  await expect(page.locator('html')).toHaveClass(/brand-treedb/);
   await page.getByRole('button', { name: 'Account menu' }).click();
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
   await expect(page.getByRole('menuitem', { name: 'Manage users' })).toHaveCount(0);
@@ -41,7 +55,7 @@ test('opens signed in as the local admin, with no sign-in or sign-out', async ()
 });
 
 test('connects to PostgreSQL and browses its databases', async () => {
-  const page = await app.firstWindow();
+  const page = await mainWindow();
   await page.getByRole('button', { name: 'New connection' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /PostgreSQL/ }).click();
@@ -69,7 +83,7 @@ test('creates a SQLite database anywhere through the native file dialog', async 
   await app.evaluate(({ dialog }, path) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath: path })) as never;
   }, file);
-  const page = await app.firstWindow();
+  const page = await mainWindow();
   await page.getByRole('button', { name: 'New connection' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /SQLite/ }).click();

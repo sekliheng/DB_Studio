@@ -6,7 +6,7 @@ import type {
   RegisterRequest,
 } from '@dbstudio/shared';
 import { api, ApiRequestError } from '@/lib/api';
-import i18n from '@/i18n';
+import { brand } from '@/lib/brand';
 import { releaseWorkspace } from '@/stores/workspace-sync';
 
 export const authKeys = { me: ['auth', 'me'] as const, config: ['auth', 'config'] as const };
@@ -66,8 +66,8 @@ export function useLogout() {
   });
 }
 
-/** Product name: "DBStudio" in the desktop app, "DBStudio Web" in the browser. */
+/** Product name of the active brand: its desktop name in the desktop app. */
 export function useAppName(): string {
   const desktop = useAuthConfig().data?.desktop ?? false;
-  return i18n.t(desktop ? 'app.desktopName' : 'app.name');
+  return desktop ? brand.desktopName : brand.name;
 }

@@ -62,6 +62,7 @@ export function useChange(connectionId: string, engine: 'mongo' | 'redis') {
       warnings={conn?.isProduction ? [t('nosql.production')] : undefined}
       confirmLabel={t('nosql.execute')}
       destructive={open.preview.destructive}
+      production={conn?.isProduction}
       pending={run.isPending}
       error={run.error}
       onClose={() => setOpen(undefined)}

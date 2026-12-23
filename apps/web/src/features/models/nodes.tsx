@@ -49,7 +49,7 @@ export const EntityNode = memo(function EntityNode({ data, selected }: NodeProps
       <ul className="py-1">
         {e.columns.map((c) => (
           <li key={c.id} className="flex h-6 items-center gap-1 px-2">
-            <span className="flex w-7 shrink-0 gap-0.5 text-amber-600">
+            <span className="pk-icon flex w-7 shrink-0 gap-0.5 text-amber-600">
               {c.primaryKey && <KeyRound className="size-3" aria-label={t('model.primaryKey')} />}
               {fkColumns.has(c.id) && (
                 <Link2 className="size-3 text-sky-600" aria-label={t('model.foreignKey')} />

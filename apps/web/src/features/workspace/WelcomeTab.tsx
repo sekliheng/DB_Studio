@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useNavigator } from '@/stores/navigator';
 import { useAppName, useMe } from '@/features/auth/hooks';
 import { hasRole } from '@dbstudio/shared';
+import { Logo } from '@/components/Logo';
+import { brandLogo } from '@/lib/brand';
 
 export function WelcomeTab() {
   const { t } = useTranslation();
@@ -12,6 +14,7 @@ export function WelcomeTab() {
   const appName = useAppName();
   return (
     <div className="mx-auto max-w-2xl p-10">
+      {brandLogo && <Logo size={56} className="mb-5" />}
       <h1 className="text-xl font-semibold">{t('workspace.welcomeTitle', { app: appName })}</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         {t('workspace.welcomeBody')}

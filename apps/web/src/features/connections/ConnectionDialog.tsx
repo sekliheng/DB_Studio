@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { useConnections, useDrivers, useSaveConnection, useTestConnection } from './api';
 import { applyUri, emptyForm, formFromConnection, formToInput, type ConnectionForm } from './form';
 import { SecretInput } from './SecretInput';
+import { showProductionStripes } from '@/lib/production';
 
 const COLORS = [
   '#ef4444',
@@ -327,7 +328,11 @@ function ConnectionEditor({
             <Field label={t('connection.safety')}>
               <div className="flex flex-col gap-1.5 pt-1.5">
                 <Checkbox
-                  label={t('connection.production')}
+                  label={t(
+                    showProductionStripes
+                      ? 'connection.productionStriped'
+                      : 'connection.production',
+                  )}
                   checked={f.isProduction}
                   onChange={(e) => set('isProduction', e.target.checked)}
                 />

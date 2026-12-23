@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { DesignAction, PrivilegeGrant, RoutineDef, TableStructure } from '@dbstudio/shared';
+import type { DesignAction, PrivilegeGrant, RoutineDef, TableStructure } from '@treedb/shared';
 import { buildDesign } from '../common/design.js';
 import { createMysqlDriver } from '../mysql/index.js';
 import { createPostgresDriver } from '../postgres/index.js';

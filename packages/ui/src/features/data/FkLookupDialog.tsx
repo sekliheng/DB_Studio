@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import type { CellValue, FilterNode, ForeignKeyDef, TableTarget } from '@dbstudio/shared';
+import type { CellValue, FilterNode, ForeignKeyDef, TableTarget } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';

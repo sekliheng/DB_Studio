@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import type { AiEvent } from '@dbstudio/shared';
+import type { AiEvent } from '@treedb/shared';
 import { appSettings } from '../db/schema.js';
 import { register, testApp } from '../test/helpers.js';
 
@@ -198,10 +198,5 @@ describe('AI assistant', () => {
       type: 'error',
       message: expect.stringContaining('bad key'),
     });
-  });
-
-  it('respects the network policy', async () => {
-    await put({ provider: 'openai', model: 'm', baseUrl: 'http://169.254.169.254/v1' });
-    expect((await ask({ task: 'write', question: 'x' })).status).toBe(403);
   });
 });

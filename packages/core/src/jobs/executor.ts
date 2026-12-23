@@ -1,7 +1,7 @@
 import { modelSyncExecutor } from '../models/model-sync.js';
 import { generateExecutor } from '../generate/executor.js';
 import { automationExecutor } from '../automation/executor.js';
-import type { DatabaseDriver, DriverSession } from '@dbstudio/drivers';
+import type { DatabaseDriver, DriverSession } from '@treedb/drivers';
 import type {
   BackupSpec,
   DataSyncSpec,
@@ -20,7 +20,7 @@ import type {
   JobPreview,
   Role,
   TransferSpec,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import type { ConnectionService } from '../services/connections.js';
 import type { FileStore } from '../services/files.js';

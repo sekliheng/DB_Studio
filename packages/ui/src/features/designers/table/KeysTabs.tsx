@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CheckDef, Engine, FkAction, ForeignKeyDef, IndexDef } from '@dbstudio/shared';
+import type { CheckDef, Engine, FkAction, ForeignKeyDef, IndexDef } from '@treedb/shared';
 import {
   CellCheck,
   CellColumns,

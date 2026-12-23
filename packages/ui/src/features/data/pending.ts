@@ -1,4 +1,4 @@
-import type { CellValue, RowChange, WriteValue } from '@dbstudio/shared';
+import type { CellValue, RowChange, WriteValue } from '@treedb/shared';
 
 /**
  * Unsaved grid edits. Rows are addressed by their index in the loaded rows; inserted rows

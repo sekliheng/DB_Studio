@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
-import { transferSpecSchema, type JobSpec, type TransferSpec } from '@dbstudio/shared';
+import { transferSpecSchema, type JobSpec, type TransferSpec } from '@treedb/shared';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Checkbox, Field } from '@/components/ui/form';

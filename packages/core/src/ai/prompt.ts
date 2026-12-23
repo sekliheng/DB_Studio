@@ -1,4 +1,4 @@
-import type { AiTask, CompletionTable } from '@dbstudio/shared';
+import type { AiTask, CompletionTable } from '@treedb/shared';
 
 /** About 15,000 tokens of table definitions. */
 const SCHEMA_CHARS = 60_000;

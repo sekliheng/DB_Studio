@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePlus2, FolderInput, RefreshCw, Trash2 } from 'lucide-react';
-import { emptyModel, ENGINE_LABELS, type Engine, type ModelSummary } from '@dbstudio/shared';
+import { emptyModel, ENGINE_LABELS, type Engine, type ModelSummary } from '@treedb/shared';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/form';
 import { useDrivers } from '@/features/connections/api';
 import { openWizard } from '@/features/jobs/actions';
-import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { useWorkspace } from '@/stores/workspace';
 import { openModel } from './actions';
 import { useDeleteModel, useModels, useSaveModel } from './api';
@@ -105,7 +104,6 @@ export function ModelsTab() {
                   <td className="px-3 py-1 text-right tabular-nums">{m.entities}</td>
                   <td className="px-3 py-1">{new Date(m.updatedAt).toLocaleString()}</td>
                   <td className="flex items-center justify-end px-3 py-1">
-                    <ItemSharing kind="model" item={m} />
                     {m.mine && (
                       <Button
                         size="sm"

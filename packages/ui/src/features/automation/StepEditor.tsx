@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import type { AutomationStep } from '@dbstudio/shared';
-import type { Dialect } from '@dbstudio/sql-tools';
+import type { AutomationStep } from '@treedb/shared';
+import type { Dialect } from '@treedb/sql-tools';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/form';

@@ -9,8 +9,8 @@ import {
   Square,
   TriangleAlert,
 } from 'lucide-react';
-import type { JobDetail, JobStatus } from '@dbstudio/shared';
-import { isJobFinished } from '@dbstudio/shared';
+import type { JobDetail, JobStatus } from '@treedb/shared';
+import { isJobFinished } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { ApiRequestError } from '@/lib/api';

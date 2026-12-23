@@ -10,7 +10,7 @@ import { parser as jsonParser } from 'stream-json';
 import { pick } from 'stream-json/filters/pick.js';
 import { streamArray } from 'stream-json/streamers/stream-array.js';
 import { streamValues } from 'stream-json/streamers/stream-values.js';
-import type { ImportFormat, ImportFormatOptions } from '@dbstudio/shared';
+import type { ImportFormat, ImportFormatOptions } from '@treedb/shared';
 import { xlsxSheets } from './xlsx-sheets.js';
 
 /** A value as read from a file, before it is converted for the target column. */

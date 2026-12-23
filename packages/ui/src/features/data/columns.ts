@@ -5,7 +5,7 @@ import type {
   ResultColumn,
   TableStructure,
   WriteValue,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 
 /** A grid column joined with its table definition (when the result comes from one table). */
 export interface EditColumn extends ResultColumn {

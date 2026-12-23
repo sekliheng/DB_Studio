@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import type { editor, IRange } from 'monaco-editor';
-import { findParameters, formatSQL, statementAt, type Dialect } from '@dbstudio/sql-tools';
+import { findParameters, formatSQL, statementAt, type Dialect } from '@treedb/sql-tools';
 import { SqlEditor } from '@/components/SqlEditor';
 import { monaco } from '@/lib/monaco';
 import { useCommands } from '@/lib/shortcuts';

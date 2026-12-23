@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { ERROR_CODES, type AiProvider, type AiTurn } from '@dbstudio/shared';
+import { ERROR_CODES, type AiProvider, type AiTurn } from '@treedb/shared';
 import { HttpError } from '../errors.js';
 import type { AiConfig } from './settings.js';
 

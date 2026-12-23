@@ -11,7 +11,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { formatMongo, type MongoDoc, type MongoFind } from '@dbstudio/shared';
+import { formatMongo, type MongoDoc, type MongoFind } from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { selectionBounds, type GridSelection } from '@/components/grid/selection';
 import { Button } from '@/components/ui/button';

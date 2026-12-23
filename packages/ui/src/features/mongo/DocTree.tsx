@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { formatMongo, mongoType } from '@dbstudio/shared';
+import { formatMongo, mongoType } from '@treedb/shared';
 import { cn } from '@/lib/utils';
 
 /** Children rendered at once; more on request, so a huge array does not freeze the page. */

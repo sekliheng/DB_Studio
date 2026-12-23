@@ -13,7 +13,7 @@ import {
   type ImportMode,
   type ImportSpec,
   type JobSpec,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Checkbox, Field, Select } from '@/components/ui/form';

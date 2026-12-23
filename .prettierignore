@@ -9,4 +9,3 @@ docker/**/*.sql
 .vscode
 apps/desktop/build
 apps/desktop/release
-dist-desktop

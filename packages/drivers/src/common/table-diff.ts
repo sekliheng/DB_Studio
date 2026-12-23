@@ -5,7 +5,7 @@ import type {
   IndexDef,
   TableStructure,
   TriggerDef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { TableDiff } from '../types.js';
 
 /**

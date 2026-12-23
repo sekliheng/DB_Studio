@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CalendarClock, Pencil, Play, Plus, Trash2 } from 'lucide-react';
-import { hasRole, type Automation } from '@dbstudio/shared';
+import { hasRole, type Automation } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorBox } from '@/components/ErrorBox';

@@ -3,7 +3,7 @@ import {
   isDestructiveDelta,
   type DatabaseDriver,
   type DriverSession,
-} from '@dbstudio/drivers';
+} from '@treedb/drivers';
 import type {
   JobPreview,
   ObjectDefinition,
@@ -13,8 +13,8 @@ import type {
   StructureSyncSpec,
   SyncObjectType,
   TableStructure,
-} from '@dbstudio/shared';
-import { compareSchemas, normalizeObject, SYNC_TYPE_ORDER } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { compareSchemas, normalizeObject, SYNC_TYPE_ORDER } from '@treedb/sql-tools';
 import type { Executor, JobRun } from '../jobs/executor.js';
 import { exec, writableTarget } from '../jobs/load.js';
 import {

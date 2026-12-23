@@ -1,4 +1,4 @@
-import type { ServerStatus } from '@dbstudio/shared';
+import type { ServerStatus } from '@treedb/shared';
 
 export interface Sample {
   t: number;

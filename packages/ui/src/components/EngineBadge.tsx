@@ -1,4 +1,4 @@
-import type { Engine } from '@dbstudio/shared';
+import type { Engine } from '@treedb/shared';
 import { cn } from '@/lib/utils';
 
 /** Neutral engine marker (abbreviation on a color), deliberately not vendor logos. */

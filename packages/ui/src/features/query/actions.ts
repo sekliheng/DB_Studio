@@ -1,4 +1,4 @@
-import type { BuilderQuery } from '@dbstudio/shared';
+import type { BuilderQuery } from '@treedb/shared';
 import i18n from '@/i18n';
 import { useWorkspace } from '@/stores/workspace';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseConnectionUri, type PublicConnection } from '@dbstudio/shared';
+import { parseConnectionUri, type PublicConnection } from '@treedb/shared';
 import { applyUri, emptyForm, formFromConnection, formToInput } from './form';
 
 describe('connection form', () => {

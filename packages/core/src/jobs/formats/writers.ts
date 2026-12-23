@@ -1,7 +1,7 @@
 import { createWriteStream, type WriteStream } from 'node:fs';
 import { once } from 'node:events';
 import ExcelJS from 'exceljs';
-import type { CellValue, ExportFormat, ExportOptions, ResultColumn } from '@dbstudio/shared';
+import type { CellValue, ExportFormat, ExportOptions, ResultColumn } from '@treedb/shared';
 
 /** One table (or query result) being written. */
 export interface TableMeta {

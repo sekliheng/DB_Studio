@@ -17,7 +17,7 @@ import {
   Sparkles,
   CalendarClock,
 } from 'lucide-react';
-import { isJobFinished, type JobKind, type JobProfile } from '@dbstudio/shared';
+import { isJobFinished, type JobKind, type JobProfile } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorBox } from '@/components/ErrorBox';
@@ -26,7 +26,6 @@ import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { downloadFile, useJobActions, useJobs, useProfileMutations, useProfiles } from './api';
 import { openWizard } from './actions';
-import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { JobProgress, StatusBadge } from './JobProgress';
 
 const KIND_ICON: Record<JobKind, typeof FileDown> = {
@@ -178,7 +177,6 @@ function Profiles() {
             >
               <Icon className="size-3.5 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate">{p.name}</span>
-              <ItemSharing kind="profile" item={p} />
               <Button
                 size="icon-sm"
                 variant="ghost"

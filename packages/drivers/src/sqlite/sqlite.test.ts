@@ -8,7 +8,7 @@ import { createSqliteDriver } from './index.js';
 import type { SqliteSession } from './session.js';
 
 const driver = createSqliteDriver();
-const dir = mkdtempSync(join(tmpdir(), 'dbstudio-sqlite-'));
+const dir = mkdtempSync(join(tmpdir(), 'treedb-sqlite-'));
 const file = join(dir, 'shop.db');
 let s: SqliteSession;
 

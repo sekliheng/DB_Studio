@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { ListTree, ScanSearch, Sheet, Workflow } from 'lucide-react';
-import type { ObjectSummary } from '@dbstudio/shared';
+import type { ObjectSummary } from '@treedb/shared';
 import { PromptDialog } from '@/components/ConfirmDialog';
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
 import { useChange } from '@/features/nosql/useChange';

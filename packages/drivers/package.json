@@ -1,5 +1,5 @@
 {
-  "name": "@dbstudio/drivers",
+  "name": "@treedb/drivers",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,8 +19,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
-    "@dbstudio/shared": "workspace:*",
-    "@dbstudio/sql-tools": "workspace:*",
+    "@treedb/shared": "workspace:*",
+    "@treedb/sql-tools": "workspace:*",
     "ioredis": "^6.2.0",
     "mongodb": "^7.10.1",
     "mssql": "^12.8.9",

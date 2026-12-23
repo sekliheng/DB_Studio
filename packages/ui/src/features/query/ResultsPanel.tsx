@@ -13,7 +13,7 @@ import {
   Table2,
   FileDown,
 } from 'lucide-react';
-import { simpleSelectSource, type Dialect } from '@dbstudio/sql-tools';
+import { simpleSelectSource, type Dialect } from '@treedb/sql-tools';
 import { Grid, type GridSelection } from '@/components/grid/Grid';
 import { rowsToTsv } from '@/components/grid/format';
 import { selectionBounds } from '@/components/grid/selection';

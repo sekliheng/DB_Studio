@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Upload } from 'lucide-react';
-import { connectionsExportFileSchema, type ConnectionsExportFile } from '@dbstudio/shared';
+import { connectionsExportFileSchema, type ConnectionsExportFile } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Checkbox, Field } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ErrorBox } from '@/components/ErrorBox';
+import { brand } from '@/lib/brand';
 import { useExportConnections, useImportConnections } from './api';
 
 function downloadJson(data: unknown, filename: string) {
@@ -72,7 +73,10 @@ export function ImportExportDialog({ onClose }: { onClose(): void }) {
                 onClick={() =>
                   exp.mutate(
                     { passphrase, includeSecrets },
-                    { onSuccess: (data) => downloadJson(data, 'dbstudio-connections.json') },
+                    {
+                      onSuccess: (data) =>
+                        downloadJson(data, `${brand.filePrefix}-connections.json`),
+                    },
                   )
                 }
               >

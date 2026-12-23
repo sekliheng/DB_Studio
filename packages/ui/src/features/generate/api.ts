@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { GeneratePlan, GeneratePreview, GenerateSpec } from '@dbstudio/shared';
+import type { GeneratePlan, GeneratePreview, GenerateSpec } from '@treedb/shared';
 import { api } from '@/lib/api';
 
 export function useGeneratePlan(

@@ -3,7 +3,7 @@ import type { AppDb } from '../db/client.js';
 import { sessions, users, type UserRow } from '../db/schema.js';
 import { randomToken, sha256Hex } from '../security/crypto.js';
 
-export const SESSION_COOKIE = 'dbs_session';
+export const SESSION_COOKIE = 'treedb_session';
 
 export class SessionStore {
   constructor(

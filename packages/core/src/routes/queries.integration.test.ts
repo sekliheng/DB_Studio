@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import type { ServerMessage } from '@dbstudio/shared';
+import type { ServerMessage } from '@treedb/shared';
 import { register, testApp } from '../test/helpers.js';
 
 // Needs `pnpm db:up`.

@@ -1,4 +1,4 @@
-import { statementAt, type Dialect } from '@dbstudio/sql-tools';
+import { statementAt, type Dialect } from '@treedb/sql-tools';
 
 export interface Insertion {
   at: number;

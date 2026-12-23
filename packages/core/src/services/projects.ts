@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNotNull, or, type SQL } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
-import { ERROR_CODES, type ItemSharing } from '@dbstudio/shared';
+import { ERROR_CODES, type ItemSharing } from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { projectMembers, projects, type ProjectRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';

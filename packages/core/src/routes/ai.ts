@@ -10,7 +10,7 @@ import {
   type AiEvent,
   type AiStatus,
   type Engine,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { PROVIDERS } from '../ai/providers.js';
 import { RULES, schemaText, taskText } from '../ai/prompt.js';
 import { HttpError, toApiErrorBody } from '../errors.js';
@@ -65,7 +65,7 @@ export const aiRoutes: FastifyPluginAsyncZod = async (app) => {
           'The assistant is not set up (Settings › AI assistant)',
         );
       if (config.baseUrl)
-        await app.network.resolveAllowed(new URL(config.baseUrl).hostname.replace(/^\[|\]$/g, ''));
+        await app.network.resolve(new URL(config.baseUrl).hostname.replace(/^\[|\]$/g, ''));
 
       const conn = await app.connections.get(user.id, connectionId);
       // Names and types only: no rows ever leave the database for this.

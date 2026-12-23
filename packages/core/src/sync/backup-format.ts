@@ -1,11 +1,13 @@
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { createGunzip } from 'node:zlib';
-import type { SyncObjectType } from '@dbstudio/shared';
+import type { SyncObjectType } from '@treedb/shared';
 
 /** Comment markers in a backup script (see backup.ts). */
-export const BACKUP_MARK = '@dbstudio:backup ';
-export const OBJECT_MARK = '@dbstudio:object ';
+export const BACKUP_MARK = '@treedb:backup ';
+export const OBJECT_MARK = '@treedb:object ';
+/** Object marker of backups made before the rename (DBStudio); they still restore. */
+const LEGACY_OBJECT_MARK = '@dbstudio:object ';
 
 export interface BackupHeader {
   version: 1;
@@ -49,9 +51,10 @@ export async function readSections(
   try {
     for await (const line of lines) {
       if (opts.signal?.aborted) break;
-      if (line.startsWith(`-- ${OBJECT_MARK}`)) {
+      const marker = [OBJECT_MARK, LEGACY_OBJECT_MARK].find((m) => line.startsWith(`-- ${m}`));
+      if (marker) {
         await end();
-        mark = JSON.parse(line.slice(3 + OBJECT_MARK.length)) as SectionMark;
+        mark = JSON.parse(line.slice(3 + marker.length)) as SectionMark;
         continue;
       }
       if (!mark) continue;

@@ -1,4 +1,4 @@
-import type { CellValue, WriteValue } from '@dbstudio/shared';
+import type { CellValue, WriteValue } from '@treedb/shared';
 import { cellToText, rowsToTsv } from '@/components/grid/format';
 
 export type TextCopyFormat = 'tsv' | 'tsvHeader' | 'csv' | 'json' | 'markdown';

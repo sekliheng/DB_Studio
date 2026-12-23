@@ -15,27 +15,21 @@ const root = resolve(desktop, '../..');
 const out = join(desktop, 'build/app');
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
-// 1. Build the workspace packages the server and web app import, then the web app with the
-//    TreeDB brand into packages/ui/dist-desktop (the web deployment keeps packages/ui/dist unbranded).
-if (!process.env.SKIP_WORKSPACE_BUILD) {
+// 1. Build the workspace packages the server imports and the renderer (packages/ui/dist).
+if (!process.env.SKIP_WORKSPACE_BUILD && !process.argv.includes('--skip-workspace-build')) {
   run(
-    'pnpm turbo run build --filter=@treedb/ui^... --filter=@dbstudio/drivers --output-logs=errors-only',
+    'pnpm turbo run build --filter=@treedb/ui... --filter=@treedb/drivers --output-logs=errors-only',
   );
-  execSync('pnpm exec vite build --outDir dist-desktop --emptyOutDir --logLevel warn', {
-    cwd: join(root, 'packages/ui'),
-    stdio: 'inherit',
-    env: { ...process.env, VITE_BRAND: 'treedb' },
-  });
 }
 
 mkdirSync(join(out, 'server'), { recursive: true });
 
-// 2. Bundle: @dbstudio/* and relative imports are inlined, every npm package stays external.
+// 2. Bundle: @treedb/* and relative imports are inlined, every npm package stays external.
 const externalNpm = {
   name: 'external-npm',
   setup(b) {
     b.onResolve({ filter: /^[^./]/ }, (args) => {
-      if (args.path.startsWith('@dbstudio/') || args.path.startsWith('node:')) return undefined;
+      if (args.path.startsWith('@treedb/') || args.path.startsWith('node:')) return undefined;
       if (args.kind === 'entry-point') return undefined;
       return { path: args.path, external: true };
     });
@@ -68,9 +62,9 @@ for (const name of ['main', 'preload'])
     logLevel: 'warning',
   });
 
-// 3. Static assets: the built web app and the app-DB migrations.
+// 3. Static assets: the built renderer and the app-DB migrations.
 for (const [from, to] of [
-  ['packages/ui/dist-desktop', 'web'],
+  ['packages/ui/dist', 'web'],
   ['packages/core/drizzle', 'drizzle'],
 ]) {
   rmSync(join(out, to), { recursive: true, force: true });

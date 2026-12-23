@@ -68,7 +68,7 @@ export async function openOracleSession(config: ConnectionConfig): Promise<Oracl
   } catch (err) {
     throw toOracleError(err);
   }
-  conn.module = 'DBStudio';
+  conn.module = 'TreeDB';
   conn.callTimeout = config.queryTimeoutMs || 0;
   const session = new OracleSession(conn, config.readOnly === true);
   try {

@@ -1,5 +1,5 @@
 import { CronExpressionParser } from 'cron-parser';
-import { ERROR_CODES, type Schedule } from '@dbstudio/shared';
+import { ERROR_CODES, type Schedule } from '@treedb/shared';
 import { HttpError } from '../errors.js';
 
 /** Throws a readable 400 for a bad expression or time zone. */

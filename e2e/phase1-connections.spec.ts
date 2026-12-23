@@ -1,10 +1,10 @@
-import { expect, test } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // These tests talk to the Docker test databases (pnpm db:up).
 test.describe.serial('Phase 1: connections & navigator', () => {
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('create a PostgreSQL connection, test it, browse to a table and see its DDL', async ({
@@ -74,17 +74,6 @@ test.describe.serial('Phase 1: connections & navigator', () => {
         .filter({ hasText: /^Views/ })
         .last(),
     ).toBeVisible();
-  });
-
-  test('a blocked host is refused by the network policy', async ({ page }) => {
-    await page.getByRole('button', { name: 'New connection' }).first().click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: /PostgreSQL/ }).click();
-    await dialog.getByLabel('Host').fill('169.254.169.254');
-    await dialog.getByLabel('User name').fill('x');
-    await dialog.getByRole('button', { name: 'Test connection' }).click();
-    await expect(dialog.getByRole('alert')).toContainText(/blocked/i);
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
   });
 
   test('deleting a connection asks for confirmation', async ({ page }) => {

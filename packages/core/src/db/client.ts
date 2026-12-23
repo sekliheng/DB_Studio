@@ -8,7 +8,7 @@ export type AppDb = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 export interface AppDbHandle {
   db: AppDb;
-  kind: 'postgres' | 'pglite';
+  kind: 'pglite';
   migrate(): Promise<void>;
   close(): Promise<void>;
 }
@@ -17,8 +17,7 @@ const MIGRATIONS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../d
 
 /**
  * Opens the app metadata DB.
- * - `postgres://…` uses node-postgres (production / multi-user)
- * - `pglite://<dir>` uses embedded Postgres (single-user dev mode, no Docker needed)
+ * - `pglite://<dir>` is embedded Postgres in a folder (the app data folder in the desktop app)
  * - `pglite://memory` is in-memory (tests)
  */
 export async function openAppDb(
@@ -45,18 +44,5 @@ export async function openAppDb(
       close: () => client.close(),
     };
   }
-  if (url.startsWith('postgres://') || url.startsWith('postgresql://')) {
-    const pg = await import('pg');
-    const { drizzle } = await import('drizzle-orm/node-postgres');
-    const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    const pool = new pg.default.Pool({ connectionString: url, max: 10 });
-    const db = drizzle(pool, { schema }) as unknown as AppDb;
-    return {
-      db,
-      kind: 'postgres',
-      migrate: () => migrate(db as never, { migrationsFolder: migrationsDir }),
-      close: () => pool.end(),
-    };
-  }
-  throw new Error('APP_DB_URL must start with postgres://, postgresql:// or pglite://');
+  throw new Error('APP_DB_URL must start with pglite://');
 }

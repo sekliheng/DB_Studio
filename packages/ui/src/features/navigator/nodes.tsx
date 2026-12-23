@@ -15,7 +15,6 @@ import {
   Pencil,
   Plug,
   RefreshCw,
-  Share2,
   Trash2,
   Unplug,
   CopyPlus,
@@ -34,7 +33,7 @@ import type {
   ObjectSummary,
   ObjectType,
   PublicConnection,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataMenuItems } from '@/features/jobs/NavigatorItems';
@@ -69,9 +68,8 @@ import { CollectionMenuItems, NewCollection } from '@/features/mongo/NavigatorIt
 import { openRedis } from '@/features/redis/actions';
 import { designerKindFor, openDesigner, openNewDesigner } from '@/features/designers/actions';
 import { useObjectCommands } from '@/features/designers/ObjectCommands';
-import { hasRole } from '@dbstudio/shared';
+import { hasRole } from '@treedb/shared';
 import { useMe } from '@/features/auth/hooks';
-import { useCanShare } from '@/features/sharing/api';
 import { ProductionBadge } from '@/components/ProductionMarker';
 import { productionBand } from '@/lib/production';
 
@@ -166,7 +164,6 @@ export function ConnectionNode({
   const isOpen = Boolean(dbs.data);
   const owner = conn.access === 'owner';
   const canEdit = owner || conn.access === 'edit';
-  const canShare = useCanShare();
 
   const closeConnection = () => {
     toggle(nodeId, false);
@@ -226,11 +223,6 @@ export function ConnectionNode({
             {canEdit && (
               <ContextMenuItem onSelect={() => setDialog({ kind: 'connection', id: conn.id })}>
                 <Pencil /> {t('navigator.editConnection')}
-              </ContextMenuItem>
-            )}
-            {owner && canShare && (
-              <ContextMenuItem onSelect={() => setDialog({ kind: 'share', id: conn.id })}>
-                <Share2 /> {t('navigator.shareConnection')}
               </ContextMenuItem>
             )}
             <ContextMenuItem onSelect={() => dup.mutate(conn.id)}>

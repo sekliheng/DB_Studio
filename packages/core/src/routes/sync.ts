@@ -8,7 +8,7 @@ import {
   type BackupInfo,
   type BackupObject,
   type StructureCompareResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { backups, files, type BackupRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';

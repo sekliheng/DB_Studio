@@ -1,4 +1,4 @@
-import type { Engine } from '@dbstudio/shared';
+import type { Engine } from '@treedb/shared';
 
 export type TokenType =
   | 'word'

@@ -1,4 +1,4 @@
-import type { PrivilegeGrant, PrivilegeLevel } from '@dbstudio/shared';
+import type { PrivilegeGrant, PrivilegeLevel } from '@treedb/shared';
 
 /** One row of the privilege matrix: a grant target and the privileges held on it. */
 export interface GrantRow {

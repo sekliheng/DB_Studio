@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { and, eq, lt } from 'drizzle-orm';
-import { ERROR_CODES, MAX_UPLOAD_BYTES, type StoredFile } from '@dbstudio/shared';
+import { ERROR_CODES, MAX_UPLOAD_BYTES, type StoredFile } from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { files, type FileRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';

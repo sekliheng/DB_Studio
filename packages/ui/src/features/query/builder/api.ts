@@ -1,4 +1,4 @@
-import type { BuilderQuery } from '@dbstudio/shared';
+import type { BuilderQuery } from '@treedb/shared';
 import { api } from '@/lib/api';
 
 /** The connection's engine renders the builder query as SQL. */

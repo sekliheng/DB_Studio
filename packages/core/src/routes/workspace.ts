@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { eq } from 'drizzle-orm';
-import { workspaceResponseSchema, workspaceStateSchema } from '@dbstudio/shared';
+import { workspaceResponseSchema, workspaceStateSchema } from '@treedb/shared';
 import { z } from 'zod';
 import { workspaces } from '../db/schema.js';
 import { requireAuth } from '../plugins/auth.js';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, Pencil, Plus, RefreshCw, TextCursorInput, Trash2 } from 'lucide-react';
-import type { RedisChange, RedisText } from '@dbstudio/shared';
+import type { RedisChange, RedisText } from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Textarea } from '@/components/ui/form';

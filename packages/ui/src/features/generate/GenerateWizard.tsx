@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { generateSpecSchema, type GenerateSpec, type JobSpec } from '@dbstudio/shared';
+import { generateSpecSchema, type GenerateSpec, type JobSpec } from '@treedb/shared';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Checkbox, Field } from '@/components/ui/form';

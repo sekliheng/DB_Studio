@@ -1,4 +1,4 @@
-import type { DatabaseDriver, DriverSession } from '@dbstudio/drivers';
+import type { DatabaseDriver, DriverSession } from '@treedb/drivers';
 import {
   ERROR_CODES,
   type CellValue,
@@ -6,7 +6,7 @@ import {
   type GeneratePreview,
   type JobPreview,
   type TableStructure,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { HttpError } from '../errors.js';
 import type { Executor, JobRun } from '../jobs/executor.js';
 import { BatchWriter, exec, writableTarget } from '../jobs/load.js';

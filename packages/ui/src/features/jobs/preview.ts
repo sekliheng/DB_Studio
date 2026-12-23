@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { JobSpec } from '@dbstudio/shared';
+import type { JobSpec } from '@treedb/shared';
 import { previewJob } from './api';
 
 /** Fetch the job's SQL Preview (the DDL and first data statements) for the last step. */

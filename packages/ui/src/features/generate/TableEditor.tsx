@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { GENERATOR_KINDS, type ColumnGenerator, type GeneratePlanTable } from '@dbstudio/shared';
+import { GENERATOR_KINDS, type ColumnGenerator, type GeneratePlanTable } from '@treedb/shared';
 import { Checkbox } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ColumnOptions } from './ColumnOptions';

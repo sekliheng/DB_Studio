@@ -1,4 +1,4 @@
-import type { CellValue, WriteValue } from '@dbstudio/shared';
+import type { CellValue, WriteValue } from '@treedb/shared';
 import { parseTsv } from './copy-as';
 import type { EditColumn } from './columns';
 import { insertRow, setCell, type Pending } from './pending';

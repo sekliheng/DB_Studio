@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { IndexDef } from '@dbstudio/shared';
+import type { IndexDef } from '@treedb/shared';
 import { useConnection, useTableStructure } from '@/features/connections/api';
 import { useWorkspace } from '@/stores/workspace';
 import { openDesigner } from './actions';

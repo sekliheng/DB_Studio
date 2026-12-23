@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { and, desc, eq, ilike, lt } from 'drizzle-orm';
 import { z } from 'zod';
-import { classifyStatement, isWrite, type Dialect } from '@dbstudio/sql-tools';
+import { classifyStatement, isWrite, type Dialect } from '@treedb/sql-tools';
 import {
   BUILTIN_SNIPPETS,
   ERROR_CODES,
@@ -11,7 +11,7 @@ import {
   snippetInputSchema,
   type ItemSharing,
   type SavedQuery,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { queryHistory, savedQueries, snippets } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth, requireRole } from '../plugins/auth.js';

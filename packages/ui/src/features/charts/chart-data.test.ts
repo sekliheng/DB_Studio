@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChartConfig, ChartData } from '@dbstudio/shared';
+import type { ChartConfig, ChartData } from '@treedb/shared';
 import { kpiValue, prepare, toOption } from './chart-data';
 
 const col = (name: string) =>

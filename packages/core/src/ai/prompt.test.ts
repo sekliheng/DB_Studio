@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CompletionTable } from '@dbstudio/shared';
+import type { CompletionTable } from '@treedb/shared';
 import { schemaText, taskText } from './prompt.js';
 
 const table = (name: string): CompletionTable =>

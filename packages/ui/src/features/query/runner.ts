@@ -1,4 +1,4 @@
-import type { ClientMessage, ServerMessage } from '@dbstudio/shared';
+import type { ClientMessage, ServerMessage } from '@treedb/shared';
 import i18n from '@/i18n';
 import { serverSocket } from '@/lib/socket';
 import { reduceMessage, useQueryRuntime } from './runtime';

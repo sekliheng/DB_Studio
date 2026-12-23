@@ -10,8 +10,8 @@ import {
   type ChartConfig,
   type ChartDataRequest,
   type ChartType,
-} from '@dbstudio/shared';
-import { findParameters, type Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { findParameters, type Dialect } from '@treedb/sql-tools';
 import { ErrorBox } from '@/components/ErrorBox';
 import { SqlEditor } from '@/components/SqlEditor';
 import { Button } from '@/components/ui/button';

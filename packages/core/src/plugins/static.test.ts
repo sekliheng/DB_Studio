@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 import { staticWebApp } from './static.js';
 
 it('caches hashed files for good, and index.html never without asking', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'dbs-static-'));
+  const root = mkdtempSync(join(tmpdir(), 'treedb-static-'));
   mkdirSync(join(root, 'assets'));
   writeFileSync(join(root, 'index.html'), '<p>app</p>');
   writeFileSync(join(root, 'assets', 'index-abc.js'), '1');

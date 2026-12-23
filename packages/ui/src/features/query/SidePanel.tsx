@@ -11,7 +11,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { HistoryEntry, SavedQuery, Snippet, SnippetInput } from '@dbstudio/shared';
+import type { HistoryEntry, SavedQuery, Snippet, SnippetInput } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/form';
@@ -20,7 +20,6 @@ import { ErrorBox } from '@/components/ErrorBox';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { openQueryTab } from './actions';
-import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { savedKeys } from './useSaveQuery';
 import { snippetText } from './snippets';
 
@@ -215,7 +214,6 @@ function SavedList({ connectionId }: { connectionId?: string }) {
               >
                 {q.name}
               </button>
-              <ItemSharing kind="query" item={q} />
               {q.mine && (
                 <button
                   type="button"

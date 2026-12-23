@@ -4,7 +4,7 @@ import {
   type DatabaseDriver,
   type DriverSession,
   type GenericKind,
-} from '@dbstudio/drivers';
+} from '@treedb/drivers';
 import {
   ERROR_CODES,
   type CellValue,
@@ -14,7 +14,7 @@ import {
   type TableStructure,
   type TransferSpec,
   type WriteValue,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { HttpError } from '../errors.js';
 import type { Executor, JobRun } from './executor.js';
 import { BatchWriter, exec, writableTarget } from './load.js';

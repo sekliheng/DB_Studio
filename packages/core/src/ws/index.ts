@@ -5,12 +5,12 @@ import {
   hasRole,
   type JobSummary,
   type ServerMessage,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { toApiErrorBody } from '../errors.js';
 
 /**
  * WebSocket endpoint: ping/pong, query execution with streamed results, cancellation and
- * transaction control. Messages are defined in `@dbstudio/shared` (query.ts).
+ * transaction control. Messages are defined in `@treedb/shared` (query.ts).
  */
 export const wsRoutes: FastifyPluginAsync = async (app) => {
   app.get('/ws', { websocket: true }, (socket, req) => {

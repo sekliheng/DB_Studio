@@ -1,23 +1,5 @@
 {
-  "app": {
-    "tagline": "Database management in your browser",
-    "taglineDesktop": "Database management on your desktop"
-  },
   "auth": {
-    "signIn": "Sign in",
-    "signingIn": "Signing in…",
-    "signOut": "Sign out",
-    "createAccount": "Create account",
-    "creatingAccount": "Creating account…",
-    "email": "Email",
-    "password": "Password",
-    "displayName": "Display name",
-    "noAccount": "No account yet?",
-    "haveAccount": "Already have an account?",
-    "setupTitle": "Set up {{app}}",
-    "setupHint": "Create the first account. It becomes the administrator of this installation.",
-    "registrationClosed": "Registration is closed. Ask an administrator for an account.",
-    "passwordHint": "At least 8 characters",
     "desktopSessionLost": "The local session has ended. Restart {{product}} to sign in again."
   },
   "toolbar": {
@@ -91,15 +73,13 @@
     "truncate": "Truncate",
     "drop": "Drop {{type}}",
     "sharedWithMe": "Shared with me",
-    "sharedBy": "shared by {{name}}",
-    "shareConnection": "Share…"
+    "sharedBy": "shared by {{name}}"
   },
   "workspace": {
     "welcome": "Welcome",
     "closeTab": "Close tab",
     "welcomeTitle": "Welcome to {{app}}",
     "welcomeBody": "Create a connection to MySQL, MariaDB or PostgreSQL, then browse its databases, schemas and objects in the navigator on the left. Select an object to see its properties and DDL on the right.",
-    "users": "Users",
     "settings": "Settings",
     "unsaved": "Unsaved changes",
     "discardTitle": "Discard unsaved changes?",
@@ -126,7 +106,6 @@
       "developer": "Developer",
       "viewer": "Viewer"
     },
-    "manageUsers": "Manage users",
     "settings": "Settings"
   },
   "theme": {
@@ -134,14 +113,6 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
-  },
-  "admin": {
-    "usersTitle": "Users",
-    "email": "Email",
-    "name": "Name",
-    "role": "Role",
-    "created": "Created",
-    "you": "you"
   },
   "common": {
     "production": "PRODUCTION",
@@ -195,7 +166,6 @@
     "serviceName": "Service name",
     "serviceNameHint": "The Oracle service, e.g. FREEPDB1 or ORCLPDB1.",
     "safety": "Safety",
-    "production": "Production connection (red band, confirm every change)",
     "productionStriped": "Production connection (amber striped band, confirm every change)",
     "readOnly": "Read-only",
     "connectTimeout": "Connect timeout (s)",
@@ -315,11 +285,6 @@
     "ssh": "SSH tunnel"
   },
   "settings": {
-    "networkTitle": "Network policy",
-    "networkBody": "Controls which hosts the server may connect to. Enter IP addresses or CIDR ranges, one per line. Blocked ranges always win. If the allow list is empty, every host that is not blocked is allowed.",
-    "block": "Blocked ranges",
-    "allow": "Allowed ranges",
-    "allowPlaceholder": "Empty: allow all",
     "saved": "Settings saved",
     "smtp": {
       "title": "E-mail notifications",
@@ -1875,68 +1840,6 @@
     "keyCount_one": "{{count}}{{more}} key",
     "keyCount_other": "{{count}}{{more}} keys"
   },
-  "sharing": {
-    "title": "Share {{name}}",
-    "hint": "People use the connection without seeing its password or keys.",
-    "with": "Share with",
-    "person": "Person",
-    "email": "E-mail address",
-    "level": "Access",
-    "share": "Share",
-    "list": "Shared with",
-    "none": "Only you can use this connection.",
-    "levelOf": "Access of {{name}}",
-    "stop": "Stop sharing with {{name}}",
-    "levels": {
-      "view": "View",
-      "use": "Use",
-      "edit": "Edit"
-    },
-    "levelHints": {
-      "view": "View: browse and query. Sessions are read-only.",
-      "use": "Use: also change data and objects, as far as the database account allows.",
-      "edit": "Edit: also change the connection's settings. Moving it to another server requires entering its passwords again."
-    }
-  },
-  "projects": {
-    "title": "Projects",
-    "new": "New",
-    "newTitle": "New project",
-    "name": "Project name",
-    "create": "Create",
-    "empty": "A project shares saved queries, models, charts, dashboards, wizard profiles and connections with a team. Create one, then add members by e-mail address.",
-    "people_one": "{{count}} person",
-    "people_other": "{{count}} people",
-    "role": "Role",
-    "roles": {
-      "owner": "Owner",
-      "viewer": "Viewer",
-      "editor": "Editor"
-    },
-    "roleOf": "Role of {{name}}",
-    "members": "Members",
-    "addMember": "Add member",
-    "removeMember": "Remove {{name}}",
-    "rename": "Rename",
-    "leave": "Leave project",
-    "leaveConfirm": "You lose access to what others shared in \"{{name}}\". Your own items leave the project with you.",
-    "deleteTitle": "Delete project",
-    "deleteConfirm": "\"{{name}}\" is deleted. Nothing in it is lost: each item goes back to the person who created it, and shared connections return to their owners.",
-    "contents": "Shared in this project",
-    "contentsHint": "Use the share button next to a saved query, model, chart, dashboard or profile to place it here. Share a connection from its menu in the navigator.",
-    "kinds": {
-      "connection": "Connection",
-      "query": "Query",
-      "model": "Model",
-      "chart": "Chart",
-      "dashboard": "Dashboard",
-      "profile": "Profile"
-    },
-    "shareItem": "Share {{name}}",
-    "shareWith": "Share with project",
-    "onlyMe": "Only me",
-    "manage": "Manage projects…"
-  },
   "audit": {
     "title": "Audit log",
     "connection": "Connection",
@@ -1957,22 +1860,6 @@
     "ms": "{{ms}} ms",
     "more": "Load more",
     "none": "No statements recorded. Turn on the audit log in a connection's settings to record what everyone runs on it."
-  },
-  "invite": {
-    "title": "Invite people",
-    "email": "E-mail address",
-    "role": "Role",
-    "create": "Create invitation",
-    "link": "Invitation link",
-    "linkHint": "Send this link to {{email}}. It works once, within 7 days, and is not shown again.",
-    "copy": "Copy link",
-    "copied": "Link copied",
-    "pending": "Pending invitations",
-    "expires": "Expires {{date}}",
-    "revoke": "Revoke the invitation of {{email}}",
-    "acceptTitle": "Join the workspace",
-    "acceptHint": "You are invited as {{role}}. Choose a name and a password.",
-    "invalid": "This invitation is no longer valid. Ask an admin for a new link."
   },
   "ai": {
     "explain": "Explain this SQL",
@@ -2037,7 +1924,6 @@
     "reset": "Reset {{command}} to its default",
     "needsModifier": "Use Ctrl, Cmd or Alt with another key, or a function key.",
     "used": "{{keys}} is already used for “{{command}}”.",
-    "browserNote": "Browsers keep a few keys for themselves, such as Ctrl+W, Ctrl+T and Ctrl+N. Those work only in the desktop app.",
     "commands": {
       "palette": "Command palette",
       "preferences": "Preferences",

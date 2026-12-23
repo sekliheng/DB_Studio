@@ -1,5 +1,5 @@
-import type { DriverSession } from '@dbstudio/drivers';
-import { ERROR_CODES, type WriteValue } from '@dbstudio/shared';
+import type { DriverSession } from '@treedb/drivers';
+import { ERROR_CODES, type WriteValue } from '@treedb/shared';
 import type { ConnectionRow } from '../db/schema.js';
 import { HttpError, toApiErrorBody } from '../errors.js';
 import type { JobRun } from './executor.js';

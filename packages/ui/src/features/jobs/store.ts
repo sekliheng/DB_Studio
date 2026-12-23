@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Engine, JobProfile } from '@dbstudio/shared';
+import type { Engine, JobProfile } from '@treedb/shared';
 
 export interface EndpointInit {
   connectionId?: string;

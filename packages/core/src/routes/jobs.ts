@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { defaultTypeMap, fromGeneric } from '@dbstudio/drivers';
+import { defaultTypeMap, fromGeneric } from '@treedb/drivers';
 import {
   ERROR_CODES,
   importInspectSchema,
@@ -17,7 +17,7 @@ import {
   type ItemSharing,
   type JobProfile,
   type TypeMapResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { jobProfiles, type JobProfileRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { openRecords, type RawValue } from '../jobs/formats/readers.js';

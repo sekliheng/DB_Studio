@@ -5,7 +5,7 @@ import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import type { BackupInfo, JobDetail, SchemaDiffItem } from '@dbstudio/shared';
+import type { BackupInfo, JobDetail, SchemaDiffItem } from '@treedb/shared';
 import { register, testApp } from '../test/helpers.js';
 
 // Needs `pnpm db:up` (PostgreSQL and MySQL).
@@ -13,7 +13,7 @@ let app: FastifyInstance;
 let cookie: string;
 let userId: string;
 const ids = { pg: '', my: '', liteA: '', liteB: '' };
-const sqliteDir = mkdtempSync(join(tmpdir(), 'dbstudio-sync-sqlite-'));
+const sqliteDir = mkdtempSync(join(tmpdir(), 'treedb-sync-sqlite-'));
 const SCHEMAS = ['dbs_sync_a', 'dbs_sync_b', 'dbs_sync_c'];
 
 const PG_SETUP = [
@@ -81,7 +81,7 @@ const statusOf = (items: SchemaDiffItem[]) =>
   Object.fromEntries(items.map((i) => [`${i.type}:${i.name}`, i.status]));
 
 beforeAll(async () => {
-  app = await testApp({ SQLITE_DIRS: sqliteDir });
+  app = await testApp();
   const reg = await register(app, 'sync@example.com');
   cookie = reg.cookie;
   userId = reg.body.user.id;
@@ -240,7 +240,7 @@ describe('backup and restore', () => {
     expect(backup.objects.find((o) => o.name === 'parent')!.rows).toBe(5);
     const file = await api('GET', `/files/${backup.fileId}`);
     const text = gunzipSync(file.rawPayload).toString('utf8');
-    expect(text).toContain('-- @dbstudio:backup ');
+    expect(text).toContain('-- @treedb:backup ');
     expect(text).not.toContain('dbs_sync_a.'); // statements are unqualified
   });
 

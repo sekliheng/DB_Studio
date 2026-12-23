@@ -1,4 +1,4 @@
-import type { PublicConnection } from '@dbstudio/shared';
+import type { PublicConnection } from '@treedb/shared';
 
 /** Ordered list after moving `id` before `beforeId` (or to the end of `groupId`). */
 export function reorderConnections(

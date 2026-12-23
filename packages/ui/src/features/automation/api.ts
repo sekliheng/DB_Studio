@@ -5,7 +5,7 @@ import type {
   SaveAutomationInput,
   SmtpSettings,
   SmtpSettingsInput,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 
 export const automationKeys = {

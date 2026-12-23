@@ -16,7 +16,7 @@ import {
   type DashboardItem,
   type ItemSharing,
   type SaveChart,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import {
   bindParameters,
   classifyStatement,
@@ -24,7 +24,7 @@ import {
   splitStatements,
   type Dialect,
   type ParamValue,
-} from '@dbstudio/sql-tools';
+} from '@treedb/sql-tools';
 import { charts, dashboards, type ChartRow, type DashboardRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';

@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import type { DatabaseDriver, MongoOps, RedisOps } from '@dbstudio/drivers';
+import type { DatabaseDriver, MongoOps, RedisOps } from '@treedb/drivers';
 import {
   ERROR_CODES,
   mongoAggregateSchema,
@@ -14,7 +14,7 @@ import {
   redisGetSchema,
   redisScanSchema,
   type NosqlChangeResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { ConnectionRow, UserRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';

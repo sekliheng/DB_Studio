@@ -1,4 +1,3 @@
-import { isIP } from 'node:net';
 import type { FastifyBaseLogger } from 'fastify';
 import {
   getDriver,
@@ -6,11 +5,11 @@ import {
   type ConnectionConfig,
   type DatabaseDriver,
   type DriverSession,
-} from '@dbstudio/drivers';
-import { ERROR_CODES, type Engine } from '@dbstudio/shared';
+} from '@treedb/drivers';
+import { ERROR_CODES, type Engine } from '@treedb/shared';
 import { HttpError } from '../errors.js';
 import { toDriverConfig, type ConnectionService } from './connections.js';
-import type { NetworkPolicyService } from './network.js';
+import type { HostResolver } from './hosts.js';
 import type { SqliteFilePolicy } from './sqlite-files.js';
 import { openTunnel, type Tunnel } from './tunnels.js';
 
@@ -21,14 +20,13 @@ export interface OpenedSession {
 }
 
 export interface ConnectPolicy {
-  network: NetworkPolicyService;
+  network: HostResolver;
   sqliteFiles: SqliteFilePolicy;
 }
 
 /**
- * Connect with the network policy applied: the DB host (or SSH host) is resolved and checked,
- * and the driver connects to the checked address, with the original name kept for TLS (SNI).
- * SQLite files are checked against the allowed folders instead.
+ * Connect: the DB host (or SSH host) is checked so an unknown name gets a readable error, and the
+ * name is kept for TLS (SNI).
  */
 export async function connectWithPolicy(
   policy: ConnectPolicy,
@@ -47,9 +45,8 @@ export async function connectWithPolicy(
     const host = config.host || '127.0.0.1';
     const port = config.port ?? 0;
     if (config.ssh) {
-      const sshAddress = await network.resolveAllowed(config.ssh.host);
-      // The DB host is resolved by the SSH server; still refuse blocked literal IPs.
-      if (isIP(host)) await network.resolveAllowed(host);
+      const sshAddress = await network.resolve(config.ssh.host);
+      // The DB host is resolved by the SSH server.
       tunnel = await openTunnel(config.ssh, sshAddress, host, port, config.connectTimeoutMs);
       runtime = {
         ...config,
@@ -58,7 +55,7 @@ export async function connectWithPolicy(
         options: { ...config.options, servername: host },
       };
     } else {
-      const address = await network.resolveAllowed(host);
+      const address = await network.resolve(host);
       runtime = { ...config, host: address, options: { ...config.options, servername: host } };
     }
   }
@@ -94,7 +91,7 @@ export class SessionPool {
   constructor(
     private readonly deps: {
       connections: ConnectionService;
-      network: NetworkPolicyService;
+      network: HostResolver;
       sqliteFiles: SqliteFilePolicy;
       log: FastifyBaseLogger;
     },

@@ -1,4 +1,4 @@
-import type { CellValue } from '@dbstudio/shared';
+import type { CellValue } from '@treedb/shared';
 import { formatDate } from '@/lib/date-format';
 
 export type CellKind = 'null' | 'binary' | 'json' | 'number' | 'bool' | 'text';

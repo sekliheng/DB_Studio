@@ -1,4 +1,4 @@
-import { toGeneric, type DatabaseDriver, type DriverSession } from '@dbstudio/drivers';
+import { toGeneric, type DatabaseDriver, type DriverSession } from '@treedb/drivers';
 import {
   ERROR_CODES,
   type BackupObject,
@@ -7,8 +7,8 @@ import {
   type ObjectDefinition,
   type TableStructure,
   type WriteValue,
-} from '@dbstudio/shared';
-import type { Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import type { Dialect } from '@treedb/sql-tools';
 import { backups } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import type { Executor, JobRun } from '../jobs/executor.js';
@@ -31,7 +31,7 @@ import { ScriptFile } from './script-file.js';
  * Backups are gzipped SQL scripts written with the connection's own driver: unqualified
  * statements (restore runs them in the chosen database/schema), tables without foreign keys,
  * then their rows, then the foreign keys, then views, routines, triggers and events. Each part
- * starts with a `-- @dbstudio:object` line so a restore can pick objects.
+ * starts with a `-- @treedb:object` line so a restore can pick objects.
  */
 
 type Loaded = Awaited<ReturnType<typeof readObject>>;
@@ -132,7 +132,7 @@ async function writeBackup(
   };
 
   await out.comment(
-    `DBStudio backup of ${header.connection}${header.schema ? ` / ${header.schema}` : ''}`,
+    `TreeDB backup of ${header.connection}${header.schema ? ` / ${header.schema}` : ''}`,
   );
   await out.comment(`${BACKUP_MARK}${JSON.stringify(header)}`);
 

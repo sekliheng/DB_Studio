@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CellValue, WriteValue } from '@dbstudio/shared';
+import type { CellValue, WriteValue } from '@treedb/shared';
 import { Grid, type CellPos, type GridApi, type GridSelection } from '@/components/grid/Grid';
 import { selectionBounds } from '@/components/grid/selection';
 import { ConfirmDialog } from '@/components/ConfirmDialog';

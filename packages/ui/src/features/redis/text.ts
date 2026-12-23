@@ -1,4 +1,4 @@
-import type { RedisText } from '@dbstudio/shared';
+import type { RedisText } from '@treedb/shared';
 
 /** Redis text for display: bytes that are not UTF-8 are shown as hex. */
 export function show(t: RedisText | undefined): string {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RedisChange, RedisText } from '@dbstudio/shared';
+import type { RedisChange, RedisText } from '@treedb/shared';
 import { createRedisDriver } from '../redis/index.js';
 import type { DriverSession } from '../types.js';
 import { TEST_DBS } from './env.js';

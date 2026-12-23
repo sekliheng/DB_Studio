@@ -17,14 +17,13 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
-import { useAppName } from '@/features/auth/hooks';
 import { Logo } from '@/components/Logo';
-import { brandLogo } from '@/lib/brand';
+import { brand } from '@/lib/brand';
 import { useWorkspace } from '@/stores/workspace';
 import { useNavigator } from '@/stores/navigator';
 import { selectionTarget } from '@/features/navigator/selection';
 import { useCapabilities, useConnections } from '@/features/connections/api';
-import type { ObjectType } from '@dbstudio/shared';
+import type { ObjectType } from '@treedb/shared';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -72,15 +71,14 @@ const ITEMS: ToolbarItem[] = [
 
 export function Toolbar() {
   const { t } = useTranslation();
-  const appName = useAppName();
-  // TreeDB puts the active tab in the window title: "Query 1 — TreeDB".
+  // The window title shows the active tab in the window title: "Query 1 — TreeDB".
   const activeTitle = useWorkspace((s) => {
     const tab = s.tabs.find((x) => x.id === s.activeId);
     return tab && (tab.translate ? t(tab.title) : tab.title);
   });
   useEffect(() => {
-    document.title = brandLogo && activeTitle ? `${activeTitle} — ${appName}` : appName;
-  }, [appName, activeTitle]);
+    document.title = activeTitle ? `${activeTitle} — ${brand.name}` : brand.name;
+  }, [activeTitle]);
   const actions = useToolbarActions();
   // "Other" offers only the object types the selected connection's engine has.
   const selection = useNavigator((s) => s.selection);
@@ -97,7 +95,7 @@ export function Toolbar() {
     >
       <div className="mr-2 flex items-center gap-2 pl-1 pr-3">
         <Logo size={28} />
-        <span className="text-sm font-semibold">{appName}</span>
+        <span className="text-sm font-semibold">{brand.name}</span>
       </div>
       <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
         {ITEMS.map(({ key, icon: Icon, menu, tools }) => {

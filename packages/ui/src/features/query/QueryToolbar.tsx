@@ -21,13 +21,8 @@ import {
   Sparkles,
   Workflow,
 } from 'lucide-react';
-import type { DriverCapabilities } from '@dbstudio/shared';
-import {
-  minifySQL,
-  toggleLineComments,
-  uppercaseKeywords,
-  type Dialect,
-} from '@dbstudio/sql-tools';
+import type { DriverCapabilities } from '@treedb/shared';
+import { minifySQL, toggleLineComments, uppercaseKeywords, type Dialect } from '@treedb/sql-tools';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Select } from '@/components/ui/form';
 import { Tooltip } from '@/components/ui/tooltip';

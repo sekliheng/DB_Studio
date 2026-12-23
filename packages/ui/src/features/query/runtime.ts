@@ -7,7 +7,7 @@ import type {
   ExplainResult,
   ResultColumn,
   ServerMessage,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 
 export interface ResultSet {
   index: number;

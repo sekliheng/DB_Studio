@@ -1,5 +1,5 @@
-import type { DetectedType, ImportField, ImportFormatOptions, WriteValue } from '@dbstudio/shared';
-import type { GenericKind, GenericType } from '@dbstudio/drivers';
+import type { DetectedType, ImportField, ImportFormatOptions, WriteValue } from '@treedb/shared';
+import type { GenericKind, GenericType } from '@treedb/drivers';
 import type { RawValue } from './readers.js';
 
 type Opts = Pick<ImportFormatOptions, 'trim' | 'emptyAsNull' | 'dateOrder' | 'decimalComma'>;

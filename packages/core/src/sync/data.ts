@@ -1,4 +1,4 @@
-import { toGeneric, type DatabaseDriver, type DriverSession } from '@dbstudio/drivers';
+import { toGeneric, type DatabaseDriver, type DriverSession } from '@treedb/drivers';
 import {
   DATA_SYNC_SAMPLE_LIMIT,
   ERROR_CODES,
@@ -11,8 +11,8 @@ import {
   type JobPreview,
   type TableStructure,
   type WriteValue,
-} from '@dbstudio/shared';
-import type { Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import type { Dialect } from '@treedb/sql-tools';
 import { HttpError, toApiErrorBody } from '../errors.js';
 import type { Executor, JobRun } from '../jobs/executor.js';
 import { exec, writableTarget } from '../jobs/load.js';

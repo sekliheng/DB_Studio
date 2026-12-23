@@ -1,17 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import {
-  FolderKanban,
-  LogOut,
-  Monitor,
-  Moon,
-  ScrollText,
-  Settings,
-  SlidersHorizontal,
-  Sun,
-  Users,
-} from 'lucide-react';
-import { useNavigate } from 'react-router';
-import { hasRole } from '@dbstudio/shared';
+import { Monitor, Moon, ScrollText, Settings, SlidersHorizontal, Sun } from 'lucide-react';
+import { hasRole } from '@treedb/shared';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,8 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAuthConfig, useLogout, useMe } from '@/features/auth/hooks';
-import { openAuditTab, openProjectsTab } from '@/features/sharing/actions';
+import { useMe } from '@/features/auth/hooks';
+import { openAuditTab } from '@/features/audit/actions';
 import { useSettings, type Theme } from '@/stores/settings';
 import { openOverlay } from '@/stores/ui';
 import { useWorkspace } from '@/stores/workspace';
@@ -31,13 +20,10 @@ import { useWorkspace } from '@/stores/workspace';
 export function UserMenu() {
   const { t } = useTranslation();
   const { data: user } = useMe();
-  const logout = useLogout();
-  const navigate = useNavigate();
   const theme = useSettings((s) => s.theme);
   const setTheme = useSettings((s) => s.setTheme);
   const openTab = useWorkspace((s) => s.openTab);
-  // The desktop app has one local user, signed in by the app: no user management, no sign-out.
-  const desktop = useAuthConfig().data?.desktop ?? false;
+  // One local user, signed in by the app: no user management, no sign-out.
   if (!user) return null;
 
   const initials = user.displayName
@@ -67,7 +53,6 @@ export function UserMenu() {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="font-normal">
           <div className="text-sm font-medium text-foreground">{user.displayName}</div>
-          {!desktop && <div className="truncate">{user.email}</div>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t('theme.label')}</DropdownMenuLabel>
@@ -86,29 +71,12 @@ export function UserMenu() {
           <SlidersHorizontal /> {t('preferences.title')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {!desktop && (
-          <DropdownMenuItem onSelect={openProjectsTab}>
-            <FolderKanban /> {t('projects.title')}
-          </DropdownMenuItem>
-        )}
         <DropdownMenuItem onSelect={openAuditTab}>
           <ScrollText /> {t('audit.title')}
         </DropdownMenuItem>
         {hasRole(user.role, 'admin') && (
           <>
             <DropdownMenuSeparator />
-            {!desktop && (
-              <DropdownMenuItem
-                onSelect={() =>
-                  openTab(
-                    { kind: 'admin-users', title: 'workspace.users', translate: true },
-                    { singleton: true },
-                  )
-                }
-              >
-                <Users /> {t('user.manageUsers')}
-              </DropdownMenuItem>
-            )}
             <DropdownMenuItem
               onSelect={() =>
                 openTab(
@@ -118,20 +86,6 @@ export function UserMenu() {
               }
             >
               <Settings /> {t('user.settings')}
-            </DropdownMenuItem>
-          </>
-        )}
-        {!desktop && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onSelect={() =>
-                logout.mutate(undefined, {
-                  onSuccess: () => void navigate('/login', { replace: true }),
-                })
-              }
-            >
-              <LogOut /> {t('auth.signOut')}
             </DropdownMenuItem>
           </>
         )}

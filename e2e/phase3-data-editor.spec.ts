@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page } from './app';
+import { expand, openApp, treeNode } from './helpers';
 import { dropDataTables, resetDataTables, withPg } from './fixtures';
 
 async function ensurePgConnection(page: Page) {
@@ -52,7 +52,7 @@ test.describe.serial('Phase 3: data viewer / editor', () => {
     await dropDataTables();
   });
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('opens a table with paging, sorting, filtering and a row count', async ({ page }) => {
@@ -212,7 +212,6 @@ test.describe.serial('Phase 3: data viewer / editor', () => {
   });
 
   test('copies rows as INSERT statements and pastes from a spreadsheet', async ({ page }) => {
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await openTable(page, 'e2e_people');
     await page.getByRole('button', { name: /^Filter/ }).click();
     const builder = page.getByTestId('filter-builder');
@@ -270,7 +269,6 @@ test.describe.serial('Phase 3: data viewer / editor', () => {
   test('Cmd/Ctrl+V while editing a cell inserts at the cursor; read-only grids say why', async ({
     page,
   }) => {
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await openTable(page, 'e2e_people');
     await cell(page, 0, 1).dblclick();
     const input = grid(page).getByRole('textbox');

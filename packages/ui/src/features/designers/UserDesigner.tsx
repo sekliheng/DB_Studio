@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
-import type { PrivilegeCatalog, PrivilegeLevel, UserDef } from '@dbstudio/shared';
+import type { PrivilegeCatalog, PrivilegeLevel, UserDef } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCapabilities, useConnection, usePrivilegeCatalog } from '@/features/connections/api';

@@ -1,5 +1,5 @@
 import { BSON } from 'mongodb';
-import { mongoType } from '@dbstudio/shared';
+import { mongoType } from '@treedb/shared';
 
 const { EJSON } = BSON;
 type Doc = Record<string, unknown>;

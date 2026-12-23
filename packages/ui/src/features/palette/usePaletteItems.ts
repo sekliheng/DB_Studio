@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { hasRole, type ObjectSummary, type SavedQuery } from '@dbstudio/shared';
+import { hasRole, type ObjectSummary, type SavedQuery } from '@treedb/shared';
 import { useToolbarActions } from '@/components/layout/useToolbarActions';
-import { useAuthConfig, useMe } from '@/features/auth/hooks';
+import { useMe } from '@/features/auth/hooks';
 import { useConnections, useDrivers } from '@/features/connections/api';
-import { openAuditTab, openProjectsTab } from '@/features/sharing/actions';
+import { openAuditTab } from '@/features/audit/actions';
 import { DATA_OBJECT_TYPES, openTableData } from '@/features/navigator/actions';
 import { openQueryTab } from '@/features/query/actions';
 import { savedKeys } from '@/features/query/useSaveQuery';
@@ -34,7 +34,6 @@ export function usePaletteItems(): PaletteItem[] {
   const keys = useShortcutText();
   const tabs = useWorkspace((s) => s.tabs);
   const { data: me } = useMe();
-  const desktop = useAuthConfig().data?.desktop ?? false;
   const connections = useConnections().data?.connections;
   const drivers = useDrivers().data?.drivers;
   const saved = useQuery({
@@ -97,22 +96,11 @@ export function usePaletteItems(): PaletteItem[] {
     command('automation', t('toolbar.automation'), actions.automation!),
     command('charts', t('toolbar.charts'), actions.charts!),
     command('audit', t('audit.title'), openAuditTab),
-    ...(desktop ? [] : [command('projects', t('projects.title'), openProjectsTab)]),
     ...(admin
       ? [
           command('settings', t('user.settings'), () =>
             ws.openTab(
               { kind: 'admin-settings', title: 'workspace.settings', translate: true },
-              { singleton: true },
-            ),
-          ),
-        ]
-      : []),
-    ...(admin && !desktop
-      ? [
-          command('users', t('user.manageUsers'), () =>
-            ws.openTab(
-              { kind: 'admin-users', title: 'workspace.users', translate: true },
               { singleton: true },
             ),
           ),

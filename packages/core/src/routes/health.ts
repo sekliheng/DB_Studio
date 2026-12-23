@@ -1,5 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { healthResponseSchema } from '@dbstudio/shared';
+import { healthResponseSchema } from '@treedb/shared';
 import { APP_VERSION } from '../version.js';
 
 export const healthRoutes: FastifyPluginAsyncZod = async (app) => {

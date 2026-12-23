@@ -1,4 +1,4 @@
-import type { CellValue, ChartConfig, ChartData, ChartType } from '@dbstudio/shared';
+import type { CellValue, ChartConfig, ChartData, ChartType } from '@treedb/shared';
 
 /** Slices drawn in a pie; the rest are added up as one. */
 const MAX_SLICES = 8;

@@ -3,9 +3,9 @@ import { createWriteStream } from 'node:fs';
 import { once } from 'node:events';
 import { join } from 'node:path';
 import yazl from 'yazl';
-import { ERROR_CODES, type CellValue, type ExportSpec, type ResultColumn } from '@dbstudio/shared';
-import { classifyStatement, isWrite, splitStatements, type Dialect } from '@dbstudio/sql-tools';
-import type { DatabaseDriver, DriverSession, TableStructure } from '@dbstudio/drivers';
+import { ERROR_CODES, type CellValue, type ExportSpec, type ResultColumn } from '@treedb/shared';
+import { classifyStatement, isWrite, splitStatements, type Dialect } from '@treedb/sql-tools';
+import type { DatabaseDriver, DriverSession, TableStructure } from '@treedb/drivers';
 import { HttpError } from '../errors.js';
 import type { Executor, JobRun } from './executor.js';
 import {

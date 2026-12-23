@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, Link2, Maximize2 } from 'lucide-react';
-import type { CellValue, WriteValue } from '@dbstudio/shared';
+import type { CellValue, WriteValue } from '@treedb/shared';
 import { fromEditText, toEditText, type EditColumn } from './columns';
 
 export type MoveAfter = 'down' | 'up' | 'right' | 'left' | null;

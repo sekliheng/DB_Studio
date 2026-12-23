@@ -5,12 +5,12 @@ import {
   smtpSettingsSchema,
   type SmtpSettings,
   type SmtpSettingsInput,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { appSettings } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import type { SecretBox } from '../security/crypto.js';
-import type { NetworkPolicyService } from './network.js';
+import type { HostResolver } from './hosts.js';
 
 const KEY = 'notify.smtp';
 const AAD = 'smtp-settings';
@@ -25,7 +25,7 @@ export class SmtpService {
   constructor(
     private readonly db: AppDb,
     private readonly secrets: SecretBox,
-    private readonly network: NetworkPolicyService,
+    private readonly network: HostResolver,
   ) {}
 
   async #stored(): Promise<Stored | undefined> {
@@ -68,8 +68,8 @@ export class SmtpService {
         ERROR_CODES.VALIDATION,
         'No mail server is set up (Settings › E-mail)',
       );
-    // The mail host is user-supplied: same network rules as database hosts.
-    const address = await this.network.resolveAllowed(s.host);
+    // An unknown mail host fails with a readable error.
+    const address = await this.network.resolve(s.host);
     const transport = nodemailer.createTransport({
       host: address,
       port: s.port,

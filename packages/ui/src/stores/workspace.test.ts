@@ -26,10 +26,10 @@ describe('workspace store', () => {
 
   it('opens, focuses singletons and closes tabs', () => {
     const s = useWorkspace.getState();
-    const a = s.openTab({ kind: 'admin-users', title: 'Users' }, { singleton: true });
+    const a = s.openTab({ kind: 'audit', title: 'Audit' }, { singleton: true });
     const b = useWorkspace
       .getState()
-      .openTab({ kind: 'admin-users', title: 'Users' }, { singleton: true });
+      .openTab({ kind: 'audit', title: 'Audit' }, { singleton: true });
     expect(a).toBe(b);
     expect(useWorkspace.getState().tabs).toHaveLength(2);
     useWorkspace.getState().closeTab(a);
@@ -38,7 +38,7 @@ describe('workspace store', () => {
 
   it('keeps a separate saved workspace per user', async () => {
     await bindWorkspaceToUser('u1');
-    useWorkspace.getState().openTab({ kind: 'admin-users', title: 'Users' });
+    useWorkspace.getState().openTab({ kind: 'audit', title: 'Audit' });
     await bindWorkspaceToUser('u2');
     expect(useWorkspace.getState().tabs).toHaveLength(1);
     await bindWorkspaceToUser('u1');

@@ -13,8 +13,8 @@ import type {
   StartJobInput,
   StoredFile,
   TypeMapResult,
-} from '@dbstudio/shared';
-import { isJobFinished } from '@dbstudio/shared';
+} from '@treedb/shared';
+import { isJobFinished } from '@treedb/shared';
 import { api, ApiRequestError } from '@/lib/api';
 import { serverSocket } from '@/lib/socket';
 

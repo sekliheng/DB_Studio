@@ -6,7 +6,7 @@ import type {
   DataQuery,
   FilterNode,
   TableTarget,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 
 export const dataKeys = {

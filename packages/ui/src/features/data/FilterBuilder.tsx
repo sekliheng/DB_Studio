@@ -7,7 +7,7 @@ import {
   type FilterCondition,
   type FilterGroup,
   type FilterNode,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/form';

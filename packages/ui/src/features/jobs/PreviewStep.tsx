@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
-import type { JobPreview } from '@dbstudio/shared';
+import type { JobPreview } from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Checkbox } from '@/components/ui/form';
 

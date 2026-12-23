@@ -6,12 +6,12 @@ import {
   type NotifySettings,
   type Role,
   type Schedule,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { automations, users, type AutomationRow } from '../db/schema.js';
 import { toApiErrorBody } from '../errors.js';
 import type { JobService } from '../jobs/service.js';
-import type { NetworkPolicyService } from '../services/network.js';
+import type { HostResolver } from '../services/hosts.js';
 import type { SmtpService } from '../services/smtp.js';
 import { nextRuns } from './cron.js';
 import { notifyRun, shouldNotify } from './notify.js';
@@ -20,10 +20,9 @@ export interface SchedulerDeps {
   db: AppDb;
   jobs: JobService;
   smtp: SmtpService;
-  network: NetworkPolicyService;
+  network: HostResolver;
   log: FastifyBaseLogger;
   tickMs: number;
-  publicUrl?: string;
 }
 
 /**
@@ -167,7 +166,6 @@ export class Scheduler {
           failed: job.failed,
           error: job.error,
         },
-        url: this.deps.publicUrl,
       },
       this.deps,
     );

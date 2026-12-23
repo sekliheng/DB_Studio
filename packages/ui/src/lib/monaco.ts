@@ -9,7 +9,7 @@ import 'monaco-editor/languages/definitions/mysql/register';
 import 'monaco-editor/languages/definitions/pgsql/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import { loader } from '@monaco-editor/react';
-import type { Dialect } from '@dbstudio/sql-tools';
+import type { Dialect } from '@treedb/sql-tools';
 
 // Bundle Monaco with the app (no CDN): the editor must work offline and behind strict CSPs.
 // This module is only imported from lazily loaded features, so Monaco is its own chunk.

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import type { ModelDocument, ModelEntity } from '@dbstudio/shared';
+import type { ModelDocument, ModelEntity } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, Textarea } from '@/components/ui/form';

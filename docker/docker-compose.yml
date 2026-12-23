@@ -1,4 +1,5 @@
-# DBStudio Web — test databases and app infrastructure.
+# TreeDB: test databases for the driver, integration and end-to-end tests. The app itself needs
+# none of them (its own data is embedded).
 # All ports bind to 127.0.0.1 only. Credentials here are for local testing ONLY.
 #
 #   docker compose -f docker/docker-compose.yml up -d                    # core set
@@ -6,6 +7,8 @@
 #
 # SQL Server and Oracle each need ~2 GB RAM; they live in the "heavy" profile so the core set
 # fits in Docker Desktop's default 4 GB.
+# The project, user and database names predate the rename; they are test fixtures (keeping them
+# keeps existing local volumes).
 name: dbstudio
 
 x-health: &health
@@ -14,24 +17,6 @@ x-health: &health
   retries: 60
 
 services:
-  # ---------- app infrastructure ----------
-  appdb:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: dbstudio_app
-      POSTGRES_PASSWORD: dbstudio_app
-      POSTGRES_DB: dbstudio_app
-    ports: ['127.0.0.1:15433:5432']
-    volumes: [appdb:/var/lib/postgresql/data]
-    healthcheck: { test: ['CMD-SHELL', 'pg_isready -U dbstudio_app'], <<: *health }
-
-  jobs-redis:
-    image: redis:7.4-alpine
-    command: ['redis-server', '--appendonly', 'yes']
-    ports: ['127.0.0.1:6380:6379']
-    volumes: [jobsredis:/data]
-    healthcheck: { test: ['CMD', 'redis-cli', 'ping'], <<: *health }
-
   # ---------- test databases ----------
   mysql:
     image: mysql:8.4
@@ -182,8 +167,6 @@ services:
       retries: 90
 
 volumes:
-  appdb:
-  jobsredis:
   mysql:
   mariadb:
   postgres:

@@ -1,12 +1,12 @@
 import { and, eq } from 'drizzle-orm';
-import type { Dialect } from '@dbstudio/sql-tools';
+import type { Dialect } from '@treedb/sql-tools';
 import {
   ERROR_CODES,
   type AutomationRunSpec,
   type AutomationStep,
   type JobKind,
   type JobPreview,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { automations, jobProfiles, type AutomationRow } from '../db/schema.js';
 import { HttpError, toApiErrorBody } from '../errors.js';
 import type { Executor, JobRun } from '../jobs/executor.js';

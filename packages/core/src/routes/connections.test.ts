@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { eq } from 'drizzle-orm';
-import { connections } from '../db/schema.js';
+import { connections, users } from '../db/schema.js';
 import { register, testApp } from '../test/helpers.js';
 
 let app: FastifyInstance;
@@ -210,12 +210,7 @@ describe('connections API', () => {
         .connections,
     ).toEqual([]);
 
-    await app.inject({
-      method: 'PATCH',
-      url: `/api/users/${other.body.user.id}/role`,
-      headers: { cookie },
-      payload: { role: 'viewer' },
-    });
+    await app.db.update(users).set({ role: 'viewer' }).where(eq(users.id, other.body.user.id));
     const res = await app.inject({
       method: 'POST',
       url: '/api/connections',
@@ -223,45 +218,6 @@ describe('connections API', () => {
       payload: pgInput,
     });
     expect(res.statusCode).toBe(403);
-  });
-
-  it('refuses cloud metadata addresses by default and honours admin policy', async () => {
-    const cookie = await setup();
-    const test = (host: string) =>
-      app.inject({
-        method: 'POST',
-        url: '/api/connections/test',
-        headers: { cookie },
-        payload: { name: 't', engine: 'postgres', host, port: 5432, username: 'x' },
-      });
-    for (const host of ['169.254.169.254', '::ffff:169.254.169.254']) {
-      const res = await test(host);
-      expect(res.statusCode).toBe(403);
-      expect(res.json().error.code).toBe('NETWORK_BLOCKED');
-    }
-
-    const policy = await app.inject({ url: '/api/admin/network-policy', headers: { cookie } });
-    expect(policy.json().block).toContain('169.254.0.0/16');
-    const put = await app.inject({
-      method: 'PUT',
-      url: '/api/admin/network-policy',
-      headers: { cookie },
-      payload: { allow: ['10.0.0.0/8'], block: [] },
-    });
-    expect(put.statusCode).toBe(200);
-    const res = await test('127.0.0.1');
-    expect(res.json().error).toMatchObject({
-      code: 'NETWORK_BLOCKED',
-      message: expect.stringContaining('not in the allowed network ranges'),
-    });
-
-    const bad = await app.inject({
-      method: 'PUT',
-      url: '/api/admin/network-policy',
-      headers: { cookie },
-      payload: { allow: ['nope'], block: [] },
-    });
-    expect(bad.statusCode).toBe(400);
   });
 
   it('exports with a passphrase and imports into another account', async () => {
@@ -291,7 +247,7 @@ describe('connections API', () => {
     expect(exp.body).not.toContain('super-secret-pw');
     expect(exp.body).not.toContain('Local PG');
     const file = exp.json();
-    expect(file).toMatchObject({ format: 'dbstudio-connections', version: 1 });
+    expect(file).toMatchObject({ format: 'treedb-connections', version: 1 });
 
     const other = await register(app, 'other@example.com');
     const wrong = await app.inject({

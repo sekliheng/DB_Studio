@@ -9,7 +9,7 @@ import {
   type Ref,
 } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { CellValue, ResultColumn } from '@dbstudio/shared';
+import type { CellValue, ResultColumn } from '@treedb/shared';
 import { cn } from '@/lib/utils';
 import { DEFAULT_FONT_SIZE, useSettings } from '@/stores/settings';
 import { formatCell, rowsToTsv } from './format';

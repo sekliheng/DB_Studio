@@ -1,5 +1,5 @@
 import { DiffEditor } from '@monaco-editor/react';
-import type { Dialect } from '@dbstudio/sql-tools';
+import type { Dialect } from '@treedb/sql-tools';
 import { languageFor } from '@/lib/monaco';
 import { useIsDark } from '@/lib/useIsDark';
 import { useSettings } from '@/stores/settings';

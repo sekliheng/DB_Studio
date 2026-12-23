@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { SchemaDiffItem } from '@dbstudio/shared';
-import { formatSQL, type Dialect } from '@dbstudio/sql-tools';
+import type { SchemaDiffItem } from '@treedb/shared';
+import { formatSQL, type Dialect } from '@treedb/sql-tools';
 import { ErrorBox } from '@/components/ErrorBox';
 import type { EndpointInit } from '@/features/jobs/store';
 import { objectDdl } from './api';

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { SchemaDiffItem, SchemaDiffStatus } from '@dbstudio/shared';
+import type { SchemaDiffItem, SchemaDiffStatus } from '@treedb/shared';
 import { diffKey } from './diff';
 
 const STATUS_ORDER: SchemaDiffStatus[] = ['different', 'sourceOnly', 'targetOnly', 'identical'];

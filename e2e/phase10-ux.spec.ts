@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { signInAdmin } from './helpers';
+import { expect, test } from './app';
+import { openApp } from './helpers';
 
 const PG = {
   name: 'UX PG',
@@ -12,7 +12,7 @@ const PG = {
 };
 
 test('command palette, shortcuts and display preferences', async ({ page }) => {
-  await signInAdmin(page);
+  await openApp(page);
   await page.request.post('/api/connections', { data: PG });
   await page.reload();
   await expect(page.getByRole('toolbar', { name: 'Main toolbar' })).toBeVisible();

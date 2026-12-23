@@ -44,7 +44,7 @@ import type {
   RedisReply,
   RedisScan,
   RedisScanResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { SelectInput, SelectPageInput } from './common/dml.js';
 
 export type { SelectInput, SelectPageInput } from './common/dml.js';
@@ -89,7 +89,7 @@ export type {
   ObjectDefinition,
   DesignAction,
   DesignResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 
 /* ------------------------------------------------------------------------------------------
  * Connection configuration (decrypted, server-side only — never sent to the browser)

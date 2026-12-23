@@ -22,7 +22,6 @@ import { errorsPlugin } from './plugins/errors.js';
 import { authPlugin } from './plugins/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
-import { userRoutes } from './routes/users.js';
 import { FileStore } from './services/files.js';
 import { JobService } from './jobs/service.js';
 import { jobRoutes } from './routes/jobs.js';
@@ -35,17 +34,13 @@ import { wsRoutes } from './ws/index.js';
 import { connectionRoutes } from './routes/connections.js';
 import { metaRoutes } from './routes/meta.js';
 import { adminRoutes } from './routes/admin.js';
-import { registerBuiltinDrivers } from '@dbstudio/drivers';
+import { registerBuiltinDrivers } from '@treedb/drivers';
 import { ProjectService } from './services/projects.js';
-import { shareRoutes } from './routes/shares.js';
-import { projectRoutes } from './routes/projects.js';
-import { invitationRoutes } from './routes/invitations.js';
 import { auditRoutes } from './routes/audit.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { ConnectionService } from './services/connections.js';
-import { NetworkPolicyService } from './services/network.js';
+import { HostResolver } from './services/hosts.js';
 import { SqliteFilePolicy } from './services/sqlite-files.js';
-import { delimiter } from 'node:path';
 import { SessionPool } from './services/pool.js';
 import { APP_VERSION } from './version.js';
 import { staticWebApp } from './plugins/static.js';
@@ -65,7 +60,7 @@ declare module 'fastify' {
     secrets: SecretBox;
     connections: ConnectionService;
     projects: ProjectService;
-    network: NetworkPolicyService;
+    network: HostResolver;
     sqliteFiles: SqliteFilePolicy;
     pool: SessionPool;
     runner: QueryRunner;
@@ -116,14 +111,10 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const projectService = new ProjectService(appDb.db);
   app.decorate('projects', projectService);
   const connectionService = new ConnectionService(appDb.db, secrets, projectService);
-  const network = new NetworkPolicyService(appDb.db);
+  const network = new HostResolver();
   app.decorate('connections', connectionService);
   app.decorate('network', network);
-  const sqliteFiles = new SqliteFilePolicy(
-    config.APP_MODE === 'desktop'
-      ? 'any'
-      : config.SQLITE_DIRS.split(delimiter).filter((d) => d.trim()),
-  );
+  const sqliteFiles = new SqliteFilePolicy();
   app.decorate('sqliteFiles', sqliteFiles);
   const pool = new SessionPool({
     connections: connectionService,
@@ -162,7 +153,6 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     network,
     log: app.log,
     tickMs: config.SCHEDULER_TICK_MS,
-    publicUrl: config.PUBLIC_URL,
   });
   app.decorate('scheduler', scheduler);
   app.addHook('onReady', async () => scheduler.start());
@@ -176,12 +166,13 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
 
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(cookie);
+  // Per-route limits only: connection attempts and AI requests.
   await app.register(rateLimit, { global: false });
   await app.register(websocket);
   await app.register(errorsPlugin);
   await app.register(authPlugin);
   await app.register(swagger, {
-    openapi: { info: { title: 'DBStudio Web API', version: APP_VERSION } },
+    openapi: { info: { title: 'TreeDB local API', version: APP_VERSION } },
     transform: jsonSchemaTransform,
   });
 
@@ -189,7 +180,6 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     async (api) => {
       await api.register(healthRoutes);
       await api.register(authRoutes);
-      await api.register(userRoutes);
       await api.register(connectionRoutes);
       await api.register(metaRoutes);
       await api.register(adminRoutes);
@@ -204,9 +194,6 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       await api.register(jobRoutes);
       await api.register(syncRoutes);
       await api.register(modelRoutes);
-      await api.register(shareRoutes);
-      await api.register(projectRoutes);
-      await api.register(invitationRoutes);
       await api.register(auditRoutes);
       await api.register(workspaceRoutes);
       await api.register(aiRoutes);

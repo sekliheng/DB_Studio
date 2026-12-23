@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ColumnGenerator } from '@dbstudio/shared';
+import type { ColumnGenerator } from '@treedb/shared';
 import { Input } from '@/components/ui/input';
 
 type Set = (patch: Partial<ColumnGenerator>) => void;

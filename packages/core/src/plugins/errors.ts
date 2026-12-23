@@ -1,8 +1,8 @@
 import fp from 'fastify-plugin';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
-import { ERROR_CODES, type ApiError } from '@dbstudio/shared';
+import { ERROR_CODES, type ApiError } from '@treedb/shared';
 import { driverErrorBody, HttpError } from '../errors.js';
-import { DriverError } from '@dbstudio/drivers';
+import { DriverError } from '@treedb/drivers';
 
 export const errorsPlugin = fp(async (app) => {
   app.setErrorHandler((err, req, reply) => {

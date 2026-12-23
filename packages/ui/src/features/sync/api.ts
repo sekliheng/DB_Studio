@@ -4,8 +4,8 @@ import type {
   ObjectDdlInput,
   StructureCompareInput,
   StructureCompareResult,
-} from '@dbstudio/shared';
-import { scriptStatement, type Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { scriptStatement, type Dialect } from '@treedb/sql-tools';
 import { api } from '@/lib/api';
 
 export const syncKeys = {

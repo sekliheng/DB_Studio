@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { checkWhereFragment, type Dialect } from '@dbstudio/sql-tools';
-import type { DatabaseDriver, DriverSession, TableTarget } from '@dbstudio/drivers';
+import { checkWhereFragment, type Dialect } from '@treedb/sql-tools';
+import type { DatabaseDriver, DriverSession, TableTarget } from '@treedb/drivers';
 import {
   applyChangesSchema,
   dataCountRequestSchema,
@@ -10,7 +10,7 @@ import {
   hasRole,
   type ApplyChangesResult,
   type DataPage,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { recordHistory } from '../services/changes.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';

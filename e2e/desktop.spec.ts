@@ -1,37 +1,17 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  _electron as electron,
-  expect,
-  test,
-  type ElectronApplication,
-  type Page,
-} from '@playwright/test';
-
-const APP_DIR = join(import.meta.dirname, '../apps/desktop/build/app');
+import { expect, launchApp, mainWindow as windowOf, test } from './app';
+import type { ElectronApplication, Page } from '@playwright/test';
 
 let app: ElectronApplication;
 let userData: string;
 
 test.beforeAll(async () => {
   userData = mkdtempSync(join(tmpdir(), 'treedb-desktop-'));
-  // TREEDB_EXECUTABLE: test a packaged build (e.g. release/mac-arm64/TreeDB.app/Contents/MacOS/TreeDB).
-  const executablePath = process.env.TREEDB_EXECUTABLE ?? process.env.DBSTUDIO_EXECUTABLE;
-  app = await electron.launch(
-    executablePath
-      ? { executablePath, args: [`--user-data-dir=${userData}`] }
-      : { args: [APP_DIR, `--user-data-dir=${userData}`] },
-  );
+  app = await launchApp(userData);
 });
-/** The main window (the splash screen opens first, from a data: URL). */
-async function mainWindow(): Promise<Page> {
-  for (;;) {
-    const page = app.windows().find((w) => w.url().startsWith('http://127.0.0.1'));
-    if (page) return page;
-    await new Promise((r) => setTimeout(r, 200));
-  }
-}
+const mainWindow = (): Promise<Page> => windowOf(app);
 
 test.afterAll(async () => {
   await app?.close();
@@ -47,7 +27,6 @@ test('opens signed in as the local admin, with no sign-in or sign-out', async ()
   expect(page.url()).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByRole('heading', { name: 'Welcome to TreeDB', exact: true })).toBeVisible();
   await expect(page).toHaveTitle(/TreeDB$/);
-  await expect(page.locator('html')).toHaveClass(/brand-treedb/);
   await page.getByRole('button', { name: 'Account menu' }).click();
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
   await expect(page.getByRole('menuitem', { name: 'Manage users' })).toHaveCount(0);

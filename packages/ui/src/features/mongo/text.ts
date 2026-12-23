@@ -1,4 +1,4 @@
-import { parseMongo, type MongoDoc } from '@dbstudio/shared';
+import { parseMongo, type MongoDoc } from '@treedb/shared';
 
 export type Doc = Record<string, unknown>;
 

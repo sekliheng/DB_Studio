@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ObjectType } from '@dbstudio/shared';
+import type { ObjectType } from '@treedb/shared';
 
 export type DesignerKind =
   'table' | 'view' | 'routine' | 'trigger' | 'event' | 'sequence' | 'index' | 'user';

@@ -5,7 +5,7 @@ import {
   type AiProvider,
   type AiSettings,
   type AiSettingsInput,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { appSettings } from '../db/schema.js';
 import { HttpError } from '../errors.js';

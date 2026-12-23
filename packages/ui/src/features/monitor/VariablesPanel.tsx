@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil, RefreshCw } from 'lucide-react';
-import type { ServerVariable } from '@dbstudio/shared';
+import type { ServerVariable } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { ErrorBox } from '@/components/ErrorBox';

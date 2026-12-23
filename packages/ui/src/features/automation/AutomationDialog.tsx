@@ -9,7 +9,7 @@ import {
   type AutomationStep,
   type NotifyWhen,
   type SaveAutomationInput,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Checkbox, Field, Select } from '@/components/ui/form';

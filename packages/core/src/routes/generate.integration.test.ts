@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import type { GeneratePlan, GeneratePreview, GenerateTable, JobDetail } from '@dbstudio/shared';
+import type { GeneratePlan, GeneratePreview, GenerateTable, JobDetail } from '@treedb/shared';
 import { portOpen, register, testApp } from '../test/helpers.js';
 
 // Needs `pnpm db:up`; SQL Server runs when its container is up.

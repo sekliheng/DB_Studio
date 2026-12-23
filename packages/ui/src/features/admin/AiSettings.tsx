@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AI_PROVIDERS, DEFAULT_AI_MODEL, type AiProvider, type AiSettings } from '@dbstudio/shared';
+import { AI_PROVIDERS, DEFAULT_AI_MODEL, type AiProvider, type AiSettings } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Field, Select } from '@/components/ui/form';

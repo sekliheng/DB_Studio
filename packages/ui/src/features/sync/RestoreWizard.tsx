@@ -5,7 +5,7 @@ import {
   type JobSpec,
   type RestoreSpec,
   type SyncObjectRef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Checkbox } from '@/components/ui/form';

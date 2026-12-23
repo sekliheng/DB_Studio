@@ -1,13 +1,13 @@
 import type { FastifyBaseLogger } from 'fastify';
-import { classifyStatement, isWrite, splitStatements, type Dialect } from '@dbstudio/sql-tools';
-import { DriverError, type DriverSession } from '@dbstudio/drivers';
+import { classifyStatement, isWrite, splitStatements, type Dialect } from '@treedb/sql-tools';
+import { DriverError, type DriverSession } from '@treedb/drivers';
 import {
   ERROR_CODES,
   type ConfirmReason,
   type Engine,
   type ServerMessage,
   type queryRunSchema,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { z } from 'zod';
 import type { AppDb } from '../db/client.js';
 import { recordHistory } from './changes.js';

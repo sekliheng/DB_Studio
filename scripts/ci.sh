@@ -13,10 +13,7 @@ if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
   pnpm test:integration
 fi
 if [[ "${SKIP_E2E:-}" != "1" ]]; then
-  pnpm test:e2e
-fi
-if [[ "${SKIP_DESKTOP:-}" != "1" ]]; then
-  # Bundles the Electron app and launches it (needs the Docker PostgreSQL too)
-  SKIP_WORKSPACE_BUILD=1 pnpm test:desktop
+  # Launches the staged desktop app with Playwright (needs the Docker test databases too)
+  pnpm exec playwright test
 fi
 echo "CI OK"

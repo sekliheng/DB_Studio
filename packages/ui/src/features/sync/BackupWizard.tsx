@@ -8,7 +8,7 @@ import {
   type BackupSpec,
   type JobSpec,
   type SyncObjectRef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Checkbox, Field } from '@/components/ui/form';

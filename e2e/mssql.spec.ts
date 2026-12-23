@@ -1,6 +1,6 @@
 import { Socket } from 'node:net';
-import { expect, test } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // SQL Server is an opt-in container (pnpm db:up:all); the test is skipped when it is not running.
 const portOpen = (port: number) =>
@@ -21,7 +21,7 @@ test.describe.serial('SQL Server', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('connect, browse schemas, see DDL and open table data', async ({ page }) => {

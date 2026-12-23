@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PrivilegeGrant } from '@dbstudio/shared';
+import type { PrivilegeGrant } from '@treedb/shared';
 import { fromRows, grantsKey, toRows } from './privileges';
 
 const g = (privilege: string, object = 't', grantOption = false): PrivilegeGrant => ({

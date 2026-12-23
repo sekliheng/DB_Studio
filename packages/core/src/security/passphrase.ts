@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes, scrypt as scryptCb } from 'node:crypto';
 import { promisify } from 'node:util';
-import type { ConnectionsExportFile } from '@dbstudio/shared';
+import type { ConnectionsExportFile } from '@treedb/shared';
 
 const scrypt = promisify(scryptCb) as (
   pw: string,
@@ -21,7 +21,7 @@ export async function sealWithPassphrase(
   const cipher = createCipheriv('aes-256-gcm', key, iv);
   const data = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
   return {
-    format: 'dbstudio-connections',
+    format: 'treedb-connections',
     version: 1,
     kdf: { name: 'scrypt', salt: salt.toString('base64'), ...PARAMS },
     iv: iv.toString('base64'),

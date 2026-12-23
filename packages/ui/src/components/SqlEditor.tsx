@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Editor from '@monaco-editor/react';
 import type { editor } from 'monaco-editor';
-import type { Dialect } from '@dbstudio/sql-tools';
+import type { Dialect } from '@treedb/sql-tools';
 import { languageFor, monaco } from '@/lib/monaco';
 import { useIsDark } from '@/lib/useIsDark';
 import { useSettings } from '@/stores/settings';

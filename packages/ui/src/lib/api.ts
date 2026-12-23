@@ -1,4 +1,4 @@
-import type { ApiError } from '@dbstudio/shared';
+import type { ApiError } from '@treedb/shared';
 
 export class ApiRequestError extends Error {
   constructor(

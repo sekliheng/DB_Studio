@@ -5,7 +5,7 @@ import type {
   BuilderQuery,
   BuilderTable,
   JoinType,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { DmlDialect } from './dml.js';
 
 /**

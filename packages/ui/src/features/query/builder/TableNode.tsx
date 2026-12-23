@@ -2,7 +2,7 @@ import { memo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Handle, Position, useUpdateNodeInternals, type Node, type NodeProps } from '@xyflow/react';
 import { X } from 'lucide-react';
-import type { BuilderTable } from '@dbstudio/shared';
+import type { BuilderTable } from '@treedb/shared';
 import { cn } from '@/lib/utils';
 
 export type TableNodeData = {

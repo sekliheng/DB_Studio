@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Dialog, DialogBody, DialogContent } from '@/components/ui/dialog';
 import { Checkbox, Field, Select } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { useAuthConfig } from '@/features/auth/hooks';
 import { DATE_FORMATS, formatDate } from '@/lib/date-format';
 import type { CommandId } from '@/lib/shortcuts';
 import { useSettings, type GridDensity, type Theme } from '@/stores/settings';
@@ -16,7 +15,6 @@ const SIZES = [10, 11, 12, 13, 14, 15, 16, 18, 20];
 export default function PreferencesDialog({ onClose }: { onClose(): void }) {
   const { t } = useTranslation();
   const s = useSettings();
-  const desktop = useAuthConfig().data?.desktop ?? false;
   const [recording, setRecording] = useState<CommandId | null>(null);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -105,9 +103,6 @@ export default function PreferencesDialog({ onClose }: { onClose(): void }) {
             <h3 id="pref-keys" className="text-sm font-semibold">
               {t('preferences.shortcuts')}
             </h3>
-            {!desktop && (
-              <p className="text-xs text-muted-foreground">{t('shortcuts.browserNote')}</p>
-            )}
             <ShortcutEditor recording={recording} onRecording={setRecording} />
           </section>
         </DialogBody>

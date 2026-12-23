@@ -1,4 +1,4 @@
-import type { DatabaseDriver, DriverSession } from '@dbstudio/drivers';
+import type { DatabaseDriver, DriverSession } from '@treedb/drivers';
 import {
   ERROR_CODES,
   SYNC_OBJECT_TYPES,
@@ -11,8 +11,8 @@ import {
   type ObjectSummary,
   type SyncObjectType,
   type TableStructure,
-} from '@dbstudio/shared';
-import type { SnapshotObject } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import type { SnapshotObject } from '@treedb/sql-tools';
 import { HttpError } from '../errors.js';
 
 /** Schema objects shared by structure sync and backups: listing, reading and relocating them. */

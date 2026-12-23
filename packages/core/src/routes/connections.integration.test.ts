@@ -205,7 +205,7 @@ describe('connections against real databases', () => {
       {},
       async (s) => {
         await s.query(
-          "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'DBStudio Web' AND pid <> pg_backend_pid()",
+          "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'TreeDB' AND pid <> pg_backend_pid()",
         );
       },
     );

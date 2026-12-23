@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { bindParameters, findParameters, type Dialect, type ParamValue } from '@dbstudio/sql-tools';
+import { bindParameters, findParameters, type Dialect, type ParamValue } from '@treedb/sql-tools';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';

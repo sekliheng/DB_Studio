@@ -7,7 +7,7 @@ import type {
   ModelSummary,
   ReverseEngineerInput,
   StructureCompareResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 import type { EndpointInit } from '@/features/jobs/store';
 

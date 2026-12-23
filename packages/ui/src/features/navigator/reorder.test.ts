@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PublicConnection } from '@dbstudio/shared';
+import type { PublicConnection } from '@treedb/shared';
 import { reorderConnections } from './reorder';
 
 const c = (id: string, groupId: string | null) => ({ id, groupId }) as PublicConnection;

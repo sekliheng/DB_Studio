@@ -4,7 +4,6 @@ import { persist } from 'zustand/middleware';
 /** Each feature adds its own tab kind (query, table-data, designer, …) in later phases. */
 export const TAB_KINDS = [
   'welcome',
-  'admin-users',
   'admin-settings',
   'objects',
   'query',
@@ -21,7 +20,6 @@ export const TAB_KINDS = [
   'dashboard',
   'collection',
   'redis',
-  'projects',
   'audit',
 ] as const;
 export type TabKind = (typeof TAB_KINDS)[number];

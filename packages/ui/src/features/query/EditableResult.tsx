@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Dialect, SelectSource } from '@dbstudio/sql-tools';
+import type { Dialect, SelectSource } from '@treedb/sql-tools';
 import { ErrorBox } from '@/components/ErrorBox';
 import { useMe } from '@/features/auth/hooks';
 import { useConnection, useTableStructure } from '@/features/connections/api';

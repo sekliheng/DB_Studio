@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BarChart3, LayoutDashboard, Trash2 } from 'lucide-react';
-import type { Chart, Dashboard } from '@dbstudio/shared';
+import type { Chart, Dashboard } from '@treedb/shared';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import { useConnections } from '@/features/connections/api';
 import { selectionTarget } from '@/features/navigator/selection';
-import { ItemSharing } from '@/features/sharing/ItemSharing';
 import { useNavigator } from '@/stores/navigator';
 import { useWorkspace } from '@/stores/workspace';
 import { openChart, openDashboard } from './actions';
@@ -37,7 +36,6 @@ export function ChartsTab() {
       <button type="button" className="flex-1 px-3 py-1.5 text-left text-sm" onClick={open}>
         {item.name} <span className="ml-2 text-xs text-muted-foreground">{info}</span>
       </button>
-      <ItemSharing kind={kind} item={item} />
       {item.mine && (
         <Button
           size="icon-sm"

@@ -1,12 +1,12 @@
 import { base, en, Faker } from '@faker-js/faker';
-import { toGeneric, type GenericKind } from '@dbstudio/drivers';
+import { toGeneric, type GenericKind } from '@treedb/drivers';
 import {
   ERROR_CODES,
   type ColumnDef,
   type ColumnGenerator,
   type Engine,
   type WriteValue,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { HttpError } from '../errors.js';
 
 /** Values of a referenced table, sampled once per job (rows of the referenced columns). */

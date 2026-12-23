@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // Needs the MongoDB and Redis containers of `pnpm db:up`.
 const MONGO = {
@@ -50,7 +50,7 @@ const execute = (page: Page) => page.getByRole('button', { name: 'Execute' }).cl
 test.describe('MongoDB and Redis', () => {
   test.beforeEach(async ({ page }) => {
     page.on('pageerror', (e) => console.log('PAGEERROR', e.message, e.stack?.slice(0, 900)));
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('creates a MongoDB connection in the dialog and browses a collection', async ({
@@ -156,7 +156,10 @@ test.describe('MongoDB and Redis', () => {
     await page.screenshot({ path: info.outputPath('mongo-schema.png') });
   });
 
-  test('builds a pipeline with stage previews, exports and imports', async ({ page }, info) => {
+  test('builds a pipeline with stage previews, exports and imports', async ({
+    page,
+    downloads,
+  }, info) => {
     const id = await connection(page, MONGO);
     await page.reload();
     await treeNode(page, MONGO.name).dblclick();
@@ -186,9 +189,9 @@ test.describe('MongoDB and Redis', () => {
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Export', exact: true }).click();
     await expect(dialog.getByTestId('job-status')).toHaveText('Done');
-    const download = page.waitForEvent('download');
+    const download = downloads.next();
     await dialog.getByRole('button', { name: /Download/ }).click();
-    const text = await readFile(await (await download).path(), 'utf8');
+    const text = await readFile(await download, 'utf8');
     expect(JSON.parse(text)).toHaveLength(3);
     await dialog.getByRole('button', { name: 'Close' }).first().click();
 

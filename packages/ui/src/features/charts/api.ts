@@ -6,7 +6,7 @@ import type {
   Dashboard,
   SaveChart,
   SaveDashboard,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 
 const CHARTS = ['charts'];

@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { and, desc, eq, ilike, inArray, lt } from 'drizzle-orm';
-import { auditQuerySchema, hasRole, type AuditEntry } from '@dbstudio/shared';
+import { auditQuerySchema, hasRole, type AuditEntry } from '@treedb/shared';
 import { connections, queryHistory, users } from '../db/schema.js';
 import { requireAuth } from '../plugins/auth.js';
 

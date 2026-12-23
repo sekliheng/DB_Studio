@@ -15,7 +15,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import type { ObjectType } from '@dbstudio/shared';
+import type { ObjectType } from '@treedb/shared';
 
 export const OBJECT_ICONS: Record<ObjectType, LucideIcon> = {
   table: Table2,

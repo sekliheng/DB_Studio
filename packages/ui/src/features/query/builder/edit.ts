@@ -4,7 +4,7 @@ import type {
   BuilderQuery,
   BuilderTable,
   TableStructure,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 
 /** Pure edits of a builder query. */
 

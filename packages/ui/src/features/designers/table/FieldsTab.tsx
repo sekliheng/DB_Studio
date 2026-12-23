@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DriverCapabilities, Engine } from '@dbstudio/shared';
+import type { DriverCapabilities, Engine } from '@treedb/shared';
 import { CellCheck, CellNumber, CellText, RowsEditor, type RowColumn } from '../RowsEditor';
 import { Field, formInput } from '../Shell';
 import {

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ExplainResult } from '@dbstudio/shared';
+import type { ExplainResult } from '@treedb/shared';
 import { SqlPreviewDialog } from '@/components/SqlPreviewDialog';
 import { api, ApiRequestError } from '@/lib/api';
 import { useQueryRuntime } from './runtime';

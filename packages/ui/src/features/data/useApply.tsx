@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CellValue, RowChange, TableTarget } from '@dbstudio/shared';
+import type { CellValue, RowChange, TableTarget } from '@treedb/shared';
 import { SqlPreviewDialog } from '@/components/SqlPreviewDialog';
 import { toast } from '@/lib/toast';
 import { useConnection } from '@/features/connections/api';

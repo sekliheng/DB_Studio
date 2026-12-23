@@ -4,14 +4,12 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from './app.js';
 import type { AppConfig } from './config.js';
 import { users } from './db/schema.js';
-import { randomToken } from './security/crypto.js';
-import { hashPassword } from './security/password.js';
 
 export const LOCAL_USER_EMAIL = 'local@desktop.invalid';
 
 /**
- * The desktop app has one local user: the admin, created on first start. It has a random password
- * nobody knows; the desktop shell signs it in with a session token instead.
+ * The app has one local user: the admin, created on first start. There is no password sign-in;
+ * the desktop shell signs it in with a session token.
  */
 export async function ensureLocalUser(app: FastifyInstance): Promise<string> {
   const [admin] = await app.db
@@ -32,7 +30,8 @@ export async function ensureLocalUser(app: FastifyInstance): Promise<string> {
     .values({
       email: LOCAL_USER_EMAIL,
       displayName: name.slice(0, 100),
-      passwordHash: await hashPassword(randomToken(32)),
+      // No password sign-in exists, so no password; the column stays for older data.
+      passwordHash: '!',
       role: 'admin',
     })
     .returning({ id: users.id });
@@ -51,12 +50,9 @@ export interface DesktopServer {
 export async function startDesktopServer(config: AppConfig): Promise<DesktopServer> {
   const app = await buildApp({
     ...config,
-    APP_MODE: 'desktop',
-    ALLOW_REGISTRATION: false,
-    HOST: '127.0.0.1',
   });
   const userId = await ensureLocalUser(app);
-  const { token } = await app.sessions.create(userId, { userAgent: 'DBStudio desktop' });
+  const { token } = await app.sessions.create(userId, { userAgent: 'TreeDB desktop' });
   await app.listen({ port: 0, host: '127.0.0.1' });
   const address = app.server.address();
   const port = typeof address === 'object' && address ? address.port : 0;

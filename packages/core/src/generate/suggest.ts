@@ -1,4 +1,4 @@
-import { toGeneric, type GenericKind } from '@dbstudio/drivers';
+import { toGeneric, type GenericKind } from '@treedb/drivers';
 import type {
   ColumnDef,
   ColumnGenerator,
@@ -6,7 +6,7 @@ import type {
   GeneratePlanColumn,
   GeneratePlanTable,
   TableStructure,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 
 const INT_RANGE: Partial<Record<GenericKind, [number, number]>> = {
   int8: [0, 100],

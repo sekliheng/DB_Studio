@@ -9,7 +9,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import type { CellValue, RowChange, WriteValue } from '@dbstudio/shared';
+import type { CellValue, RowChange, WriteValue } from '@treedb/shared';
 import type { GridSelection } from '@/components/grid/Grid';
 import { selectionBounds } from '@/components/grid/selection';
 import {

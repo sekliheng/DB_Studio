@@ -12,7 +12,7 @@ import {
   X,
   FileText,
 } from 'lucide-react';
-import type { CellValue, ResultColumn, TableStructure, WriteValue } from '@dbstudio/shared';
+import type { CellValue, ResultColumn, TableStructure, WriteValue } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { formatCell } from '@/components/grid/format';
 import type { CellPos, GridApi, GridSelection } from '@/components/grid/Grid';

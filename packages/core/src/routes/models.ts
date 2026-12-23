@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { getDriver } from '@dbstudio/drivers';
+import { getDriver } from '@treedb/drivers';
 import {
   builderSqlSchema,
   convertModelSchema,
@@ -17,8 +17,8 @@ import {
   type ModelDocument,
   type ModelSummary,
   type StructureCompareResult,
-} from '@dbstudio/shared';
-import { checkModel } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { checkModel } from '@treedb/sql-tools';
 import { models, type ModelRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';

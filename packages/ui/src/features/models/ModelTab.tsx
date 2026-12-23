@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MarkerType, type Edge, type NodeChangeset } from '@xyflow/react';
-import type { ModelDocument } from '@dbstudio/shared';
-import { layoutModel } from '@dbstudio/sql-tools';
+import type { ModelDocument } from '@treedb/shared';
+import { layoutModel } from '@treedb/sql-tools';
 import { DiagramCanvas } from '@/components/DiagramCanvas';
 import { exportDiagram, type DiagramFormat } from '@/components/diagram-export';
 import { ErrorBox } from '@/components/ErrorBox';

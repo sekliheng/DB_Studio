@@ -7,8 +7,8 @@ import { startDesktopServer, type DesktopServer } from './desktop.js';
 
 describe('desktop mode', () => {
   let server: DesktopServer;
-  const web = mkdtempSync(join(tmpdir(), 'dbs-web-'));
-  writeFileSync(join(web, 'index.html'), '<!doctype html><title>DBStudio</title>');
+  const web = mkdtempSync(join(tmpdir(), 'treedb-web-'));
+  writeFileSync(join(web, 'index.html'), '<!doctype html><title>TreeDB</title>');
 
   beforeAll(async () => {
     server = await startDesktopServer(
@@ -26,7 +26,7 @@ describe('desktop mode', () => {
 
   const get = (url: string, cookie?: string) =>
     fetch(`http://127.0.0.1:${server.port}${url}`, {
-      headers: cookie ? { cookie: `dbs_session=${cookie}` } : {},
+      headers: cookie ? { cookie: `treedb_session=${cookie}` } : {},
     });
 
   it('listens on a random loopback port and signs the local admin in with the token', async () => {
@@ -38,25 +38,30 @@ describe('desktop mode', () => {
     expect((await get('/api/auth/me')).status).toBe(401);
   });
 
-  it('reports desktop mode and keeps registration closed', async () => {
-    const cfg = await (await get('/api/auth/config')).json();
-    expect(cfg).toEqual({ registrationOpen: false, needsSetup: false, desktop: true });
-    const reg = await fetch(`http://127.0.0.1:${server.port}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        email: 'x@example.com',
-        displayName: 'X',
-        password: 'long enough pw',
-      }),
-    });
-    expect(reg.status).toBe(403);
+  it('has no password sign-in or registration', async () => {
+    for (const path of ['/api/auth/register', '/api/auth/login', '/api/auth/config']) {
+      const res = await fetch(`http://127.0.0.1:${server.port}${path}`, {
+        method: path.endsWith('config') ? 'GET' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: path.endsWith('config') ? undefined : '{}',
+      });
+      expect(res.status).toBe(404);
+    }
   });
 
-  it('serves the web app, with index.html for client-side routes', async () => {
+  it('accepts JSON bodies only', async () => {
+    const res = await fetch(`http://127.0.0.1:${server.port}/api/connections`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain', cookie: `treedb_session=${server.token}` },
+      body: '{}',
+    });
+    expect(res.status).toBe(415);
+  });
+
+  it('serves the renderer, with index.html for client-side routes', async () => {
     const page = await get('/connections/abc');
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain('<title>DBStudio</title>');
+    expect(await page.text()).toContain('<title>TreeDB</title>');
     const api = await get('/api/nope');
     expect(api.status).toBe(404);
     expect(((await api.json()) as { error: { code: string } }).error.code).toBe('NOT_FOUND');

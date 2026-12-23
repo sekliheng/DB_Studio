@@ -1,4 +1,4 @@
-import type { ObjectPath, ObjectRef, ObjectType } from '@dbstudio/shared';
+import type { ObjectPath, ObjectRef, ObjectType } from '@treedb/shared';
 import i18n from '@/i18n';
 import { toast } from '@/lib/toast';
 import { copyText } from '@/lib/clipboard';

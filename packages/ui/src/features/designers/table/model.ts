@@ -1,4 +1,4 @@
-import type { ColumnDef, Engine, TableStructure } from '@dbstudio/shared';
+import type { ColumnDef, Engine, TableStructure } from '@treedb/shared';
 
 /** A designer column remembers the name it had in the database, so renames become ALTERs. */
 export interface DraftColumn extends ColumnDef {

@@ -6,7 +6,7 @@ import type {
   MongoFind,
   MongoIndex,
   MongoRef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 
 const post = <T>(id: string, path: string, body: object) =>

@@ -5,7 +5,7 @@ import {
   generateSpecSchema,
   type GeneratePlan,
   type GeneratePreview,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { previewRows } from '../generate/executor.js';
 import { dependencyOrder, suggestTable } from '../generate/suggest.js';
 import { requireAuth } from '../plugins/auth.js';

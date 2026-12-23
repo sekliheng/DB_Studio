@@ -15,7 +15,7 @@ import {
   type JobSpec,
   type JobStatus,
   type JobSummary,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { files, jobs, type JobRow } from '../db/schema.js';
 import { recordHistory } from '../services/changes.js';

@@ -11,8 +11,8 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import type { ConnectionGroup, PublicConnection } from '@dbstudio/shared';
-import { hasRole } from '@dbstudio/shared';
+import type { ConnectionGroup, PublicConnection } from '@treedb/shared';
+import { hasRole } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ContextMenuItem } from '@/components/ui/context-menu';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -24,7 +24,7 @@ import { ConnectionNode } from './nodes';
 import { TreeMessage, TreeRow } from './TreeRow';
 import { reorderConnections } from './reorder';
 
-const DRAG_TYPE = 'application/x-dbs-connection';
+const DRAG_TYPE = 'application/x-treedb-connection';
 
 export function Navigator() {
   const { t } = useTranslation();

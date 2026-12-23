@@ -1,7 +1,7 @@
-import type { ObjectSummary } from '@dbstudio/shared';
+import type { ObjectSummary } from '@treedb/shared';
 
 /** Drag-and-drop type of a navigator table or view, dropped on the query builder canvas. */
-export const OBJECT_DRAG_TYPE = 'application/x-dbstudio-object';
+export const OBJECT_DRAG_TYPE = 'application/x-treedb-object';
 
 export interface DraggedObject {
   connectionId: string;

@@ -7,8 +7,8 @@ import {
   modelSyncSpecSchema,
   type JobSpec,
   type ModelSyncSpec,
-} from '@dbstudio/shared';
-import type { Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import type { Dialect } from '@treedb/sql-tools';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';

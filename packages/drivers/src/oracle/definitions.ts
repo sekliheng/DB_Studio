@@ -1,4 +1,4 @@
-import { significant, tokenize } from '@dbstudio/sql-tools';
+import { significant, tokenize } from '@treedb/sql-tools';
 import { DriverError } from '../common/errors.js';
 import { joinStatements } from '../common/sql.js';
 import type { ObjectDefinition, ObjectRef, RoutineParam, SequenceDef } from '../types.js';

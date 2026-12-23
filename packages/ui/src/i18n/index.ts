@@ -10,7 +10,7 @@ void i18n.use(initReactI18next).init({
   // Product names come from the brand: {{app}} is the full name, {{product}} the short one.
   interpolation: {
     escapeValue: false,
-    defaultVariables: { app: brand.name, product: brand.shortName },
+    defaultVariables: { app: brand.name, product: brand.name },
   },
 });
 

@@ -14,7 +14,7 @@ import {
   type NotifySettings,
   type SaveAutomation,
   type Schedule,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { checkSchedule, nextRuns } from '../automation/cron.js';
 import { stepLabel, stepRisks } from '../automation/executor.js';
 import { Scheduler } from '../automation/scheduler.js';

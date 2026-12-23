@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
-import type { UserDef } from '@dbstudio/shared';
+import type { UserDef } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { formInput } from './Shell';
 

@@ -9,14 +9,14 @@ import {
   type CellValue,
   type ExportFormat,
   type ResultColumn,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { openRecords, type RawValue } from './readers.js';
 import { convertValue, detectFields, parseDate } from './values.js';
 import { createWriter, sheetName, xmlName } from './writers.js';
 
 let dir: string;
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'dbstudio-formats-'));
+  dir = await mkdtemp(join(tmpdir(), 'treedb-formats-'));
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

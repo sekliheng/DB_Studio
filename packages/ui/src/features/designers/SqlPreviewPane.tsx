@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
-import type { DesignAction } from '@dbstudio/shared';
+import type { DesignAction } from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { runDesign } from './api';
 

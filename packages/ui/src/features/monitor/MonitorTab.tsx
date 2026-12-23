@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { hasRole } from '@dbstudio/shared';
+import { hasRole } from '@treedb/shared';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMe } from '@/features/auth/hooks';
 import { useCapabilities, useConnections } from '@/features/connections/api';

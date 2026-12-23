@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import type { ProcessInfo, ServerStatus, ServerVariable } from '@dbstudio/shared';
+import type { ProcessInfo, ServerStatus, ServerVariable } from '@treedb/shared';
 import { api } from '@/lib/api';
 
 const base = (id: string) => `/connections/${id}/monitor`;

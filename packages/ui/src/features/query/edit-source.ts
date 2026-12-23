@@ -1,5 +1,5 @@
-import type { Dialect, SelectSource } from '@dbstudio/sql-tools';
-import type { TableTarget } from '@dbstudio/shared';
+import type { Dialect, SelectSource } from '@treedb/sql-tools';
+import type { TableTarget } from '@treedb/shared';
 import type { SessionTarget } from './runner';
 
 /** Where the edited table lives: MySQL qualifiers are databases, PostgreSQL ones are schemas. */

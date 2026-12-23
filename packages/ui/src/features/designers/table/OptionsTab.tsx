@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Plus } from 'lucide-react';
-import type { Engine } from '@dbstudio/shared';
+import type { Engine } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Field, formInput } from '../Shell';
 import { isMysqlFamily, isSqlite, type TableDraft } from './model';

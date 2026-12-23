@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Copy, Eye, Play, Plus, Trash2 } from 'lucide-react';
-import { formatMongo, parseMongo, type MongoDocs } from '@dbstudio/shared';
+import { formatMongo, parseMongo, type MongoDocs } from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { SqlPreviewDialog } from '@/components/SqlPreviewDialog';
 import { Button } from '@/components/ui/button';

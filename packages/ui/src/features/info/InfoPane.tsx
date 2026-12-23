@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ENGINE_LABELS, type ObjectSummary, type PublicConnection } from '@dbstudio/shared';
+import { ENGINE_LABELS, type ObjectSummary, type PublicConnection } from '@treedb/shared';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CodeBlock } from '@/components/CodeBlock';
 import { EngineBadge } from '@/components/EngineBadge';

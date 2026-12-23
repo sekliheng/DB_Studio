@@ -2,8 +2,8 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { KeyRound, Link2 } from 'lucide-react';
-import type { ModelEntity, ModelNote } from '@dbstudio/shared';
-import { ENTITY_WIDTH } from '@dbstudio/sql-tools';
+import type { ModelEntity, ModelNote } from '@treedb/shared';
+import { ENTITY_WIDTH } from '@treedb/sql-tools';
 import { cn } from '@/lib/utils';
 
 export type EntityNodeData = {

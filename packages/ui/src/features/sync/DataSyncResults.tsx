@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
-import type { CellValue, DataSyncResult, StoredFile } from '@dbstudio/shared';
+import type { CellValue, DataSyncResult, StoredFile } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { downloadFile } from '@/features/jobs/api';
 import { cn } from '@/lib/utils';

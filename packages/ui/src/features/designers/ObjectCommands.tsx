@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { hasRole, type ObjectRef, type PublicConnection } from '@dbstudio/shared';
+import { hasRole, type ObjectRef, type PublicConnection } from '@treedb/shared';
 import { PromptDialog } from '@/components/ConfirmDialog';
 import { useMe } from '@/features/auth/hooks';
 import { useWorkspace } from '@/stores/workspace';

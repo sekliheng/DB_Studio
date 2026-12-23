@@ -1,9 +1,4 @@
-import {
-  getDriver,
-  mapColumnType,
-  type DatabaseDriver,
-  type DriverSession,
-} from '@dbstudio/drivers';
+import { getDriver, mapColumnType, type DatabaseDriver, type DriverSession } from '@treedb/drivers';
 import {
   ERROR_CODES,
   type Engine,
@@ -12,8 +7,8 @@ import {
   type ObjectPath,
   type StructureCompareResult,
   type TableStructure,
-} from '@dbstudio/shared';
-import { compareSchemas, modelTables, reverseModel } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { compareSchemas, modelTables, reverseModel } from '@treedb/sql-tools';
 import { HttpError } from '../errors.js';
 import { buildPlan, key, type Loaded, type Plan } from '../sync/structure.js';
 import { listSyncObjects, readObject, sameFamily } from '../sync/objects.js';

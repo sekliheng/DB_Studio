@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
-import { REDIS_TYPES, type RedisKeyInfo, type RedisText, type RedisType } from '@dbstudio/shared';
+import { REDIS_TYPES, type RedisKeyInfo, type RedisText, type RedisType } from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Grid, type GridSelection } from '@/components/grid/Grid';
 import { selectionBounds } from '@/components/grid/selection';

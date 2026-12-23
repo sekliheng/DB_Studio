@@ -7,7 +7,7 @@ import {
   type Engine,
   type ModelDocument,
   type ModelRelationship,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

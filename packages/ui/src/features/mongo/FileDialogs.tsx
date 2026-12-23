@@ -5,7 +5,7 @@ import {
   type JobPreview,
   type MongoFileFormat,
   type MongoRef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';

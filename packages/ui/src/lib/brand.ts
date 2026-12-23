@@ -1,8 +1,9 @@
-import { brandFor } from '@dbstudio/shared';
-import { brandLogoUrls } from '@/lib/brand-logo';
+import { BRAND } from '@treedb/shared';
+import mark from '@/assets/brand/treedb-mark.svg';
+import full from '@/assets/brand/treedb-logo.svg';
+import fullDark from '@/assets/brand/treedb-logo-white.svg';
 
-/** The brand this bundle was built for (`VITE_BRAND`, set only by the desktop build). */
-export const brand = brandFor(import.meta.env.VITE_BRAND);
+export const brand = BRAND;
 
-/** Logo image URLs of the active brand; undefined for the default brand's built-in mark. */
-export const brandLogo = brandLogoUrls;
+/** Logo image URLs: the mark alone, the full logo, and the full logo with white text. */
+export const brandLogo = { mark, full, fullDark };

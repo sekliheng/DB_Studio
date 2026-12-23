@@ -1,33 +1,13 @@
-import { mkdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { ERROR_CODES } from '@dbstudio/shared';
+import { realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { ERROR_CODES } from '@treedb/shared';
 import { HttpError } from '../errors.js';
 
 /**
- * Where SQLite connections may open files. The server opens files on its own disk, so in server
- * mode they are limited to configured folders (symlinks are resolved before the check). The
- * desktop app runs as the signed-in user and may open any file that user can.
+ * SQLite file paths. The app runs as the signed-in user and may open any file that user can; the
+ * path must be absolute and is resolved to its real path (symlinks followed).
  */
 export class SqliteFilePolicy {
-  readonly #roots: string[] | 'any';
-
-  constructor(dirs: string[] | 'any') {
-    if (dirs === 'any') {
-      this.#roots = 'any';
-      return;
-    }
-    this.#roots = dirs.map((d) => {
-      const abs = resolve(d);
-      mkdirSync(abs, { recursive: true });
-      return realpathSync(abs);
-    });
-  }
-
-  /** The folders shown to users, or undefined when any path is allowed. */
-  get folders(): string[] | undefined {
-    return this.#roots === 'any' ? undefined : this.#roots;
-  }
-
   /** Check a requested path and return the real path to open. */
   check(path: string | undefined, createIfMissing: boolean): string {
     const p = path?.trim() ?? '';
@@ -38,20 +18,8 @@ export class SqliteFilePolicy {
         ERROR_CODES.VALIDATION,
         'Enter the absolute path of the SQLite file.',
       );
-    const real = realOrParent(p, createIfMissing);
-    if (this.#roots === 'any') return real;
-    if (this.#roots.some((root) => within(root, real))) return real;
-    throw new HttpError(
-      403,
-      ERROR_CODES.FORBIDDEN,
-      `SQLite files must be inside ${this.#roots.join(' or ')} on the server. An administrator can change this with SQLITE_DIRS.`,
-    );
+    return realOrParent(p, createIfMissing);
   }
-}
-
-function within(root: string, path: string): boolean {
-  const rel = relative(root, path);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel) && !rel.startsWith(`..${sep}`));
 }
 
 /** Real path of the file, or of its folder plus the file name when it does not exist yet. */

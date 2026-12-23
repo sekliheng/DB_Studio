@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Dialect } from '@dbstudio/sql-tools';
+import type { Dialect } from '@treedb/sql-tools';
 import type {
   EventDef,
   ObjectDefinition,
@@ -10,7 +10,7 @@ import type {
   SequenceDef,
   TriggerDesign,
   ViewDef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { SqlEditor } from '@/components/SqlEditor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useConnection } from '@/features/connections/api';

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pause, Play } from 'lucide-react';
-import type { ServerStatus } from '@dbstudio/shared';
+import type { ServerStatus } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { EChart } from '@/components/EChart';
 import { ErrorBox } from '@/components/ErrorBox';

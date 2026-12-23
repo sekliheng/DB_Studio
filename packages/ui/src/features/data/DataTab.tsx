@@ -18,7 +18,7 @@ import {
   type ObjectType,
   type SortSpec,
   type TableTarget,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Select } from '@/components/ui/form';

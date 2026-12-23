@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { ClientMessage, ServerMessage } from '@dbstudio/shared';
+import type { ClientMessage, ServerMessage } from '@treedb/shared';
 
 export type SocketStatus = 'connecting' | 'open' | 'closed';
 type Listener = (msg: ServerMessage) => void;

@@ -1,4 +1,4 @@
-import type { ColumnDef, Engine } from '@dbstudio/shared';
+import type { ColumnDef, Engine } from '@treedb/shared';
 
 /**
  * Engine-neutral column types, used to copy tables between engines (Data Transfer) and to create

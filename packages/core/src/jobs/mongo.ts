@@ -2,14 +2,14 @@ import { once } from 'node:events';
 import { createWriteStream } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { relaxMongo } from '@dbstudio/drivers';
+import { relaxMongo } from '@treedb/drivers';
 import {
   ERROR_CODES,
   importFormatOptionsSchema,
   parseMongo,
   type MongoExportSpec,
   type MongoImportSpec,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { HttpError } from '../errors.js';
 import { mongoOf } from '../routes/nosql.js';
 import type { Executor } from './executor.js';

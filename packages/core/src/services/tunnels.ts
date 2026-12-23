@@ -1,7 +1,7 @@
 import { createServer, type AddressInfo, type Server } from 'node:net';
 import { Client } from 'ssh2';
-import type { SshTunnelConfig } from '@dbstudio/drivers';
-import { ERROR_CODES } from '@dbstudio/shared';
+import type { SshTunnelConfig } from '@treedb/drivers';
+import { ERROR_CODES } from '@treedb/shared';
 import { HttpError } from '../errors.js';
 
 export interface Tunnel {

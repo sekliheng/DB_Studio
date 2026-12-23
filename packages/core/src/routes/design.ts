@@ -1,13 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { buildDesign, DriverError } from '@dbstudio/drivers';
+import { buildDesign, DriverError } from '@treedb/drivers';
 import {
   designRequestSchema,
   ERROR_CODES,
   hasRole,
   type DesignAction,
   type DesignResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { recordHistory } from '../services/changes.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';

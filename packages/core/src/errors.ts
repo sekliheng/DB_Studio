@@ -1,5 +1,5 @@
-import { ERROR_CODES, type ApiError, type ErrorCode } from '@dbstudio/shared';
-import { DriverError } from '@dbstudio/drivers';
+import { ERROR_CODES, type ApiError, type ErrorCode } from '@treedb/shared';
+import { DriverError } from '@treedb/drivers';
 
 /** Throw from route handlers; the error plugin turns it into the shared ApiError shape. */
 export class HttpError extends Error {

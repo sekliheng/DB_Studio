@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
-import type { ModelDocument } from '@dbstudio/shared';
-import type { Dialect } from '@dbstudio/sql-tools';
+import type { ModelDocument } from '@treedb/shared';
+import type { Dialect } from '@treedb/sql-tools';
 import { SqlPreviewDialog } from '@/components/SqlPreviewDialog';
 import { Button } from '@/components/ui/button';
 import { downloadScript } from '@/features/sync/api';

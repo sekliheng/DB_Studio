@@ -71,7 +71,7 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 
 1. **No engine-specific SQL outside `packages/drivers`.** UI and API call the adapter. Features an
    engine lacks are hidden via `driver.capabilities`, never shown as broken buttons.
-2. **Every endpoint validates with zod** schemas from `@dbstudio/shared` (body, params, response).
+2. **Every endpoint validates with zod** schemas from `@treedb/shared` (body, params, response).
    Errors use the shared `ApiError` shape; throw `HttpError` from handlers.
 3. **Secrets**: encrypt with `app.secrets` (`SecretBox`, AES-256-GCM, AAD = owning record id). Never
    return them in responses and never log them (pino redaction is configured in `app.ts`).

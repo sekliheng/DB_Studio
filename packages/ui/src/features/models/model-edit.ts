@@ -5,8 +5,8 @@ import type {
   ModelEntity,
   ModelNote,
   ModelRelationship,
-} from '@dbstudio/shared';
-import { entityHeight, ENTITY_WIDTH } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { entityHeight, ENTITY_WIDTH } from '@treedb/sql-tools';
 
 /** Pure edits of a model document; the designer keeps the document as one draft value. */
 

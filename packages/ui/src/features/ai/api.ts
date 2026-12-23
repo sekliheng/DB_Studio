@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AiSettings, AiSettingsInput, AiStatus } from '@dbstudio/shared';
+import type { AiSettings, AiSettingsInput, AiStatus } from '@treedb/shared';
 import { api } from '@/lib/api';
 
 const STATUS_KEY = ['ai', 'status'];

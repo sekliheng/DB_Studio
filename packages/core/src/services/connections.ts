@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, max, ne, or } from 'drizzle-orm';
-import type { ConnectionConfig } from '@dbstudio/drivers';
-import { splitStatements } from '@dbstudio/sql-tools';
+import type { ConnectionConfig } from '@treedb/drivers';
+import { splitStatements } from '@treedb/sql-tools';
 import {
   ERROR_CODES,
   SHARE_LEVELS,
@@ -9,7 +9,7 @@ import {
   type ConnectionInputParsed,
   type Engine,
   type PublicConnection,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import {
   connectionShares,

@@ -39,7 +39,7 @@ if (process.env.TREEDB_TEST_APP_DATA) {
   app.setPath('userData', join(process.env.TREEDB_TEST_APP_DATA, APP_NAME));
 }
 
-// Before anything opens the data folder: bring the DBStudio data over on TreeDB's first start
+// Before anything opens the data folder: bring the old DBStudio data over on TreeDB's first start
 // (skipped when a test or the user passes --user-data-dir).
 const migrated = app.commandLine.hasSwitch('user-data-dir')
   ? false
@@ -69,7 +69,6 @@ function startServer(userData: string, masterKey: string): Promise<Ready> {
       env: {
         ...process.env,
         NODE_ENV: 'production',
-        APP_MODE: 'desktop',
         APP_MASTER_KEY: masterKey,
         APP_DB_URL: `pglite://${join(userData, 'appdb')}`,
         FILES_DIR: join(userData, 'files'),
@@ -155,7 +154,18 @@ async function boot() {
   session.defaultSession.setPermissionCheckHandler((_wc, perm, origin) => allowed(perm, origin));
   const splash = showSplash(appRoot);
   // Exports download through the normal Save dialog, starting in the Downloads folder.
+  const e2eDownloads = process.env.TREEDB_E2E_DOWNLOADS;
   session.defaultSession.on('will-download', (_e, item) => {
+    if (e2eDownloads) {
+      // End-to-end tests: save without the dialog and note the finished file.
+      const path = join(e2eDownloads, `${Date.now()}-${item.getFilename()}`);
+      item.setSavePath(path);
+      item.once('done', () => {
+        const g = globalThis as { __e2eDownloads?: string[] };
+        (g.__e2eDownloads ??= []).push(path);
+      });
+      return;
+    }
     item.setSaveDialogOptions({ defaultPath: join(app.getPath('downloads'), item.getFilename()) });
   });
   try {
@@ -177,7 +187,7 @@ async function boot() {
     serverOrigin = new URL(url).origin;
     await session.defaultSession.cookies.set({
       url,
-      name: 'dbs_session',
+      name: 'treedb_session',
       value: ready.token,
       httpOnly: true,
       sameSite: 'strict',

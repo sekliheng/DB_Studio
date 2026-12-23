@@ -28,14 +28,14 @@
 
 ## Packages
 
-| Package               | Depends on                 | Role                                                                                         |
-| --------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
-| `@dbstudio/shared`    | zod                        | API contract: request/response schemas, roles, engines, error shape. Used by web and server. |
-| `@dbstudio/drivers`   | shared                     | `DatabaseDriver` interface, registry, and one adapter per engine (from Phase 1).             |
-| `@dbstudio/sql-tools` | shared                     | Splitter, formatter, autocomplete, schema diff, model ↔ table conversion, SELECT parser.     |
-| `@treedb/core`        | shared, drivers, sql-tools | HTTP + WS API, auth, session pool, app DB.                                                   |
-| `@dbstudio/worker`    | shared, drivers, sql-tools | Reserved for heavy jobs. All jobs and the scheduler run in the server (D43, D53).            |
-| `@treedb/ui`          | shared                     | The UI. It never imports drivers; it only knows `capabilities` sent by the server.           |
+| Package             | Depends on                 | Role                                                                                         |
+| ------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
+| `@treedb/shared`    | zod                        | API contract: request/response schemas, roles, engines, error shape. Used by web and server. |
+| `@treedb/drivers`   | shared                     | `DatabaseDriver` interface, registry, and one adapter per engine (from Phase 1).             |
+| `@treedb/sql-tools` | shared                     | Splitter, formatter, autocomplete, schema diff, model ↔ table conversion, SELECT parser.     |
+| `@treedb/core`      | shared, drivers, sql-tools | HTTP + WS API, auth, session pool, app DB.                                                   |
+| `@treedb/worker`    | shared, drivers, sql-tools | Reserved for heavy jobs. All jobs and the scheduler run in the server (D43, D53).            |
+| `@treedb/ui`        | shared                     | The UI. It never imports drivers; it only knows `capabilities` sent by the server.           |
 
 ## The driver interface
 

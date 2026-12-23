@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Link2, Maximize2 } from 'lucide-react';
-import type { CellValue, WriteValue } from '@dbstudio/shared';
+import type { CellValue, WriteValue } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { formatCell } from '@/components/grid/format';
 import { cn } from '@/lib/utils';

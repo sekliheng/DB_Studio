@@ -11,7 +11,7 @@ import {
   Sheet,
   Trash2,
 } from 'lucide-react';
-import type { ObjectPath, ObjectSummary, ObjectType } from '@dbstudio/shared';
+import type { ObjectPath, ObjectSummary, ObjectType } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,7 @@ import { DATA_OBJECT_TYPES, openTableData } from '@/features/navigator/actions';
 import { designerKindFor, openDesigner, openNewDesigner } from '@/features/designers/actions';
 import { openCollection } from '@/features/mongo/actions';
 import { useObjectCommands } from '@/features/designers/ObjectCommands';
-import type { PublicConnection } from '@dbstudio/shared';
+import type { PublicConnection } from '@treedb/shared';
 
 type Mode = 'grid' | 'list' | 'detail';
 

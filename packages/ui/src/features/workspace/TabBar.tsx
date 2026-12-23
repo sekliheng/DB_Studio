@@ -17,21 +17,18 @@ import {
   ScrollText,
   Settings,
   Sheet,
-  Users,
   X,
 } from 'lucide-react';
 import { useCommands } from '@/lib/shortcuts';
 import { cn } from '@/lib/utils';
 import { useWorkspace, type TabKind } from '@/stores/workspace';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { showProductionStripes } from '@/lib/production';
 import { useConnections } from '@/features/connections/api';
 import { tabHasEdits, useDataEdits } from '@/features/data/store';
 import { useDesignerDirty } from '@/features/designers/state';
 
 const ICONS: Record<TabKind, typeof Home> = {
   welcome: Home,
-  'admin-users': Users,
   'admin-settings': Settings,
   objects: FolderOpen,
   query: FileCode2,
@@ -48,7 +45,6 @@ const ICONS: Record<TabKind, typeof Home> = {
   dashboard: LayoutDashboard,
   collection: FileJson2,
   redis: KeyRound,
-  projects: Users,
   audit: ScrollText,
 };
 
@@ -61,12 +57,10 @@ export function TabBar() {
   const dirtyTabs = useDataEdits((s) => s.pending);
   const designerDirty = useDesignerDirty((s) => s.dirty);
   const [confirmClose, setConfirmClose] = useState<string | null>(null);
-  // TreeDB marks tabs of production connections with an amber striped underline.
+  // Tabs of production connections get of production connections with an amber striped underline.
   const conns = useConnections();
   const prodIds = new Set(
-    showProductionStripes
-      ? (conns.data?.connections.filter((c) => c.isProduction).map((c) => c.id) ?? [])
-      : [],
+    conns.data?.connections.filter((c) => c.isProduction).map((c) => c.id) ?? [],
   );
   const isDirty = (id: string) =>
     tabHasEdits(dirtyTabs, id) ||

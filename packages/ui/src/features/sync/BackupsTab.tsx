@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArchiveRestore, DatabaseBackup, Download, RefreshCw, Trash2 } from 'lucide-react';
-import type { BackupInfo } from '@dbstudio/shared';
+import type { BackupInfo } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorBox } from '@/components/ErrorBox';

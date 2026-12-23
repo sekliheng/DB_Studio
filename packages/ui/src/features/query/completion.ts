@@ -1,13 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { languages, editor, Position } from 'monaco-editor';
-import type { CompletionTable, Snippet } from '@dbstudio/shared';
+import type { CompletionTable, Snippet } from '@treedb/shared';
 import {
   completionContext,
   functionsFor,
   keywordList,
   resolveQualifier,
   type Dialect,
-} from '@dbstudio/sql-tools';
+} from '@treedb/sql-tools';
 import { api } from '@/lib/api';
 import { connKeys } from '@/features/connections/api';
 import type { Monaco } from '@/lib/monaco';

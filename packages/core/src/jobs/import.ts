@@ -4,7 +4,7 @@ import {
   type DatabaseDriver,
   type DriverSession,
   type GenericKind,
-} from '@dbstudio/drivers';
+} from '@treedb/drivers';
 import {
   ERROR_CODES,
   type ColumnDef,
@@ -14,8 +14,8 @@ import {
   type RowChange,
   type TableStructure,
   type WriteValue,
-} from '@dbstudio/shared';
-import { splitStatements, type Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { splitStatements, type Dialect } from '@treedb/sql-tools';
 import { HttpError, toApiErrorBody } from '../errors.js';
 import type { Executor, JobRun } from './executor.js';
 import { openRecords, openText, type RawValue } from './formats/readers.js';

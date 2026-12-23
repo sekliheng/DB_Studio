@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Handle, Position, type Edge, type Node, type NodeProps } from '@xyflow/react';
 import { DiagramCanvas } from '@/components/DiagramCanvas';
-import type { ExplainResult, PlanNode } from '@dbstudio/shared';
+import type { ExplainResult, PlanNode } from '@treedb/shared';
 import { cn } from '@/lib/utils';
 import { layoutPlan } from './plan-layout';
 

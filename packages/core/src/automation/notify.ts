@@ -1,8 +1,7 @@
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { isIP } from 'node:net';
-import type { JobSummary, NotifySettings } from '@dbstudio/shared';
-import type { NetworkPolicyService } from '../services/network.js';
+import type { JobSummary, NotifySettings } from '@treedb/shared';
+import type { HostResolver } from '../services/hosts.js';
 import type { SmtpService } from '../services/smtp.js';
 
 export interface RunReport {
@@ -24,18 +23,16 @@ export function shouldNotify(n: NotifySettings, succeeded: boolean): boolean {
 }
 
 /**
- * POST the report as JSON. The host is checked against the network policy and the connection
- * goes to the checked address (no second DNS lookup), with the URL's name for TLS and Host.
+ * POST the report as JSON. An unknown host fails with a readable error before the request.
  */
 export async function postWebhook(
   url: string,
   body: RunReport,
-  network: NetworkPolicyService,
+  network: HostResolver,
 ): Promise<void> {
   const u = new URL(url);
   const host = u.hostname.replace(/^\[|\]$/g, '');
-  const address = await network.resolveAllowed(host);
-  const family = isIP(address) === 6 ? 6 : 4;
+  await network.resolve(host);
   const payload = JSON.stringify(body);
   const send = u.protocol === 'https:' ? httpsRequest : httpRequest;
   await new Promise<void>((resolve, reject) => {
@@ -46,14 +43,9 @@ export async function postWebhook(
         headers: {
           'content-type': 'application/json',
           'content-length': Buffer.byteLength(payload),
-          'user-agent': 'DBStudio-Webhook/1',
+          'user-agent': 'TreeDB-Webhook/1',
         },
         timeout: 10_000,
-        lookup: (_h, opts, cb) => {
-          // Node asks for all addresses when `all` is set (autoSelectFamily).
-          if ((opts as { all?: boolean }).all) cb(null, [{ address, family }] as never, family);
-          else cb(null, address, family);
-        },
       },
       (res) => {
         res.resume();
@@ -72,7 +64,7 @@ export async function postWebhook(
 
 export function emailText(r: RunReport): { subject: string; text: string } {
   const ok = r.job.status === 'succeeded';
-  const subject = `[DBStudio] ${r.automation.name}: ${ok ? 'succeeded' : r.job.status}`;
+  const subject = `[TreeDB] ${r.automation.name}: ${ok ? 'succeeded' : r.job.status}`;
   const lines = [
     `Automation: ${r.automation.name}`,
     `Status: ${r.job.status}`,
@@ -89,7 +81,7 @@ export function emailText(r: RunReport): { subject: string; text: string } {
 export async function notifyRun(
   n: NotifySettings,
   report: RunReport,
-  deps: { network: NetworkPolicyService; smtp: SmtpService },
+  deps: { network: HostResolver; smtp: SmtpService },
 ): Promise<string[]> {
   const errors: string[] = [];
   if (n.emails.length) {

@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import type { DatabaseDriver, ServerMonitor } from '@dbstudio/drivers';
+import type { DatabaseDriver, ServerMonitor } from '@treedb/drivers';
 import {
   ERROR_CODES,
   killProcessSchema,
@@ -8,7 +8,7 @@ import {
   type ProcessInfo,
   type ServerStatus,
   type ServerVariable,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { ConnectionRow, UserRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';

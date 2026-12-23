@@ -1,4 +1,4 @@
-import type { PlanNode } from '@dbstudio/shared';
+import type { PlanNode } from '@treedb/shared';
 
 export const W = 230;
 const H = 86;

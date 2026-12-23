@@ -3,7 +3,7 @@ import { createServer as netServer, type AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { eq } from 'drizzle-orm';
-import type { Automation, JobDetail, JobSummary } from '@dbstudio/shared';
+import type { Automation, JobDetail, JobSummary } from '@treedb/shared';
 import { automations } from '../db/schema.js';
 import { register, testApp } from '../test/helpers.js';
 
@@ -236,7 +236,7 @@ describe('automation', () => {
       expect(set.body).not.toContain('s3cret');
       const sent = await api('POST', '/admin/smtp/test', { to: 'ops@example.com' });
       expect(sent.statusCode, sent.body).toBe(200);
-      expect(messages[0]).toContain('Subject: [DBStudio] Test message');
+      expect(messages[0]).toContain('Subject: [TreeDB] Test message');
     } finally {
       smtp.close();
       await api('PUT', '/admin/smtp', { smtp: null });

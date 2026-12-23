@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Loader2, Square, SquarePen, Trash2 } from 'lucide-react';
-import type { AiTask } from '@dbstudio/shared';
+import type { AiTask } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/form';
 import { ErrorBox } from '@/components/ErrorBox';

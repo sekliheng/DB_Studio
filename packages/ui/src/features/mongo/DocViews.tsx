@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Pencil, Trash2 } from 'lucide-react';
-import { formatMongo, type CellValue, type MongoDoc } from '@dbstudio/shared';
+import { formatMongo, type CellValue, type MongoDoc } from '@treedb/shared';
 import { Grid, type GridSelection } from '@/components/grid/Grid';
 import { Button } from '@/components/ui/button';
 import { copyText } from '@/lib/clipboard';

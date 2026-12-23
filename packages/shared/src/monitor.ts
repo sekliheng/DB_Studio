@@ -15,7 +15,7 @@ export interface ProcessInfo {
   sql?: string;
   /** Client program, when the engine reports it. */
   program?: string;
-  /** True for DBStudio's own session that read the list. */
+  /** True for TreeDB's own session that read the list. */
   self?: boolean;
 }
 
@@ -26,7 +26,7 @@ export interface ServerVariable {
   /** Unit (PostgreSQL: kB, ms...), category or scope, for display. */
   unit?: string;
   category?: string;
-  /** Whether DBStudio can change it (dynamic global variable, ALTER SYSTEM...). */
+  /** Whether TreeDB can change it (dynamic global variable, ALTER SYSTEM...). */
   editable: boolean;
   /** The change only takes effect after a restart. */
   restart?: boolean;

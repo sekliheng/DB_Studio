@@ -1,4 +1,4 @@
-import type { FilterGroup, FilterNode } from '@dbstudio/shared';
+import type { FilterGroup, FilterNode } from '@treedb/shared';
 
 export interface ColumnLayout {
   /** Column names in display order (names missing here keep result order at the end). */

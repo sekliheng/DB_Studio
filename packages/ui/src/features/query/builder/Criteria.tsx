@@ -9,7 +9,7 @@ import {
   type BuilderCondition,
   type BuilderQuery,
   type JoinType,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';

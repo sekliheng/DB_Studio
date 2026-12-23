@@ -1,4 +1,4 @@
-import type { ObjectRef, ObjectType } from '@dbstudio/shared';
+import type { ObjectRef, ObjectType } from '@treedb/shared';
 import i18n from '@/i18n';
 import { useWorkspace } from '@/stores/workspace';
 import type { DesignerKind, DesignerState } from './state';

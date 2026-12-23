@@ -13,7 +13,7 @@ import type {
   PublicConnection,
   ServerInfo,
   TableStructure,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 
 export const connKeys = {

@@ -1,9 +1,8 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test, type Page } from '@playwright/test';
-import { E2E_SQLITE_DIR } from '../playwright.config';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page, E2E_SQLITE_DIR } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // SQLite files keep this suite free of Docker: one source database, one transfer target.
 const source = join(E2E_SQLITE_DIR, 'e2e-jobs-src.db');
@@ -52,11 +51,12 @@ test.describe.serial('import, export and data transfer', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('export a table to CSV, download it and save the settings as a profile', async ({
     page,
+    downloads,
   }) => {
     await addSqlite(page, 'Jobs source', source);
     await addSqlite(page, 'Jobs target', target);
@@ -86,9 +86,9 @@ test.describe.serial('import, export and data transfer', () => {
     await wizard.getByRole('button', { name: 'Start' }).click();
     await expect(wizard.getByTestId('job-status')).toHaveText('Done');
     await expect(wizard.getByTestId('job-counts')).toHaveText('3 rows');
-    const download = page.waitForEvent('download');
+    const download = downloads.next();
     await wizard.getByRole('button', { name: 'Download items.csv' }).click();
-    const file = await (await download).path();
+    const file = await download;
     expect(readFileSync(file, 'utf8')).toBe('id,name\n1,Lamp\n2,"Desk, oak"\n3,Chair\n');
     await wizard.getByRole('button', { name: 'Close' }).last().click();
 

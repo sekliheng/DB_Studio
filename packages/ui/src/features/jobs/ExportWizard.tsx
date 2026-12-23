@@ -8,7 +8,7 @@ import {
   type ExportOptions,
   type ExportSpec,
   type JobSpec,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Wizard } from '@/components/Wizard';
 import { Checkbox, Field, Select, Textarea } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';

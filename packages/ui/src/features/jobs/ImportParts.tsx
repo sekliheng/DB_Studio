@@ -6,7 +6,7 @@ import {
   type ImportFormat,
   type ImportFormatOptions,
   type ImportInspectResult,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Field, Select } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';

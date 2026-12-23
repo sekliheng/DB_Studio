@@ -1,4 +1,4 @@
-import type { ChartConfig, ChartType } from '@dbstudio/shared';
+import type { ChartConfig, ChartType } from '@treedb/shared';
 import i18n from '@/i18n';
 import { useWorkspace } from '@/stores/workspace';
 

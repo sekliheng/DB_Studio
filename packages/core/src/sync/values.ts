@@ -1,4 +1,4 @@
-import type { CellValue } from '@dbstudio/shared';
+import type { CellValue } from '@treedb/shared';
 
 /**
  * Comparable text for a cell, so that the same value read from two connections matches:

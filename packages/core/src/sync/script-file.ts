@@ -1,8 +1,8 @@
 import { createWriteStream, type WriteStream } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { createGzip, type Gzip } from 'node:zlib';
-import { scriptStatement, type Dialect } from '@dbstudio/sql-tools';
-import type { StoredFile } from '@dbstudio/shared';
+import { scriptStatement, type Dialect } from '@treedb/sql-tools';
+import type { StoredFile } from '@treedb/shared';
 import type { JobRun } from '../jobs/executor.js';
 
 /**

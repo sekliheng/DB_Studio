@@ -10,7 +10,7 @@ import type {
   ModelIndex,
   ModelRelationship,
   TableStructure,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 
 /**
  * Data models ↔ table structures. Reverse engineering turns `TableStructure`s into entities and

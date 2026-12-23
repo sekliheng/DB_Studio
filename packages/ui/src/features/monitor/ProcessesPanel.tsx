@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleStop, RefreshCw, Skull } from 'lucide-react';
-import type { ProcessInfo } from '@dbstudio/shared';
+import type { ProcessInfo } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Select } from '@/components/ui/form';

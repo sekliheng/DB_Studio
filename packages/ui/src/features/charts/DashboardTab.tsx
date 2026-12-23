@@ -10,7 +10,7 @@ import {
   type Dashboard,
   type DashboardFilter,
   type SaveDashboard,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/form';

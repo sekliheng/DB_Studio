@@ -4,7 +4,7 @@ import {
   type JobPreview,
   type ModelDocument,
   type ModelSyncSpec,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { models } from '../db/schema.js';
 import { HttpError } from '../errors.js';

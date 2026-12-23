@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
-import { ERROR_CODES, hasRole } from '@dbstudio/shared';
+import { ERROR_CODES, hasRole } from '@treedb/shared';
 import type { AppDb } from '../db/client.js';
 import { connections, queryHistory, type ConnectionRow, type UserRow } from '../db/schema.js';
 import { HttpError } from '../errors.js';

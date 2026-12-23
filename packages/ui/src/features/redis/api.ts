@@ -5,7 +5,7 @@ import type {
   RedisScanResult,
   RedisText,
   RedisType,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 import { keyOf } from './text';
 

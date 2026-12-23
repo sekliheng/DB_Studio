@@ -7,7 +7,7 @@ import type {
   PrivilegeGrant,
   RoutineDef,
   UserDef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { MysqlSession } from './session.js';
 
 type Row = Record<string, unknown>;

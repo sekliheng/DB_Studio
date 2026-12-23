@@ -10,8 +10,8 @@ import {
   type BuilderQuery,
   type BuilderTable,
   type TableStructure,
-} from '@dbstudio/shared';
-import { isMysqlLike, parseSimpleSelect, type Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { isMysqlLike, parseSimpleSelect, type Dialect } from '@treedb/sql-tools';
 import { DiagramCanvas } from '@/components/DiagramCanvas';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';

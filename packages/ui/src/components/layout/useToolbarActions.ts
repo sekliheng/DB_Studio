@@ -1,4 +1,4 @@
-import { hasRole, type ObjectType } from '@dbstudio/shared';
+import { hasRole, type ObjectType } from '@treedb/shared';
 import { openModelsTab } from '@/features/models/actions';
 import { openChartsTab } from '@/features/charts/actions';
 import { openAutomationsTab } from '@/features/automation/actions';

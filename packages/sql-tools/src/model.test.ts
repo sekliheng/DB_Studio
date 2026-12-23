@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TableStructure } from '@dbstudio/shared';
+import type { TableStructure } from '@treedb/shared';
 import { checkModel, entityToTable, layoutModel, modelTables, reverseModel } from './model.js';
 
 let n = 0;

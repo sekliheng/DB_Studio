@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { AiAsk, AiEvent, AiTask, AiTurn, ApiError } from '@dbstudio/shared';
+import type { AiAsk, AiEvent, AiTask, AiTurn, ApiError } from '@treedb/shared';
 import { ApiRequestError } from '@/lib/api';
 
 export interface Exchange {

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ChartConfig, ChartData, ChartType } from '@dbstudio/shared';
+import type { ChartConfig, ChartData, ChartType } from '@treedb/shared';
 import { EChart } from '@/components/EChart';
 import { kpiValue, toOption } from './chart-data';
 

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import type { DesignAction, DesignResult } from '@dbstudio/shared';
+import type { DesignAction, DesignResult } from '@treedb/shared';
 import { SqlPreviewDialog } from '@/components/SqlPreviewDialog';
 import { useConnection } from '@/features/connections/api';
 import { toast } from '@/lib/toast';

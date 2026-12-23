@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SYNC_OBJECT_TYPES, type SyncObjectRef, type SyncObjectType } from '@dbstudio/shared';
+import { SYNC_OBJECT_TYPES, type SyncObjectRef, type SyncObjectType } from '@treedb/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 

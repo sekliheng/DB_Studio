@@ -1,4 +1,4 @@
-import type { ProcessInfo, ServerVariable } from '@dbstudio/shared';
+import type { ProcessInfo, ServerVariable } from '@treedb/shared';
 import { DriverError } from '../common/errors.js';
 import { checkId, num, text } from '../common/monitor.js';
 import { NOSQL_CAPABILITIES, noSqlGenerators } from '../common/nosql.js';

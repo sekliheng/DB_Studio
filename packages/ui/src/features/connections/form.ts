@@ -5,7 +5,7 @@ import {
   type ParsedConnectionUri,
   type PublicConnection,
   type SslMode,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 
 /**
  * A secret field in the form. `saved` = the server holds a value. Untouched saved secrets are

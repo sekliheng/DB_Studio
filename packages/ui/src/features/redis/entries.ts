@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { RedisChange, RedisText } from '@dbstudio/shared';
+import type { RedisChange, RedisText } from '@treedb/shared';
 import type { EntryField } from './EntryDialog';
 import { isBinary, show } from './text';
 

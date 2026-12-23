@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { getDriver, registeredEngines } from '@dbstudio/drivers';
-import { ERROR_CODES } from '@dbstudio/shared';
+import { getDriver, registeredEngines } from '@treedb/drivers';
+import { ERROR_CODES } from '@treedb/shared';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../plugins/auth.js';
 

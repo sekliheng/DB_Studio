@@ -17,7 +17,7 @@ import {
   testConnectionResponseSchema,
   type ConnectionInputParsed,
   type Engine,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { connectionGroups, connections } from '../db/schema.js';
 import { HttpError } from '../errors.js';
 import { requireAuth, requireRole } from '../plugins/auth.js';
@@ -261,7 +261,7 @@ export const connectionRoutes: FastifyPluginAsyncZod = async (app) => {
       };
       const file = await sealWithPassphrase(payload, req.body.passphrase);
       return reply
-        .header('content-disposition', 'attachment; filename="dbstudio-connections.json"')
+        .header('content-disposition', 'attachment; filename="treedb-connections.json"')
         .send(file);
     },
   );

@@ -160,7 +160,8 @@ export const exportConnectionsRequestSchema = z.object({
 
 /** Encrypted export file (AES-256-GCM, key from scrypt(passphrase)). */
 export const connectionsExportFileSchema = z.object({
-  format: z.literal('dbstudio-connections'),
+  /** `dbstudio-connections`: files exported before the rename still import. */
+  format: z.enum(['treedb-connections', 'dbstudio-connections']),
   version: z.literal(1),
   kdf: z.object({
     name: z.literal('scrypt'),
@@ -179,29 +180,3 @@ export const importConnectionsRequestSchema = z.object({
   file: connectionsExportFileSchema,
   passphrase: z.string().min(1).max(256),
 });
-
-/* ------------------------------------------------------------------------------------------ */
-
-const cidr = z
-  .string()
-  .trim()
-  .refine((v) => /^[0-9a-fA-F:.]+\/\d{1,3}$/.test(v), 'Use CIDR notation, e.g. 10.0.0.0/8');
-
-export const networkPolicySchema = z.object({
-  /** When non-empty, only these ranges may be connected to. */
-  allow: z.array(cidr).max(500),
-  /** Always refused (checked before `allow`). */
-  block: z.array(cidr).max(500),
-});
-export type NetworkPolicy = z.infer<typeof networkPolicySchema>;
-
-export const DEFAULT_NETWORK_POLICY: NetworkPolicy = {
-  allow: [],
-  block: [
-    '169.254.0.0/16', // link-local, incl. AWS/GCP/Azure metadata 169.254.169.254
-    'fd00:ec2::254/128', // AWS IPv6 metadata
-    '100.100.100.200/32', // Alibaba Cloud metadata
-    '0.0.0.0/8',
-    'fe80::/10',
-  ],
-};

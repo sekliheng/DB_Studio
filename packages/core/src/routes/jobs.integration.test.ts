@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { JobDetail } from '@dbstudio/shared';
+import type { JobDetail } from '@treedb/shared';
 import { register, testApp } from '../test/helpers.js';
 
 // Needs `pnpm db:up` (PostgreSQL and MySQL).
@@ -13,7 +13,7 @@ let app: FastifyInstance;
 let cookie: string;
 let userId: string;
 const ids = { pg: '', my: '', lite: '' };
-const sqliteDir = mkdtempSync(join(tmpdir(), 'dbstudio-jobs-sqlite-'));
+const sqliteDir = mkdtempSync(join(tmpdir(), 'treedb-jobs-sqlite-'));
 
 const PG_SETUP = [
   'DROP TABLE IF EXISTS public.dbs_job_child',
@@ -69,7 +69,7 @@ async function runJob(body: object): Promise<JobDetail> {
 }
 
 beforeAll(async () => {
-  app = await testApp({ SQLITE_DIRS: sqliteDir });
+  app = await testApp();
   const reg = await register(app, 'jobs@example.com');
   cookie = reg.cookie;
   userId = reg.body.user.id;

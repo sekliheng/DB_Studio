@@ -7,7 +7,7 @@ import type {
   PrivilegeCatalog,
   PrivilegeGrant,
   UserDef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { api } from '@/lib/api';
 
 export function runDesign(connectionId: string, body: DesignRequest) {

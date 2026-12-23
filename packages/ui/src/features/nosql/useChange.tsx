@@ -6,7 +6,7 @@ import {
   type MongoChange,
   type NosqlChangeResult,
   type RedisChange,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { SqlPreviewDialog } from '@/components/SqlPreviewDialog';
 import { useMe } from '@/features/auth/hooks';
 import { useConnection } from '@/features/connections/api';

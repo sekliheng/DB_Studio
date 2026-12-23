@@ -1,12 +1,12 @@
-import type { DatabaseDriver, DriverSession } from '@dbstudio/drivers';
+import type { DatabaseDriver, DriverSession } from '@treedb/drivers';
 import {
   ERROR_CODES,
   type BackupObject,
   type JobPreview,
   type ObjectRef,
   type RestoreSpec,
-} from '@dbstudio/shared';
-import { splitStatements, type Dialect } from '@dbstudio/sql-tools';
+} from '@treedb/shared';
+import { splitStatements, type Dialect } from '@treedb/sql-tools';
 import { and, eq } from 'drizzle-orm';
 import { backups, type BackupRow } from '../db/schema.js';
 import { HttpError, toApiErrorBody } from '../errors.js';

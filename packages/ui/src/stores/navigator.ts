@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ObjectPath, ObjectSummary, ObjectType } from '@dbstudio/shared';
+import type { ObjectPath, ObjectSummary, ObjectType } from '@treedb/shared';
 
 export type Selection =
   | { kind: 'connection'; connectionId: string }
@@ -21,7 +21,6 @@ interface NavigatorState {
     | { kind: 'connection'; id?: string }
     | { kind: 'password'; id: string }
     | { kind: 'importExport' }
-    | { kind: 'share'; id: string }
     | null;
   toggle(nodeId: string, value?: boolean): void;
   setOpen(connectionId: string, open: boolean): void;

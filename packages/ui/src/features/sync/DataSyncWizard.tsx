@@ -1,12 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
-import {
-  dataSyncSpecSchema,
-  isJobFinished,
-  type DataSyncSpec,
-  type JobSpec,
-} from '@dbstudio/shared';
+import { dataSyncSpecSchema, isJobFinished, type DataSyncSpec, type JobSpec } from '@treedb/shared';
 import { Wizard } from '@/components/Wizard';
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';

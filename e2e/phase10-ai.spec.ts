@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { expect, test } from '@playwright/test';
-import { signInAdmin } from './helpers';
+import { expect, test } from './app';
+import { openApp } from './helpers';
 
 const PG = {
   name: 'AI PG',
@@ -36,17 +36,14 @@ test.beforeAll(async () => {
   await new Promise<void>((done) => fake.listen(0, '127.0.0.1', done));
   base = `http://127.0.0.1:${(fake.address() as AddressInfo).port}/v1`;
 });
-test.afterAll(async ({ browser }) => {
-  // The installation is shared with the other tests: turn the assistant off again.
-  const page = await browser.newPage();
-  await signInAdmin(page);
-  await page.request.put('/api/admin/ai', { data: { ai: null } });
-  await page.close();
+test.afterAll(async ({ api }) => {
+  // The app is shared with the other tests: turn the assistant off again.
+  await api.put('/api/admin/ai', { data: { ai: null } });
   fake.close();
 });
 
 test('set up the assistant, ask for SQL, insert it without running it', async ({ page }) => {
-  await signInAdmin(page);
+  await openApp(page);
   const conn = await (await page.request.post('/api/connections', { data: PG })).json();
   await page.reload();
 

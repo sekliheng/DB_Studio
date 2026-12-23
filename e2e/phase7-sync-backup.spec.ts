@@ -1,9 +1,8 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test, type Page } from '@playwright/test';
-import { E2E_SQLITE_DIR } from '../playwright.config';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page, E2E_SQLITE_DIR } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // SQLite files keep this suite free of Docker: a source, a target to sync, a restore target.
 const fileA = join(E2E_SQLITE_DIR, 'e2e-sync-a.db');
@@ -57,7 +56,7 @@ test.describe.serial('structure sync, data sync, backup and restore', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('structure sync compares, shows a diff and deploys after confirmation', async ({ page }) => {

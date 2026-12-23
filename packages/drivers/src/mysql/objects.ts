@@ -7,7 +7,7 @@ import type {
   TriggerDesign,
   UserDef,
   ViewDef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { diffPrivileges, type GrantBatch } from '../common/privileges.js';
 import { quoteLiteral } from '../common/sql.js';
 import { qualify, quoteIdent } from './ddl.js';

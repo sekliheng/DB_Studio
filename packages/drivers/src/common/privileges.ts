@@ -1,4 +1,4 @@
-import type { PrivilegeGrant } from '@dbstudio/shared';
+import type { PrivilegeGrant } from '@treedb/shared';
 import { DriverError } from './errors.js';
 
 /** Identity of the object a grant is on (everything but privilege and grant option). */

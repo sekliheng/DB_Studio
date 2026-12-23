@@ -1,5 +1,5 @@
 import type { BSON } from 'mongodb';
-import { formatMongo, type ProcessInfo } from '@dbstudio/shared';
+import { formatMongo, type ProcessInfo } from '@treedb/shared';
 import { DriverError } from '../common/errors.js';
 import { checkId, clip, num, text } from '../common/monitor.js';
 import { NOSQL_CAPABILITIES, noSqlGenerators } from '../common/nosql.js';

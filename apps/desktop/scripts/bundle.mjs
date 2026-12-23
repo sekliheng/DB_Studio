@@ -15,34 +15,28 @@ const root = resolve(desktop, '../..');
 const out = join(desktop, 'build/app');
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
-// 1. Build the workspace packages the server and web app import, then the web app with the
-//    TreeDB brand into apps/web/dist-desktop (the web deployment keeps apps/web/dist unbranded).
-if (!process.env.SKIP_WORKSPACE_BUILD) {
+// 1. Build the workspace packages the server imports and the renderer (packages/ui/dist).
+if (!process.env.SKIP_WORKSPACE_BUILD && !process.argv.includes('--skip-workspace-build')) {
   run(
-    'pnpm turbo run build --filter=@dbstudio/web^... --filter=@dbstudio/drivers --output-logs=errors-only',
+    'pnpm turbo run build --filter=@treedb/ui... --filter=@treedb/drivers --output-logs=errors-only',
   );
-  execSync('pnpm exec vite build --outDir dist-desktop --emptyOutDir --logLevel warn', {
-    cwd: join(root, 'apps/web'),
-    stdio: 'inherit',
-    env: { ...process.env, VITE_BRAND: 'treedb' },
-  });
 }
 
 mkdirSync(join(out, 'server'), { recursive: true });
 
-// 2. Bundle: @dbstudio/* and relative imports are inlined, every npm package stays external.
+// 2. Bundle: @treedb/* and relative imports are inlined, every npm package stays external.
 const externalNpm = {
   name: 'external-npm',
   setup(b) {
     b.onResolve({ filter: /^[^./]/ }, (args) => {
-      if (args.path.startsWith('@dbstudio/') || args.path.startsWith('node:')) return undefined;
+      if (args.path.startsWith('@treedb/') || args.path.startsWith('node:')) return undefined;
       if (args.kind === 'entry-point') return undefined;
       return { path: args.path, external: true };
     });
   },
 };
 const serverResult = await build({
-  entryPoints: [join(root, 'apps/server/src/desktop-main.ts')],
+  entryPoints: [join(root, 'packages/core/src/desktop-main.ts')],
   outfile: join(out, 'server/desktop-main.mjs'),
   bundle: true,
   platform: 'node',
@@ -56,6 +50,11 @@ const serverResult = await build({
   },
   logLevel: 'warning',
 });
+// The shell's own npm dependencies (the updater) stay external and are installed with the rest.
+// They are devDependencies of apps/desktop on purpose: electron-builder lists the production
+// dependencies of the pnpm workspace package, and would then pack only these two instead of the
+// staged node_modules.
+const shellDeps = ['electron-updater', 'electron-log'];
 for (const name of ['main', 'preload'])
   await build({
     entryPoints: [join(desktop, `src/${name}.ts`)],
@@ -64,14 +63,14 @@ for (const name of ['main', 'preload'])
     platform: 'node',
     format: 'cjs',
     target: 'node22',
-    external: ['electron'],
+    external: ['electron', ...shellDeps.flatMap((d) => [d, `${d}/*`])],
     logLevel: 'warning',
   });
 
-// 3. Static assets: the built web app and the app-DB migrations.
+// 3. Static assets: the built renderer and the app-DB migrations.
 for (const [from, to] of [
-  ['apps/web/dist-desktop', 'web'],
-  ['apps/server/drizzle', 'drizzle'],
+  ['packages/ui/dist', 'web'],
+  ['packages/core/drizzle', 'drizzle'],
 ]) {
   rmSync(join(out, to), { recursive: true, force: true });
   cpSync(join(root, from), join(out, to), { recursive: true });
@@ -80,7 +79,7 @@ for (const [from, to] of [
 // 3b. Brand images for the splash screen and About box.
 mkdirSync(join(out, 'assets'), { recursive: true });
 cpSync(join(desktop, 'resources/brand/treedb-mark.svg'), join(out, 'assets/treedb-mark.svg'));
-cpSync(join(desktop, 'resources/icons/256x256.png'), join(out, 'assets/icon.png'));
+cpSync(join(desktop, 'resources/icon.png'), join(out, 'assets/icon.png'));
 
 // 4. package.json with the npm packages the bundle imports, pinned to the installed versions.
 const pkgName = (spec) =>
@@ -89,7 +88,14 @@ const imported = new Set();
 for (const output of Object.values(serverResult.metafile.outputs))
   for (const imp of output.imports)
     if (imp.external && !imp.path.startsWith('node:')) imported.add(pkgName(imp.path));
-const owners = ['apps/server', 'packages/drivers', 'packages/sql-tools', 'packages/shared'];
+for (const d of shellDeps) imported.add(d);
+const owners = [
+  'apps/desktop',
+  'packages/core',
+  'packages/drivers',
+  'packages/sql-tools',
+  'packages/shared',
+];
 const dependencies = {};
 for (const name of [...imported].sort()) {
   let version;

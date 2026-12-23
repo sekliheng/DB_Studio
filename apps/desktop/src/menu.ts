@@ -10,6 +10,7 @@ export function buildMenu(opts: {
   homepage: string;
   appRoot: string;
   migrated: boolean;
+  checkForUpdates: () => void;
 }): Menu {
   const mac = process.platform === 'darwin';
   const about = () =>
@@ -27,6 +28,10 @@ export function buildMenu(opts: {
       ].join('\n'),
     });
   const aboutItem: MenuItemConstructorOptions = { label: `About ${app.name}`, click: about };
+  const updatesItem: MenuItemConstructorOptions = {
+    label: 'Check for Updates…',
+    click: opts.checkForUpdates,
+  };
   const template: MenuItemConstructorOptions[] = [
     ...(mac
       ? [
@@ -34,6 +39,7 @@ export function buildMenu(opts: {
             label: app.name,
             submenu: [
               aboutItem,
+              updatesItem,
               { type: 'separator' },
               { role: 'services' },
               { type: 'separator' },
@@ -77,6 +83,7 @@ export function buildMenu(opts: {
       submenu: [
         { label: 'Project on GitHub', click: () => void shell.openExternal(opts.homepage) },
         { type: 'separator' },
+        ...(mac ? [] : [updatesItem]),
         aboutItem,
       ],
     },

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 async function ensurePgConnection(page: Page) {
   if (await treeNode(page, 'Editor PG').count()) return;
@@ -36,7 +36,7 @@ async function setSql(page: Page, sql: string) {
 
 test.describe.serial('Phase 2: SQL editor', () => {
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('runs several statements, streams results and shows messages', async ({ page }) => {

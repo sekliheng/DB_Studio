@@ -1,6 +1,6 @@
 import { Socket } from 'node:net';
-import { expect, test } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // Oracle is an opt-in container (pnpm db:up:all); the test is skipped when it is not running.
 const portOpen = (port: number) =>
@@ -21,7 +21,7 @@ test.describe.serial('Oracle', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('connect with a service name, browse the schema, see DDL and open table data', async ({

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   app,
@@ -11,10 +12,11 @@ import {
   type UtilityProcess,
 } from 'electron';
 import { loadMasterKey } from './master-key.js';
-import { registerIpc } from './ipc.js';
+import { registerIpc, trustedSender } from './ipc.js';
 import { desktopEnv, migrateLegacyData } from './legacy.js';
 import { buildMenu } from './menu.js';
 import { showSplash } from './splash.js';
+import { setupUpdater } from './updater.js';
 import { windowState } from './window-state.js';
 
 /**
@@ -39,7 +41,7 @@ if (process.env.TREEDB_TEST_APP_DATA) {
   app.setPath('userData', join(process.env.TREEDB_TEST_APP_DATA, APP_NAME));
 }
 
-// Before anything opens the data folder: bring the DBStudio data over on TreeDB's first start
+// Before anything opens the data folder: bring the old DBStudio data over on TreeDB's first start
 // (skipped when a test or the user passes --user-data-dir).
 const migrated = app.commandLine.hasSwitch('user-data-dir')
   ? false
@@ -69,7 +71,6 @@ function startServer(userData: string, masterKey: string): Promise<Ready> {
       env: {
         ...process.env,
         NODE_ENV: 'production',
-        APP_MODE: 'desktop',
         APP_MASTER_KEY: masterKey,
         APP_DB_URL: `pglite://${join(userData, 'appdb')}`,
         FILES_DIR: join(userData, 'files'),
@@ -111,7 +112,6 @@ async function createWindow(url: string, userData: string) {
     title: APP_NAME,
     // Matches the page background, so there is no white flash in dark mode.
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#09090b' : '#ffffff',
-    icon: process.platform === 'linux' ? join(appRoot, 'assets/icon.png') : undefined,
     webPreferences: {
       contextIsolation: true,
       sandbox: true,
@@ -144,6 +144,8 @@ async function createWindow(url: string, userData: string) {
 
 async function boot() {
   const userData = app.getPath('userData');
+  // An earlier version ran here before (for "What's new" after an update).
+  const existingInstall = existsSync(join(userData, 'appdb'));
   // The page may use the clipboard (copy and paste in grids); never camera, notifications, etc.
   let serverOrigin: string | undefined;
   const allowed = (perm: string, origin: string | undefined) =>
@@ -155,7 +157,18 @@ async function boot() {
   session.defaultSession.setPermissionCheckHandler((_wc, perm, origin) => allowed(perm, origin));
   const splash = showSplash(appRoot);
   // Exports download through the normal Save dialog, starting in the Downloads folder.
+  const e2eDownloads = process.env.TREEDB_E2E_DOWNLOADS;
   session.defaultSession.on('will-download', (_e, item) => {
+    if (e2eDownloads) {
+      // End-to-end tests: save without the dialog and note the finished file.
+      const path = join(e2eDownloads, `${Date.now()}-${item.getFilename()}`);
+      item.setSavePath(path);
+      item.once('done', () => {
+        const g = globalThis as { __e2eDownloads?: string[] };
+        (g.__e2eDownloads ??= []).push(path);
+      });
+      return;
+    }
     item.setSaveDialogOptions({ defaultPath: join(app.getPath('downloads'), item.getFilename()) });
   });
   try {
@@ -177,14 +190,27 @@ async function boot() {
     serverOrigin = new URL(url).origin;
     await session.defaultSession.cookies.set({
       url,
-      name: 'dbs_session',
+      name: 'treedb_session',
       value: ready.token,
       httpOnly: true,
       sameSite: 'strict',
       expirationDate: Math.floor(Date.now() / 1000) + 365 * 24 * 3600,
     });
+    const updater = setupUpdater({
+      userData,
+      appRoot,
+      window: () => win,
+      trusted: trustedSender(() => serverOrigin),
+      existingInstall,
+    });
     Menu.setApplicationMenu(
-      buildMenu({ dataDir: userData, homepage: HOMEPAGE, appRoot, migrated }),
+      buildMenu({
+        dataDir: userData,
+        homepage: HOMEPAGE,
+        appRoot,
+        migrated,
+        checkForUpdates: updater.checkNow,
+      }),
     );
     registerIpc(() => serverOrigin);
     await createWindow(url, userData);

@@ -1,4 +1,4 @@
-import type { SchemaDiffItem, SyncObjectType } from '@dbstudio/shared';
+import type { SchemaDiffItem, SyncObjectType } from '@treedb/shared';
 
 /**
  * Structure comparison: two schema snapshots (tables as `TableStructure`, other objects as their

@@ -8,7 +8,7 @@ import {
   type BuilderTable,
   type ConditionOp,
   type JoinType,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import {
   isMysqlLike,
   significant,

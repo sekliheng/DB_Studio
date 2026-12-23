@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-panel: var(--panel);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+:root {
+  /* Light: zinc neutrals, red-600 primary (white text 4.83:1), red-800 destructive. */
+  --background: #ffffff;
+  --foreground: #18181b;
+  --panel: #fafafa;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #dc2626;
+  --primary: #dc2626;
+  --primary-foreground: #ffffff;
+  --accent: #fef2f2;
+  --accent-foreground: #7f1d1d;
+  --destructive: #991b1b;
+  --destructive-foreground: #ffffff;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --brand-selected: #fef2f2;
+  --xy-edge-stroke-selected-default: #dc2626;
+  --app-font-size: 13px;
+}
+
+.dark {
+  /* Dark: zinc-950 / zinc-900, red-400 primary with red-950 text (5.9:1), outline destructive. */
+  --background: #09090b;
+  --foreground: #fafafa;
+  --panel: #18181b;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --input: #3f3f46;
+  --ring: #f87171;
+  --primary: #f87171;
+  --primary-foreground: #450a0a;
+  --accent: rgb(127 29 29 / 0.35);
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --destructive-foreground: #450a0a;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --brand-selected: rgb(127 29 29 / 0.4);
+  --xy-edge-stroke-selected-default: #f87171;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  font-family: var(--font-sans);
+  font-size: var(--app-font-size);
+}
+
+/* In the base layer, so border color utilities (active tabs, warnings) win over it. */
+@layer base {
+  * {
+    @apply border-border;
+  }
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-1 outline-ring;
+}
+
+/* ---------- TreeDB red ---------- */
+
+@theme {
+  --color-brand-50: #fef2f2;
+  --color-brand-100: #fee2e2;
+  --color-brand-200: #fecaca;
+  --color-brand-300: #fca5a5;
+  --color-brand-400: #f87171;
+  --color-brand-500: #ef4444;
+  --color-brand-600: #dc2626;
+  --color-brand-700: #b91c1c;
+  --color-brand-800: #991b1b;
+  --color-brand-900: #7f1d1d;
+  --color-brand-950: #450a0a;
+}
+
+::selection {
+  background: rgb(220 38 38 / 0.25);
+}
+.dark ::selection {
+  background: rgb(248 113 113 / 0.35);
+}
+
+/* Controls follow the brand: checkboxes, radios, sliders, progress bars. */
+html {
+  accent-color: var(--primary);
+}
+
+/* Destructive actions: filled red-800 in light mode, red-400 outline in dark mode. */
+.dark .btn-destructive {
+  background: transparent;
+  border: 1px solid #f87171;
+  color: #f87171;
+}
+.dark .btn-destructive:hover {
+  background: rgb(248 113 113 / 0.12);
+}
+
+/* Navigator: selected node gets a tint and a red bar on the left. */
+.tree-row-selected {
+  background: var(--brand-selected);
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+/* Diagrams: primary keys in brand red. */
+.pk-icon {
+  color: var(--primary);
+}
+
+/* Production connections: amber diagonal stripes (red means "brand", not "danger"). */
+.production-stripes {
+  background: repeating-linear-gradient(-45deg, #f59e0b 0 6px, #d97706 6px 12px);
+}
+
+/* Release notes from GitHub (sanitized HTML) in the update dialogs. */
+.release-notes h1,
+.release-notes h2,
+.release-notes h3,
+.release-notes h4 {
+  margin: 0.75em 0 0.25em;
+  font-weight: 600;
+}
+.release-notes h1:first-child,
+.release-notes h2:first-child,
+.release-notes h3:first-child {
+  margin-top: 0;
+}
+.release-notes p,
+.release-notes ul,
+.release-notes ol,
+.release-notes table,
+.release-notes pre {
+  margin: 0.4em 0;
+}
+.release-notes ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.release-notes ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.release-notes a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.release-notes code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.release-notes th,
+.release-notes td {
+  border: 1px solid var(--border);
+  padding: 0.15em 0.5em;
+  text-align: left;
+}

@@ -1,11 +1,13 @@
 // Release notes for a desktop release: the CHANGELOG section of the version, the logo and a
-// download table. Usage: node scripts/release-notes.mjs 2.0.0 [signed]
+// download table. Usage: node scripts/release-notes.mjs 2.1.0 [mac-signed=true] [win-signed=true]
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const version = process.argv[2];
-const signed = process.argv[3] === 'signed';
+const flag = (name) => process.argv.slice(3).includes(`${name}=true`);
+const macSigned = flag('mac-signed');
+const winSigned = flag('win-signed');
 if (!version) throw new Error('usage: release-notes.mjs <version>');
 
 const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
@@ -29,19 +31,21 @@ ${section}
 
 | System | File |
 | --- | --- |
-| macOS, Apple silicon (M1 and later) | \`TreeDB-${version}-mac-arm64.dmg\` (or \`.zip\`) |
-| macOS, Intel | \`TreeDB-${version}-mac-x64.dmg\` (or \`.zip\`) |
+| macOS, Apple silicon (M1, M2, M3, M4) | \`TreeDB-${version}-mac-arm64.dmg\` |
+| macOS, Intel | \`TreeDB-${version}-mac-x64.dmg\` |
 | Windows 10/11, 64-bit | \`TreeDB-Setup-${version}.exe\` |
-| Linux, any distribution | \`TreeDB-${version}.AppImage\` (make it executable, then run it) |
-| Debian, Ubuntu | \`treedb_${version}_amd64.deb\` |
 
-\`SHA256SUMS.txt\` lists the checksum of every file: \`shasum -a 256 -c SHA256SUMS.txt\`.
+The \`.zip\`, \`.blockmap\` and \`latest*.yml\` files are for the app's automatic updates. \`SHA256SUMS.txt\` lists the checksum of every installer: \`shasum -a 256 -c SHA256SUMS.txt\`.
 ${
-  signed
+  macSigned
     ? ''
     : `
-The installers are **not code-signed** yet. On macOS, Gatekeeper says the app cannot be checked:
-right-click TreeDB in Applications › Open, then Open (once). On Windows, SmartScreen shows "Windows
-protected your PC": More info › Run anyway.
+**macOS:** the app is **not signed** yet. The first time, macOS says it cannot check TreeDB for malicious software: right-click TreeDB in Applications › Open, then Open (or System Settings › Privacy & Security › Open Anyway). Unsigned builds tell you about new versions and open their download page instead of installing them.
+`
+}${
+  winSigned
+    ? ''
+    : `
+**Windows:** the installer is **not signed** yet. SmartScreen may say "Windows protected your PC": More info › Run anyway.
 `
 }`);

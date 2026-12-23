@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page } from './app';
+import { expand, openApp, treeNode } from './helpers';
 import { withPg } from './fixtures';
 
 // Objects are created in schema public (the shop schema's table list is asserted elsewhere).
@@ -67,7 +67,7 @@ test.describe.serial('Phase 4: designers', () => {
   test.beforeAll(cleanup);
   test.afterAll(cleanup);
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
     await ensureConnection(page);
     await expandPath(page, ['Design PG', 'dbstudio']);
   });

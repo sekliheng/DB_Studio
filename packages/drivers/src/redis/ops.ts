@@ -1,4 +1,4 @@
-import type { RedisChange, RedisKeyValue, RedisText, RedisType } from '@dbstudio/shared';
+import type { RedisChange, RedisKeyValue, RedisText, RedisType } from '@treedb/shared';
 import { DriverError } from '../common/errors.js';
 import type { DriverSession, RedisOps } from '../types.js';
 import type { RedisSession } from './session.js';

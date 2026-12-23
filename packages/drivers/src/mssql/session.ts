@@ -66,7 +66,7 @@ function poolConfig(config: ConnectionConfig): sql.config {
     // One physical connection per session: session state (USE, transactions) must stick.
     pool: { min: 0, max: 1, idleTimeoutMillis: 2_147_483_647 },
     options: {
-      appName: 'DBStudio',
+      appName: 'TreeDB',
       encrypt: ssl !== 'disable',
       trustServerCertificate: ssl === 'disable' || ssl === 'prefer' || ssl === 'require',
       serverName: (config.options?.servername as string) || undefined,

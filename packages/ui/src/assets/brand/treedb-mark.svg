@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F04A4A"/><stop offset="1" stop-color="#B91C1C"/></linearGradient>
+    <clipPath id="cylclip"><path d="M140 338 a116 30 0 0 1 232 0 v56 a116 30 0 0 1 -232 0 z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <g stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none">
+    <path d="M256 318 V150"/><path d="M256 262 L162 196"/><path d="M256 236 L350 170"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="256" cy="134" r="40"/><circle cx="150" cy="188" r="32"/><circle cx="362" cy="162" r="32"/>
+    <path id="cyl" d="M140 338 a116 30 0 0 1 232 0 v56 a116 30 0 0 1 -232 0 z"/>
+  </g>
+  <g fill="none" stroke="#C62828" stroke-width="10" clip-path="url(#cylclip)">
+    <path d="M136 338 a120 31 0 0 0 240 0"/>
+    <path d="M136 368 a120 31 0 0 0 240 0" opacity="0.5"/>
+  </g>
+</svg>

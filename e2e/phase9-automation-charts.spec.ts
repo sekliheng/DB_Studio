@@ -1,10 +1,9 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test, type Page } from '@playwright/test';
-import { E2E_SQLITE_DIR } from '../playwright.config';
+import { expect, test, type Page, E2E_SQLITE_DIR } from './app';
 import { withPg } from './fixtures';
-import { signInAdmin, treeNode } from './helpers';
+import { openApp, treeNode } from './helpers';
 
 const file = join(E2E_SQLITE_DIR, 'e2e-phase9.db');
 
@@ -38,7 +37,7 @@ test.describe.serial('automation, generator, monitor, charts', () => {
     ).catch(() => undefined);
   });
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('makes a chart, shows it on a dashboard and filters it', async ({ page }, info) => {

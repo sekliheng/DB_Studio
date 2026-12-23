@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { TableStructure } from '@dbstudio/shared';
+import type { TableStructure } from '@treedb/shared';
 import { buildDesign } from '../common/design.js';
 import { createOracleDriver } from '../oracle/index.js';
 import type { DesignAction, DriverSession } from '../types.js';

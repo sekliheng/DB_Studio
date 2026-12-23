@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RowChange } from '@dbstudio/shared';
+import type { RowChange } from '@treedb/shared';
 import { mysqlDataSql } from '../mysql/dml.js';
 import { pgDataSql } from '../postgres/dml.js';
 

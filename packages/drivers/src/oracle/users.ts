@@ -1,4 +1,4 @@
-import type { PrivilegeCatalog, PrivilegeGrant, UserDef } from '@dbstudio/shared';
+import type { PrivilegeCatalog, PrivilegeGrant, UserDef } from '@treedb/shared';
 import { DriverError } from '../common/errors.js';
 import {
   diffPrivileges,

@@ -1,5 +1,5 @@
 {
-  "name": "@dbstudio/sql-tools",
+  "name": "@treedb/sql-tools",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@dbstudio/shared": "workspace:*",
+    "@treedb/shared": "workspace:*",
     "sql-formatter": "^15.10.1"
   },
   "devDependencies": {

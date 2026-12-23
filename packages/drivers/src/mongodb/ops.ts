@@ -12,7 +12,7 @@ import {
   type MongoDoc,
   type MongoDocs,
   type MongoRef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { DriverError } from '../common/errors.js';
 import type { DriverSession, MongoOps } from '../types.js';
 import { toMongoError, type MongoSession } from './session.js';

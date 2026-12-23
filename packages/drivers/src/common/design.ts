@@ -1,4 +1,4 @@
-import type { DesignAction, DesignResult } from '@dbstudio/shared';
+import type { DesignAction, DesignResult } from '@treedb/shared';
 import { diffTables, isDestructiveDelta } from './table-diff.js';
 import { diffPrivileges } from './privileges.js';
 import type { DatabaseDriver } from '../types.js';

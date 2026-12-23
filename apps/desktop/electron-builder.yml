@@ -6,12 +6,14 @@ directories:
   app: build/app
   output: release
   buildResources: resources
-# The web app and migrations ship next to the asar archive (plain files for the static server).
+# The renderer and migrations ship next to the asar archive (plain files for the static server).
 files:
   - '**/*'
   - '!web/**'
   - '!drizzle/**'
   - '!**/*.map'
+  # Local update-server config of the end-to-end tests; never shipped.
+  - '!dev-app-update.yml'
 extraResources:
   - from: build/app/web
     to: web
@@ -20,7 +22,8 @@ extraResources:
 asarUnpack:
   - node_modules/@electric-sql/pglite/**
   - '**/*.node'
-# Releases are published to GitHub by .github/workflows/release-desktop.yml.
+# Releases are published to GitHub by .github/workflows/release-desktop.yml. This is also the
+# update feed the installed app reads (app-update.yml): electron-updater, GitHub releases only.
 publish:
   provider: github
   owner: sekliheng
@@ -33,36 +36,25 @@ mac:
   extendInfo:
     CFBundleName: TreeDB
     CFBundleDisplayName: TreeDB
+  # The zip is what the updater downloads on macOS; latest-mac.yml lists both architectures.
   target:
     - target: dmg
+      arch: [arm64, x64]
     - target: zip
+      arch: [arm64, x64]
 dmg:
   title: TreeDB ${version}
 win:
   icon: icon.ico
-  target: nsis
+  target:
+    - target: nsis
+      arch: [x64]
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   artifactName: TreeDB-Setup-${version}.${ext}
   shortcutName: TreeDB
   uninstallDisplayName: TreeDB
-linux:
-  icon: icons
-  category: Development
-  synopsis: Database administration and development tool
-  maintainer: TreeDB <noreply@users.noreply.github.com>
-  desktop:
-    entry:
-      Name: TreeDB
-      StartupWMClass: TreeDB
-  target:
-    - AppImage
-    - deb
-appImage:
-  artifactName: TreeDB-${version}.${ext}
-deb:
-  artifactName: treedb_${version}_${arch}.${ext}
-# Native modules (argon2, cpu-features for ssh2) use N-API or are optional: no Electron rebuild.
+# Native modules (cpu-features, sshcrypto for ssh2) are optional: no Electron rebuild.
 npmRebuild: false
 nodeGypRebuild: false

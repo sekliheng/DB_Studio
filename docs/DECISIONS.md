@@ -652,3 +652,78 @@ is outlined with the reason as its tooltip. An empty string stays an empty strin
 past the last row asks before adding rows. The paste is one undo step in the pending changes and is
 saved only with Apply, through the SQL preview. Read-only connections and the Viewer role block it
 like any edit.
+
+### D66: TreeDB is desktop-only
+
+From v2.1.0 the repo builds only the TreeDB desktop app. The web version (DBStudio Web) is archived
+at the tag `web-archive-final`. Details are in `docs/DESKTOP_ONLY_MIGRATION.md`.
+
+- **Code moved, not rewritten:** `apps/web` became `packages/ui` and `apps/server` became
+  `packages/core` (git mv, so history follows). The scopes `@dbstudio/*` became `@treedb/*`.
+- **HTTP + WebSocket over loopback stays.** Moving every route to Electron IPC would rewrite the
+  whole API and its tests for no gain in safety. The server listens only on `127.0.0.1` on a random
+  port, and the session cookie set by the main process remains the guard against other local
+  programs (D35). The cookie is renamed `treedb_session`.
+- **Removed as shared-server only:**
+  - sign-in, registration, invitations and sign-out;
+  - user management, projects and sharing;
+  - the network allow/block policy;
+  - argon2 password hashing;
+  - the PostgreSQL app-DB option and the server-mode env vars;
+  - `apps/worker`, `.env.example`, and the `appdb` and `jobs-redis` containers;
+  - the `VITE_BRAND` switch (TreeDB red is the only theme).
+- **Kept on purpose:**
+  - The `users`, `projects` and `connection_shares` tables and the role column stay, so old app
+    databases still migrate. The server's role and ownership checks stay and pass for the one
+    local admin.
+  - Rate limits on connection tests and AI calls stay.
+  - The localStorage keys keep their `dbs-` prefix, so saved tabs and preferences come back.
+- **Name compatibility:**
+  - Backups now start with `@treedb:backup` and mark objects with `@treedb:object`; restore still
+    reads `@dbstudio:object`.
+  - Connection exports are `treedb-connections`; import still accepts `dbstudio-connections`.
+- **Host check:** with the network policy gone, `HostResolver` only checks that a name resolves
+  and then connects by name. That also fixes `localhost` resolving to `::1` first and failing
+  against IPv4-only servers.
+- **E2E:** all Playwright tests run against the Electron app (`e2e/app.ts`). Tests that only made
+  sense for the browser app (network policy, the SQLite folder allow-list, collaboration) were
+  removed. The accessibility test injects axe-core itself, because `@axe-core/playwright` needs
+  `newPage`, which Electron does not support.
+
+### D67: No services to replace
+
+Step 5 of the migration asked to replace server-only services with local ones. None were needed.
+
+- The desktop app already used embedded **PGlite** (Postgres in WASM) in the user data folder
+  rather than SQLite. Switching to SQLite would mean a second Drizzle dialect and a data migration,
+  for no benefit, so PGlite stays.
+- Jobs and the scheduler already ran in the server process (D43, D53). BullMQ was never imported.
+- The master key was already random and sealed by the OS keychain (`safeStorage`).
+
+Existing desktop data needs no migration beyond the DBStudio → TreeDB folder copy from v2.0.0
+(D64).
+
+### D68: Updates from GitHub Releases
+
+- **electron-updater** with the GitHub provider, fixed to `sekliheng/TreeDB`, release type
+  `release`. The repo is public, so no token is needed, and none is shipped. No setting can change
+  the feed. Downloads are checked against the SHA-512 values in `latest*.yml`.
+- **Timing:** the app checks 10 s after start and every 6 h. Offline errors are silent unless the
+  user asked for the check. Auto-download is off by default (Settings › Updates), and install on
+  quit is on.
+- **Rules:** never downgrade (`allowDowngrade = false`, plus our own semver comparison). Drafts are
+  never visible to the provider. Pre-releases are offered only with "Include beta versions".
+  Automatic checks stay quiet about a skipped version; a manual check still shows it, marked as skipped. Settings live
+  in `userData/updates.json`.
+- **macOS:** Squirrel.Mac installs only an update signed like the running app. TreeDB checks
+  `codesign` for a "Developer ID Application" authority. Without one it only notifies, and
+  "Download" opens the release page. Windows NSIS builds install unsigned. Linux is no longer
+  built.
+- **Before restarting:** the UI lists work a restart would lose or interrupt (running queries, open
+  transactions, pending grid edits, unsaved designers, running jobs, query tabs never saved as a
+  query) and saves the workspace before `quitAndInstall`.
+- **Testing:** e2e tests serve a fake newer version with electron-updater's generic provider,
+  through `dev-app-update.yml` in the staged app. That file is used only when not packaged and is
+  excluded from installers. The download test zips Electron's own signed bundle, because
+  Squirrel.Mac validates the bundle. Installing in a development build fails by design; the error
+  is shown with Retry and "Open download page".

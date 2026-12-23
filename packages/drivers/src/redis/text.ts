@@ -1,4 +1,4 @@
-import type { RedisText } from '@dbstudio/shared';
+import type { RedisText } from '@treedb/shared';
 import { DriverError } from '../common/errors.js';
 
 export type Arg = string | Buffer;

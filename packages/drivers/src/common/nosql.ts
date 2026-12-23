@@ -1,4 +1,4 @@
-import type { DriverCapabilities, Engine } from '@dbstudio/shared';
+import type { DriverCapabilities, Engine } from '@treedb/shared';
 import type { DatabaseDriver, DriverSession } from '../types.js';
 import { NotSupportedError } from './errors.js';
 

@@ -1,14 +1,13 @@
 node_modules/
 dist/
-dist-desktop/
 .turbo/
 coverage/
 *.log
 .env
 .env.*
-!.env.example
 /data/
 apps/*/data/
+packages/*/data/
 playwright-report/
 test-results/
 .DS_Store

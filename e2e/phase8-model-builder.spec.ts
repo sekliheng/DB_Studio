@@ -1,9 +1,8 @@
 import { rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test, type Page } from '@playwright/test';
-import { E2E_SQLITE_DIR } from '../playwright.config';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page, E2E_SQLITE_DIR } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // SQLite keeps this suite free of Docker: a source schema and an empty target for the model.
 const source = join(E2E_SQLITE_DIR, 'e2e-model-src.db');
@@ -51,10 +50,13 @@ test.describe.serial('data modeling and the visual query builder', () => {
     for (const f of [source, target]) rmSync(f, { force: true });
   });
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
-  test('reverse engineers, edits, forward engineers and syncs a model', async ({ page }) => {
+  test('reverse engineers, edits, forward engineers and syncs a model', async ({
+    page,
+    downloads,
+  }) => {
     await addSqlite(page, 'Model Src', source);
     await addSqlite(page, 'Model Dst', target);
     await page.reload();
@@ -80,10 +82,10 @@ test.describe.serial('data modeling and the visual query builder', () => {
     await expect(designer.getByLabel('Unsaved changes')).toHaveCount(0);
 
     // Diagram export downloads an image.
-    const download = page.waitForEvent('download');
+    const download = downloads.next();
     await designer.getByRole('button', { name: 'Export' }).click();
     await page.getByRole('menuitem', { name: 'PNG image' }).click();
-    expect((await download).suggestedFilename()).toBe('Shop model.png');
+    expect(basename(await download)).toMatch(/-Shop model\.png$/);
 
     // Forward engineering shows the CREATE script, then hands over to model sync.
     await designer.getByRole('button', { name: 'Forward Engineer…' }).click();

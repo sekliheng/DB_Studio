@@ -1,4 +1,4 @@
-import type { Engine } from '@dbstudio/shared';
+import type { Engine } from '@treedb/shared';
 import type { DatabaseDriver } from './types.js';
 
 const drivers = new Map<Engine, DatabaseDriver>();

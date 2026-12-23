@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { MongoChange } from '@dbstudio/shared';
+import type { MongoChange } from '@treedb/shared';
 import { createMongoDriver } from '../mongodb/index.js';
 import type { DriverSession } from '../types.js';
 import { TEST_DBS } from './env.js';

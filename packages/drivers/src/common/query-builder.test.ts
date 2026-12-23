@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyBuilderQuery, type BuilderQuery } from '@dbstudio/shared';
+import { emptyBuilderQuery, type BuilderQuery } from '@treedb/shared';
 import { mysqlDataSql } from '../mysql/dml.js';
 import { pgDataSql } from '../postgres/dml.js';
 import { mssqlDataSql } from '../mssql/dml.js';

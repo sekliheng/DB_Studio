@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- TreeDB is now desktop-only; the web version was removed (archived at tag `web-archive-final`).
+- Added automatic update checking from GitHub Releases (Help › Check for Updates…).
+- No separate server, PostgreSQL or Redis is needed; data is stored locally.
+- Linux builds were dropped; installers are built for macOS and Windows.
+
 ## v2.0.0
 
 TreeDB desktop app, 2026-12-23.

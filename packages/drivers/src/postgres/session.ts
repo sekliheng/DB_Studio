@@ -30,7 +30,7 @@ export function pgClientConfig(config: ConnectionConfig): pg.ClientConfig {
     connectionTimeoutMillis: config.connectTimeoutMs ?? 10_000,
     keepAlive: true,
     keepAliveInitialDelayMillis: config.keepAliveIntervalMs ?? 30_000,
-    application_name: 'DBStudio Web',
+    application_name: 'TreeDB',
     client_encoding: config.encoding || undefined,
     types: pgTypes,
   };

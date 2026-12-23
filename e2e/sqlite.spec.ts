@@ -1,9 +1,8 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test, type Page } from '@playwright/test';
-import { E2E_SQLITE_DIR } from '../playwright.config';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { expect, test, type Page, E2E_SQLITE_DIR } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 // SQLite needs no Docker: the test writes its own database file in the folder the server allows.
 const file = join(E2E_SQLITE_DIR, 'e2e-shop.db');
@@ -28,7 +27,7 @@ test.describe.serial('SQLite connections', () => {
   test.afterAll(() => rmSync(file, { force: true }));
 
   test.beforeEach(async ({ page }) => {
-    await signInAdmin(page);
+    await openApp(page);
   });
 
   test('connect to a SQLite file, browse it and open table data', async ({ page }) => {
@@ -83,14 +82,6 @@ test.describe.serial('SQLite connections', () => {
     db.close();
     expect(row.sql).toMatch(/"name" VARCHAR\(50\) NOT NULL/);
     expect(count.n).toBe(2);
-  });
-
-  test('files outside the allowed folder are refused', async ({ page }) => {
-    const dialog = await openNewSqliteDialog(page);
-    await dialog.getByLabel('File path').fill('/etc/passwd');
-    await dialog.getByRole('button', { name: 'Test connection' }).click();
-    await expect(dialog.getByRole('alert')).toContainText(/must be inside/);
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
   });
 
   test('a new database file is created when asked', async ({ page }) => {

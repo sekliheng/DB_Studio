@@ -53,7 +53,7 @@ export async function openMongoSession(config: ConnectionConfig): Promise<MongoS
     connectTimeoutMS: timeout,
     serverSelectionTimeoutMS: timeout,
     maxPoolSize: 5,
-    appName: 'DBStudio',
+    appName: 'TreeDB',
     ...(config.user
       ? {
           auth: { username: config.user, password: config.password ?? '' },

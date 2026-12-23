@@ -74,3 +74,19 @@ describe('parseConnectionUri', () => {
     expect(() => parseConnectionUri('ftp://x')).toThrow(/Unsupported scheme "ftp"/);
   });
 });
+
+describe('connectionsExportFileSchema', () => {
+  it('accepts TreeDB exports and files exported before the rename', async () => {
+    const { connectionsExportFileSchema } = await import('./connections.js');
+    const file = {
+      version: 1,
+      kdf: { name: 'scrypt', salt: 's', N: 16384, r: 8, p: 1 },
+      iv: 'i',
+      tag: 't',
+      data: 'd',
+    };
+    for (const format of ['treedb-connections', 'dbstudio-connections'])
+      expect(connectionsExportFileSchema.safeParse({ ...file, format }).success).toBe(true);
+    expect(connectionsExportFileSchema.safeParse({ ...file, format: 'other' }).success).toBe(false);
+  });
+});

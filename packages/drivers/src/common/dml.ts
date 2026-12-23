@@ -6,7 +6,7 @@ import type {
   SortSpec,
   TableTarget,
   WriteValue,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import { DriverError } from './errors.js';
 
 /**

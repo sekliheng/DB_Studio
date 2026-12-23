@@ -1,0 +1,36 @@
+import {
+  ArrowDownAZ,
+  Boxes,
+  CalendarClock,
+  Eye,
+  KeyRound,
+  Link,
+  ListOrdered,
+  Package,
+  ShieldCheck,
+  SquareFunction,
+  Table2,
+  UserRound,
+  Workflow,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+import type { ObjectType } from '@treedb/shared';
+
+export const OBJECT_ICONS: Record<ObjectType, LucideIcon> = {
+  table: Table2,
+  view: Eye,
+  materializedView: Boxes,
+  function: SquareFunction,
+  procedure: Workflow,
+  trigger: Zap,
+  event: CalendarClock,
+  sequence: ListOrdered,
+  index: ArrowDownAZ,
+  package: Package,
+  synonym: Link,
+  user: UserRound,
+  role: ShieldCheck,
+  collection: Boxes,
+  key: KeyRound,
+};

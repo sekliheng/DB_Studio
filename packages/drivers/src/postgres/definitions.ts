@@ -7,7 +7,7 @@ import type {
   RoutineDef,
   RoutineParam,
   UserDef,
-} from '@dbstudio/shared';
+} from '@treedb/shared';
 import type { PgSession } from './session.js';
 
 type Row = Record<string, unknown>;

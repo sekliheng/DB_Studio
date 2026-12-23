@@ -1,6 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { expand, signInAdmin, treeNode } from './helpers';
+import { createRequire } from 'node:module';
+import type { AxeResults } from 'axe-core';
+import { expect, test, type Page } from './app';
+import { expand, openApp, treeNode } from './helpers';
 
 const PG = {
   name: 'A11y PG',
@@ -18,10 +19,16 @@ async function scan(page: Page, where: string) {
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))),
   );
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .exclude('.monaco-editor')
-    .analyze();
+  // axe-core runs in the window itself (the Playwright wrapper needs a second page, which
+  // Electron does not offer).
+  if (!(await page.evaluate(() => 'axe' in window)))
+    await page.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core') });
+  const { violations } = await page.evaluate(() =>
+    (window as unknown as { axe: { run: (...a: unknown[]) => Promise<AxeResults> } }).axe.run(
+      { exclude: [['.monaco-editor']] },
+      { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } },
+    ),
+  );
   const found = violations.flatMap((v) =>
     v.nodes.map(
       (n) => `${v.id}: ${n.target.join(' ')} — ${n.any[0]?.message ?? n.all[0]?.message ?? v.help}`,
@@ -33,7 +40,7 @@ async function scan(page: Page, where: string) {
 for (const theme of ['light', 'dark'] as const)
   test(`main screens have no accessibility violations (${theme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-    await signInAdmin(page);
+    await openApp(page);
     await page.request.post('/api/connections', { data: { ...PG, name: `${PG.name} ${theme}` } });
     await page.reload();
     await expect(page.getByRole('toolbar', { name: 'Main toolbar' })).toBeVisible();
@@ -64,7 +71,7 @@ for (const theme of ['light', 'dark'] as const)
     await scan(page, 'connection dialog');
     await page.keyboard.press('Escape');
 
-    for (const item of ['Settings', 'Manage users', 'Projects', 'Audit log']) {
+    for (const item of ['Settings', 'Audit log']) {
       await page.getByRole('button', { name: 'Account menu' }).click();
       await page.getByRole('menuitem', { name: item }).click();
       await expect(page.getByRole('menu')).toHaveCount(0);

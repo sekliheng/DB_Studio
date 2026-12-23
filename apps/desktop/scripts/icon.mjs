@@ -3,8 +3,7 @@
 //   resources/icon-macos-1024.png  macOS source: the mark at 824 px on a 1024 canvas (Apple grid)
 //   resources/icon.icns            macOS (iconutil, so this step runs on macOS only)
 //   resources/icon.ico             Windows, 16–256 px PNG entries
-//   resources/icon.png             512 px, Linux and fallback
-//   resources/icons/NxN.png        Linux icon set (AppImage, .deb)
+//   resources/icon.png             512 px (About box, splash screen)
 //   resources/tray-16.png, -32     reserved for a tray icon (the app has none yet)
 // Run with `pnpm --filter @treedb/desktop icon` after changing the mark; the outputs are committed.
 import { execFileSync } from 'node:child_process';
@@ -32,9 +31,6 @@ async function render(size, inner = size) {
 
 writeFileSync(join(dir, 'icon-macos-1024.png'), await render(1024, 824));
 writeFileSync(join(dir, 'icon.png'), await render(512));
-mkdirSync(join(dir, 'icons'), { recursive: true });
-for (const s of [16, 32, 48, 64, 128, 256, 512])
-  writeFileSync(join(dir, `icons/${s}x${s}.png`), await render(s));
 writeFileSync(join(dir, 'tray-16.png'), await render(16));
 writeFileSync(join(dir, 'tray-32.png'), await render(32));
 

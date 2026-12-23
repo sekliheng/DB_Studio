@@ -1,4 +1,4 @@
-import { classifyStatement, isWrite } from '@dbstudio/sql-tools';
+import { classifyStatement, isWrite } from '@treedb/sql-tools';
 import { planId } from '../common/plan.js';
 import type { ExplainResult, PlanNode } from '../types.js';
 import type { MssqlSession } from './session.js';

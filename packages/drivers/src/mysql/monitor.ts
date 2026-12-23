@@ -1,4 +1,4 @@
-import type { ServerStatus, ServerVariable } from '@dbstudio/shared';
+import type { ServerStatus, ServerVariable } from '@treedb/shared';
 import { checkId, checkVariableName, clip, num, text } from '../common/monitor.js';
 import { quoteLiteral } from '../common/sql.js';
 import type { DriverSession, ServerMonitor } from '../types.js';

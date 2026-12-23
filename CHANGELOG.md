@@ -6,6 +6,9 @@ TreeDB desktop app, 2026-12-23.
 
 > **Users on v2.0.0 must download and install v2.1.0 once by hand. After that, updates are automatic.** (v2.0.0 has no update checker.)
 
+This release has macOS installers only (Apple silicon and Intel). The Windows installer will come
+in a later release.
+
 - **Changed:** TreeDB is now a desktop-only app for macOS and Windows. The web version was removed
   (archived at tag `web-archive-final`) and Linux builds were dropped.
 - **Added:** automatic update checking from GitHub Releases (Help › Check for Updates…; on macOS

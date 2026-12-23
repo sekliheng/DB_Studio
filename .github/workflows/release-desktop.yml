@@ -28,7 +28,8 @@ jobs:
         include:
           # One macOS job builds Apple silicon and Intel, so latest-mac.yml lists both.
           - { name: macOS, os: macos-latest, args: --mac --arm64 --x64 }
-          - { name: Windows, os: windows-latest, args: --win --x64 }
+          # Windows is left out of v2.1.0 (macOS only); uncomment to build it again.
+          # - { name: Windows, os: windows-latest, args: --win --x64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -99,21 +100,27 @@ jobs:
           WIN_SIGNED: ${{ secrets.WIN_CSC_LINK != '' }}
         run: |
           ls -la dist
-          test -f dist/latest-mac.yml && test -f dist/latest.yml
+          shopt -s nullglob
+          test -f dist/latest-mac.yml
+          # Windows is optional: when it is built, its installer and latest.yml must both be there.
+          win=false
+          exe=(dist/*.exe)
+          if (( ${#exe[@]} )); then test -f dist/latest.yml; win=true; fi
           (cd dist && sha256sum *.dmg *.zip *.exe > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" "mac-signed=$MAC_SIGNED" "win-signed=$WIN_SIGNED" > notes.md
+          node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" "mac-signed=$MAC_SIGNED" "win-signed=$WIN_SIGNED" "windows=$win" > notes.md
       - name: Create or update the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="$GITHUB_REF_NAME"
-          files=$(ls dist/*.dmg dist/*.zip dist/*.exe dist/*.blockmap dist/latest*.yml dist/SHA256SUMS.txt)
+          shopt -s nullglob
+          files=(dist/*.dmg dist/*.zip dist/*.exe dist/*.blockmap dist/latest*.yml dist/SHA256SUMS.txt)
           # vX.Y.Z-beta.N is a pre-release: offered only to users with "Include beta versions" on.
           if [[ "$tag" == *-* ]]; then kind=(--prerelease --latest=false); else kind=(--latest); fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release edit "$tag" --title "TreeDB $tag" --notes-file notes.md
-            gh release upload "$tag" $files --clobber
+            gh release upload "$tag" "${files[@]}" --clobber
           else
-            gh release create "$tag" $files --title "TreeDB $tag" --notes-file notes.md --verify-tag "${kind[@]}"
+            gh release create "$tag" "${files[@]}" --title "TreeDB $tag" --notes-file notes.md --verify-tag "${kind[@]}"
           fi
           gh release edit "$tag" --draft=false "${kind[@]}"

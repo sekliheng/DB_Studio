@@ -48,6 +48,9 @@ function yml(version: string, zip: Buffer): string {
   ].join('\n');
 }
 
+// A packaged app ignores dev-app-update.yml and reads only its built-in GitHub feed (D68).
+test.skip(!!process.env.TREEDB_EXECUTABLE, 'needs the staged development app');
+
 test.beforeAll(async () => {
   server = createServer((req, res) => {
     if (req.url?.startsWith('/latest')) {

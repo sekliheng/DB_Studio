@@ -92,19 +92,36 @@ pass for the one local admin.
 
 ## 5. Desktop feature checklist
 
-Checked in the packaged app (or the desktop e2e suite) after the change, with no server, Redis or
-PostgreSQL app DB running:
+Checked on macOS (arm64) on 2026-12-23, with no server, Redis or PostgreSQL app DB running. The
+Playwright suite (`e2e/`, 19 files) ran against the staged app and against the packaged
+`TreeDB.app` (`TREEDB_EXECUTABLE`; there the updater spec skips, because a packaged app reads only its
+GitHub feed). The test databases ran in Docker; SQL Server and Oracle ran
+one at a time.
 
-- [ ] Starts with only the desktop app installed; old data migrated (DBStudio → TreeDB)
-- [ ] Saved connections open; connects to MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite,
-      MongoDB, Redis
-- [ ] Navigator, SQL editor (run, cancel, explain)
-- [ ] Result grid editing and paste; table data viewer
-- [ ] Table designer
-- [ ] Import / export, data transfer
-- [ ] Structure / data sync, backup / restore
-- [ ] ER modeling, query builder, charts
-- [ ] Scheduled jobs (automation), server monitor
-- [ ] Light / dark theme, TreeDB logo and red theme everywhere
-- [ ] Check for updates (no update, update found, offline)
-- [ ] Installer for macOS builds, installs and starts
+- [x] Starts with only the desktop app installed; old data migrated (DBStudio → TreeDB):
+      `migration.spec.ts`, `desktop.spec.ts`
+- [x] Saved connections open; connects to MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite,
+      MongoDB, Redis: `phase1-connections`, `mssql`, `oracle`, `sqlite`, `phase10-nosql`
+- [x] Navigator, SQL editor (run, cancel, explain): `phase2-sql-editor`
+- [x] Result grid editing and paste; table data viewer: `phase3-data-editor`, `paste`
+- [x] Table designer: `phase4-designers`
+- [x] Import / export, data transfer: `phase6-import-export`
+- [x] Structure / data sync, backup / restore: `phase7-sync-backup`
+- [x] ER modeling, query builder, charts: `phase8-model-builder`, `phase9-automation-charts`
+- [x] Scheduled jobs (automation), server monitor: `phase9-automation-charts`
+- [x] Light / dark theme, TreeDB logo and red theme everywhere: `phase10-ux`,
+      `phase10-accessibility`, screenshots from v2.0.0 in `docs/screenshots/rebrand-desktop/`
+- [x] Check for updates (no update, update found, offline, download): `updates.spec.ts` (dev
+      build), plus no update, update found and offline in the packaged app with a local feed.
+      Installing on macOS needs a Developer ID signature (D68).
+- [x] Installer for macOS builds (`.dmg` and `.zip`, arm64 and x64) and the packaged app starts
+- [ ] Windows installer: built by the release workflow on `windows-latest`; not run on Windows
+
+## 6. Result
+
+|                            | Before (`web-archive-final`)                                         | After                                                    |
+| -------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| Apps and packages          | `apps/web`, `apps/server`, `apps/worker`, `apps/desktop`, 3 packages | `apps/desktop`, 5 packages                               |
+| Services needed at runtime | none for the desktop app (PostgreSQL + Redis for the web server)     | none                                                     |
+| Platforms                  | web, macOS, Windows, Linux                                           | macOS, Windows                                           |
+| Tracked files              | 684 files, 8.7 MB                                                    | 661 files, 8.5 MB (the updater and its tests were added) |

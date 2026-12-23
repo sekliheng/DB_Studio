@@ -51,6 +51,9 @@ const serverResult = await build({
   logLevel: 'warning',
 });
 // The shell's own npm dependencies (the updater) stay external and are installed with the rest.
+// They are devDependencies of apps/desktop on purpose: electron-builder lists the production
+// dependencies of the pnpm workspace package, and would then pack only these two instead of the
+// staged node_modules.
 const shellDeps = ['electron-updater', 'electron-log'];
 for (const name of ['main', 'preload'])
   await build({

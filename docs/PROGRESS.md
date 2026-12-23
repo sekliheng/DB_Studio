@@ -272,16 +272,28 @@ Legend: [x] done · [ ] to do · [~] partial
 - [x] Tests: desktop migration unit tests, paste parser/conversion unit tests, desktop e2e for paste
       and data migration, browser e2e for paste in the table data viewer
 
+## Desktop-only and updates (v2.1.0) ✅
+
+- [x] Web version removed and archived at tag `web-archive-final`; `apps/web` → `packages/ui`,
+      `apps/server` → `packages/core`; shared-server features (accounts, sharing, network policy,
+      server mode) and `apps/worker` deleted; TreeDB red is the only theme (D66)
+- [x] No service replacement needed: PGlite app DB, in-process jobs and keychain master key were
+      already local (D67)
+- [x] Automatic updates from GitHub Releases with electron-updater: checks at start and every 6 h,
+      Help › Check for Updates…, release notes, download progress, skip/later, restart with an
+      unsaved-work warning, Settings › Updates, "What's new" after an update; macOS notifies only
+      while unsigned (D68)
+- [x] Release workflow builds macOS (arm64, x64) and Windows (x64) only; Linux dropped
+- [x] Tests: updater rules unit tests; all Playwright tests run against the Electron app, including
+      no update, update found, offline and download
+
 ## Known issues / notes
 
-- The main web bundle is mostly React, zod and the component libraries. Monaco, React Flow and ECharts
-  load when first needed. The server does not compress static files; put a reverse proxy in front for
-  that.
+- The UI bundle is mostly React, zod and the component libraries. Monaco, React Flow and ECharts
+  load when first needed.
 - Monaco 0.58 uses the browser EditContext API: e2e tests type by clicking `.view-lines`, then
   `keyboard.insertText`. Shortcuts are
   handled by one capture-phase listener (D62), not by Monaco's keybindings.
-- Vite logs `ws proxy socket error: ECONNRESET` when a browser tab closes abruptly (seen in Playwright
-  runs). Harmless dev-proxy noise.
 - SQL Server runs under Rosetta on Apple Silicon (no arm64 image); first start takes about 1 minute.
 - Running every database at once needs about 8 GB of Docker memory. With the default 4 GB, run the
   core set, or stop it before starting the `heavy` profile.
@@ -290,7 +302,6 @@ Legend: [x] done · [ ] to do · [~] partial
 - Phase 1 leaves for later: streaming and explain in the drivers (Phase 2), `buildAlterTable` (Phase 4),
   zod response schemas for the metadata routes (they validate params and query only).
 - SSH tunnels are opened per pooled session rather than shared per connection; fine at current scale.
-- Viewers can browse connections shared with them, but cannot create connections.
 - Only connections are drag-and-drop reorderable; groups keep alphabetical order.
 - Data viewer: find & replace works on the loaded page only; deep pages of huge tables use OFFSET
   (fine to tens of millions of rows, slower beyond). Keyset paging is not implemented.
@@ -299,8 +310,9 @@ Legend: [x] done · [ ] to do · [~] partial
   (the default). Both are recorded in D25.
 - The PostgreSQL driver does not yet apply `timeoutMs` (row count uses it on MySQL only).
 - Desktop installers are unsigned: macOS Gatekeeper and Windows SmartScreen warn on first open
-  (macOS: right-click › Open). Signing/notarization and auto-update need certificates (D37).
-  Installers must be built on each target OS (native argon2 binaries are installed per platform).
+  (macOS: right-click › Open). Until the macOS build is signed with a Developer ID and notarized,
+  updates on macOS only notify and open the download page (D68). Installers are built on each
+  target OS.
 - SQLite: Stop takes effect between row batches, so one long step (a big sort before the first row)
   runs to completion. Node 22 prints a one-time `ExperimentalWarning` for `node:sqlite` (D38).
   SQLite has no users, routines, events or sequences; those buttons are hidden for it.
@@ -309,13 +321,12 @@ Legend: [x] done · [ ] to do · [~] partial
   tables are ignored with a warning. Partitioning is shown read-only.
 - The privilege matrix keeps one grant-option flag per target row; PostgreSQL grants with mixed
   options on the same object are shown with the option set (D33).
-- The scheduler runs in the server process: automations start only while the server (or the desktop
-  app) is running. A run missed while it was down starts once at the next check.
+- The scheduler runs in the app: automations start only while TreeDB is running. A run missed while it was down starts once at the next check.
 - SQL Server DENY permissions are not shown or edited. Dropping a login leaves its database users
   behind; remove its database access in the designer first.
 - Oracle user management reads the DBA_ views, so the account needs `SELECT_CATALOG_ROLE`. Existing
   Oracle and SQL Server test containers need the new grants at the top of their seed scripts.
-- Preferences and shortcuts are stored per browser, not on the server.
+- Preferences and shortcuts are stored in the window's local storage, not in the app DB.
 - The AI assistant was tested against stand-in servers only, not with a real provider account.
 - MySQL user management needs `CREATE USER` and grant option on the target databases; the Docker
   seed now grants these to `dbstudio` (re-create the containers, or apply them by hand, see D34).

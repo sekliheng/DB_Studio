@@ -51,14 +51,7 @@ export default tseslint.config(
     languageOptions: { globals: { db: 'readonly', NumberDecimal: 'readonly', print: 'readonly' } },
   },
   {
-    files: [
-      'scripts/**',
-      'apps/*/scripts/**',
-      'docker/**',
-      '**/*.config.{js,ts}',
-      'e2e/**',
-      'e2e-desktop/**',
-    ],
+    files: ['scripts/**', 'apps/*/scripts/**', 'docker/**', '**/*.config.{js,ts}', 'e2e/**'],
     rules: { 'no-console': 'off' },
   },
 );

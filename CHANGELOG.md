@@ -1,11 +1,22 @@
 # Changelog
 
-## Unreleased
+## v2.1.0
 
-- TreeDB is now desktop-only; the web version was removed (archived at tag `web-archive-final`).
-- Added automatic update checking from GitHub Releases (Help › Check for Updates…).
-- No separate server, PostgreSQL or Redis is needed; data is stored locally.
-- Linux builds were dropped; installers are built for macOS and Windows.
+TreeDB desktop app, 2026-12-23.
+
+> **Users on v2.0.0 must download and install v2.1.0 once by hand. After that, updates are automatic.** (v2.0.0 has no update checker.)
+
+- **Changed:** TreeDB is now a desktop-only app for macOS and Windows. The web version was removed
+  (archived at tag `web-archive-final`) and Linux builds were dropped.
+- **Added:** automatic update checking from GitHub Releases (Help › Check for Updates…; on macOS
+  TreeDB › Check for Updates…). TreeDB checks shortly after it starts and every 6 hours, shows the
+  release notes, and offers Download & Install, Later or Skip This Version. It warns about unsaved
+  work before restarting, and shows "What's new" after an update. Settings › Updates has automatic
+  checks, automatic downloads and beta versions. On macOS, unsigned builds tell you about a new
+  version and open its download page instead of installing it.
+- **Changed:** no separate server, PostgreSQL or Redis is needed; data is stored locally, and data
+  from earlier versions (including DBStudio) is migrated automatically.
+- **Fixed:** connecting to `localhost` when the database server listens on IPv4 only.
 
 ## v2.0.0
 

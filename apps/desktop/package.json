@@ -1,6 +1,6 @@
 {
   "name": "@treedb/desktop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "TreeDB desktop app: Electron shell around the local server (packages/core) and the renderer (packages/ui)",

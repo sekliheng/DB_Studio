@@ -3,7 +3,7 @@
 ## Overview
 
 ```
- Browser (apps/web)                       Server (apps/server)                    Databases
+ Browser (packages/ui)                       Server (packages/core)                    Databases
  ┌──────────────────────┐   REST /api     ┌──────────────────────────────┐
  │ React + TanStack     │ ──────────────▶ │ Fastify routes (zod)         │
  │ Query (server state) │                 │  auth · connections · meta   │
@@ -33,9 +33,9 @@
 | `@dbstudio/shared`    | zod                        | API contract: request/response schemas, roles, engines, error shape. Used by web and server. |
 | `@dbstudio/drivers`   | shared                     | `DatabaseDriver` interface, registry, and one adapter per engine (from Phase 1).             |
 | `@dbstudio/sql-tools` | shared                     | Splitter, formatter, autocomplete, schema diff, model ↔ table conversion, SELECT parser.     |
-| `@dbstudio/server`    | shared, drivers, sql-tools | HTTP + WS API, auth, session pool, app DB.                                                   |
+| `@treedb/core`        | shared, drivers, sql-tools | HTTP + WS API, auth, session pool, app DB.                                                   |
 | `@dbstudio/worker`    | shared, drivers, sql-tools | Reserved for heavy jobs. All jobs and the scheduler run in the server (D43, D53).            |
-| `@dbstudio/web`       | shared                     | The UI. It never imports drivers; it only knows `capabilities` sent by the server.           |
+| `@treedb/ui`          | shared                     | The UI. It never imports drivers; it only knows `capabilities` sent by the server.           |
 
 ## The driver interface
 
@@ -138,9 +138,9 @@ Every mutation follows **build → preview → confirm → execute**:
 
 ## Automation, monitor and charts (Phase 9)
 
-- `apps/server/src/automation/`: `scheduler.ts` claims due automations, `executor.ts` runs the steps
+- `packages/core/src/automation/`: `scheduler.ts` claims due automations, `executor.ts` runs the steps
   as a job, `notify.ts` sends email (`services/smtp.ts`) and webhooks.
-- `apps/server/src/generate/`: generator suggestions, value generation and the insert job.
+- `packages/core/src/generate/`: generator suggestions, value generation and the insert job.
 - `routes/monitor.ts` calls `driver.monitor`; `routes/charts.ts` runs chart queries in their own
   sessions and stores charts and dashboards.
 - Web features: `automation/`, `generate/`, `monitor/`, `charts/`. All charts draw through
@@ -154,7 +154,7 @@ Every mutation follows **build → preview → confirm → execute**:
   a user's access to a connection. A shared connection at view level gets a read-only session, so the
   pool key includes the access mode (D59).
 - `recordHistory` in `services/changes.ts` writes both the history and the audit log (D60).
-- `apps/server/src/ai/`: `settings.ts` (provider and encrypted key), `prompt.ts` (rules and schema
+- `packages/core/src/ai/`: `settings.ts` (provider and encrypted key), `prompt.ts` (rules and schema
   text), `providers.ts` (one streaming function per provider). `POST /api/ai/ask` answers with
   newline-delimited JSON events. The web side is `features/ai/` (D61).
 
@@ -181,7 +181,7 @@ and the preferences (D62).
 
 ## App metadata DB
 
-Drizzle schema in `apps/server/src/db/schema.ts`; migrations in `apps/server/drizzle/`, applied at
+Drizzle schema in `packages/core/src/db/schema.ts`; migrations in `packages/core/drizzle/`, applied at
 startup. `APP_DB_URL`:
 
 - `postgres://…`: production and multi-user deployments.

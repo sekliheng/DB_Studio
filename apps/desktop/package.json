@@ -14,7 +14,7 @@
     "icon": "node scripts/icon.mjs"
   },
   "devDependencies": {
-    "@dbstudio/server": "workspace:*",
+    "@treedb/core": "workspace:*",
     "electron": "^45.8.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2"

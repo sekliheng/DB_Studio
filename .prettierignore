@@ -4,7 +4,7 @@ pnpm-lock.yaml
 coverage
 playwright-report
 test-results
-apps/server/drizzle
+packages/core/drizzle
 docker/**/*.sql
 .vscode
 apps/desktop/build

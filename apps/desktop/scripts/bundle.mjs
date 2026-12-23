@@ -16,13 +16,13 @@ const out = join(desktop, 'build/app');
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
 // 1. Build the workspace packages the server and web app import, then the web app with the
-//    TreeDB brand into apps/web/dist-desktop (the web deployment keeps apps/web/dist unbranded).
+//    TreeDB brand into packages/ui/dist-desktop (the web deployment keeps packages/ui/dist unbranded).
 if (!process.env.SKIP_WORKSPACE_BUILD) {
   run(
-    'pnpm turbo run build --filter=@dbstudio/web^... --filter=@dbstudio/drivers --output-logs=errors-only',
+    'pnpm turbo run build --filter=@treedb/ui^... --filter=@dbstudio/drivers --output-logs=errors-only',
   );
   execSync('pnpm exec vite build --outDir dist-desktop --emptyOutDir --logLevel warn', {
-    cwd: join(root, 'apps/web'),
+    cwd: join(root, 'packages/ui'),
     stdio: 'inherit',
     env: { ...process.env, VITE_BRAND: 'treedb' },
   });
@@ -42,7 +42,7 @@ const externalNpm = {
   },
 };
 const serverResult = await build({
-  entryPoints: [join(root, 'apps/server/src/desktop-main.ts')],
+  entryPoints: [join(root, 'packages/core/src/desktop-main.ts')],
   outfile: join(out, 'server/desktop-main.mjs'),
   bundle: true,
   platform: 'node',
@@ -70,8 +70,8 @@ for (const name of ['main', 'preload'])
 
 // 3. Static assets: the built web app and the app-DB migrations.
 for (const [from, to] of [
-  ['apps/web/dist-desktop', 'web'],
-  ['apps/server/drizzle', 'drizzle'],
+  ['packages/ui/dist-desktop', 'web'],
+  ['packages/core/drizzle', 'drizzle'],
 ]) {
   rmSync(join(out, to), { recursive: true, force: true });
   cpSync(join(root, from), join(out, to), { recursive: true });
@@ -89,7 +89,7 @@ const imported = new Set();
 for (const output of Object.values(serverResult.metafile.outputs))
   for (const imp of output.imports)
     if (imp.external && !imp.path.startsWith('node:')) imported.add(pkgName(imp.path));
-const owners = ['apps/server', 'packages/drivers', 'packages/sql-tools', 'packages/shared'];
+const owners = ['packages/core', 'packages/drivers', 'packages/sql-tools', 'packages/shared'];
 const dependencies = {};
 for (const name of [...imported].sort()) {
   let version;

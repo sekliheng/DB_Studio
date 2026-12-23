@@ -1,7 +1,7 @@
 /**
  * Product brands. The web deployment keeps the `default` brand; the desktop app is built with
  * `VITE_BRAND=treedb` (see apps/desktop/scripts/bundle.mjs). Names here are proper nouns, not
- * translated text. Colors are the brand palette; the CSS theme in apps/web/src/index.css uses the
+ * translated text. Colors are the brand palette; the CSS theme in packages/ui/src/index.css uses the
  * same values under `.brand-treedb`.
  */
 export type BrandId = 'default' | 'treedb';
@@ -16,7 +16,7 @@ export interface Brand {
   desktopName: string;
   /** Prefix for files the app downloads (connection exports…). */
   filePrefix: string;
-  /** Logo files under apps/web/src/assets/brand, or undefined for the built-in mark. */
+  /** Logo files under packages/ui/src/assets/brand, or undefined for the built-in mark. */
   logo?: { mark: string; full: string; fullDark: string };
   /** How production connections are marked: a red band, or an amber striped band. */
   productionMarker: 'red' | 'amberStripes';

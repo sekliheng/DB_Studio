@@ -9,6 +9,7 @@ coverage/
 !.env.example
 /data/
 apps/*/data/
+packages/*/data/
 playwright-report/
 test-results/
 .DS_Store

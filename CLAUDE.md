@@ -31,7 +31,7 @@ pnpm test:desktop                  # launch the staged app with Playwright (e2e-
 ```
 
 The desktop app runs the same server in an Electron utility process on a random 127.0.0.1 port
-(`apps/server/src/desktop-main.ts`), with embedded PGlite in the user data folder, the master key
+(`packages/core/src/desktop-main.ts`), with embedded PGlite in the user data folder, the master key
 sealed by the OS keychain, and one local admin signed in automatically (`APP_MODE=desktop`).
 Installers are built per OS on that OS; they are unsigned until signing certificates are configured.
 The desktop app is branded **TreeDB** (red theme, own logo) while the web stays DBStudio Web: brand
@@ -54,18 +54,18 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 
 ## Layout
 
-| Path                 | What                                                                             |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `apps/web`           | React 19 + Vite + Tailwind v4. Features in `src/features/<name>/`                |
-| `apps/server`        | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/`    |
-| `apps/worker`        | Reserved. All jobs and the scheduler run in the server: `apps/server/src/jobs/`, |
-|                      | `src/sync/`, `src/automation/`, `src/generate/` (D43, D47–D49, D53)              |
-| `apps/desktop`       | TreeDB Electron shell: `src/main.ts`, bundling in `scripts/bundle.mjs`           |
-| `packages/shared`    | zod schemas and types shared by web and server: the API contract                 |
-| `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                              |
-| `packages/sql-tools` | SQL splitting, formatting, autocomplete metadata, diff engine                    |
-| `docker/`            | docker-compose and seed scripts for every test DB                                |
-| `e2e/`               | Playwright tests                                                                 |
+| Path                 | What                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `packages/ui`        | React 19 + Vite + Tailwind v4. Features in `src/features/<name>/`                  |
+| `packages/core`      | Fastify 5 API + WebSocket. Routes in `src/routes/`, plugins in `src/plugins/`      |
+| `apps/worker`        | Reserved. All jobs and the scheduler run in the server: `packages/core/src/jobs/`, |
+|                      | `src/sync/`, `src/automation/`, `src/generate/` (D43, D47–D49, D53)                |
+| `apps/desktop`       | TreeDB Electron shell: `src/main.ts`, bundling in `scripts/bundle.mjs`             |
+| `packages/shared`    | zod schemas and types shared by web and server: the API contract                   |
+| `packages/drivers`   | `DatabaseDriver` interface + one adapter per engine                                |
+| `packages/sql-tools` | SQL splitting, formatting, autocomplete metadata, diff engine                      |
+| `docker/`            | docker-compose and seed scripts for every test DB                                  |
+| `e2e/`               | Playwright tests                                                                   |
 
 ## Rules
 
@@ -78,21 +78,21 @@ E2E tests start their own server (PGlite in-memory app DB, port 4100) and web (p
 4. **Every DB-changing action shows a SQL preview** before it executes. Production connections
    require confirmation. Destructive statements always confirm.
 5. **Stream large results**; never load an unbounded result set into memory.
-6. **UI strings live in `apps/web/src/i18n/locales/en.json`**. No hard-coded user-facing text.
+6. **UI strings live in `packages/ui/src/i18n/locales/en.json`**. No hard-coded user-facing text.
 7. Keep files small. Reuse the shared components (Grid, SqlEditor, Wizard, DiffViewer,
    DiagramCanvas, SqlPreviewDialog) instead of one-off copies.
-8. App DB changes: edit `apps/server/src/db/schema.ts`, then `pnpm --filter @dbstudio/server db:generate`.
+8. App DB changes: edit `packages/core/src/db/schema.ts`, then `pnpm --filter @treedb/core db:generate`.
    Migrations run automatically at server start.
 9. Workspace packages build to `dist/`. Turbo builds dependencies first; run `pnpm build` once after
    a fresh clone before `pnpm typecheck` in a single app.
-10. Keyboard shortcuts go through `useCommands` / `isCommand` in `apps/web/src/lib/shortcuts.ts`, never
+10. Keyboard shortcuts go through `useCommands` / `isCommand` in `packages/ui/src/lib/shortcuts.ts`, never
     a hard-coded key check. Keep `e2e/phase10-accessibility.spec.ts` passing.
 11. Record any non-obvious choice in `docs/DECISIONS.md`; update `docs/PROGRESS.md` at the end of
     each phase and commit.
 
-Uploaded files and exports live in `FILES_DIR` (default `apps/server/data/files`, D44).
+Uploaded files and exports live in `FILES_DIR` (default `packages/core/data/files`, D44).
 
-SQLite needs no container: `pnpm dev` allows files under `apps/server/data/sqlite` (`SQLITE_DIRS`,
+SQLite needs no container: `pnpm dev` allows files under `packages/core/data/sqlite` (`SQLITE_DIRS`,
 D39); the desktop app opens any file. Driver tests create their own temporary databases.
 
 ## Test DB credentials (local only)

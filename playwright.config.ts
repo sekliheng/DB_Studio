@@ -24,7 +24,7 @@ export default defineConfig({
   webServer: [
     {
       // Fresh in-memory app DB on every run, so tests start from "needs setup".
-      command: 'pnpm --filter @dbstudio/server exec tsx src/index.ts',
+      command: 'pnpm --filter @treedb/core exec tsx src/index.ts',
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,
@@ -41,7 +41,7 @@ export default defineConfig({
       },
     },
     {
-      command: `pnpm --filter @dbstudio/web exec vite --port ${WEB_PORT} --strictPort --bypass-lock`,
+      command: `pnpm --filter @treedb/ui exec vite --port ${WEB_PORT} --strictPort --bypass-lock`,
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,

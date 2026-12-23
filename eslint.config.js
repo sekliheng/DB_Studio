@@ -15,7 +15,7 @@ export default tseslint.config(
       '**/data/**',
       'playwright-report/**',
       'test-results/**',
-      'apps/server/drizzle/**',
+      'packages/core/drizzle/**',
       'apps/desktop/build/**',
       'apps/desktop/release/**',
     ],
@@ -34,7 +34,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/**/*.{ts,tsx}'],
+    files: ['packages/ui/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
@@ -43,7 +43,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/src/components/ui/**/*.tsx'],
+    files: ['packages/ui/src/components/ui/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {

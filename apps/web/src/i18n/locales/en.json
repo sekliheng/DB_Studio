@@ -551,6 +551,24 @@
     "deleteWarning_one": "{{count}} row will be deleted.",
     "deleteWarning_other": "{{count}} rows will be deleted.",
     "applyFirst": "Apply or discard your changes first",
+    "pasteAddRowsTitle": "Add rows?",
+    "pasteAddRows": "The pasted block is {{count}} row(s) longer than the result. Add new rows for them?",
+    "pasteAddRowsConfirm": "Add rows",
+    "pasteInvalidSome": "{{count}} pasted value(s) did not fit their column and were left out.",
+    "pasteInvalid": {
+      "number": "Not a number",
+      "integer": "Not a whole number",
+      "boolean": "Not true or false",
+      "date": "Not a date (YYYY-MM-DD)",
+      "time": "Not a time (HH:MM:SS)",
+      "datetime": "Not a date and time (YYYY-MM-DD HH:MM:SS)",
+      "json": "Not valid JSON"
+    },
+    "pasteReadOnly": "This result is read-only, so the paste was not applied.",
+    "pasteReadOnlyHint": "Read-only result: paste is not available",
+    "clipboardFailed": "Could not read the clipboard.",
+    "readOnlyBadge": "Read-only",
+    "readOnlyResult": "This result is read-only: the query is not a plain SELECT from one table (it uses a JOIN, an aggregate, an expression or several tables). Open the table to edit.",
     "readOnly": {
       "noKey": "Read-only: this table has no primary key or NOT NULL unique key to identify rows.",
       "readOnlyConnection": "Read-only: this connection is marked read-only.",
@@ -2008,6 +2026,7 @@
     "dateRaw": "As sent by the database",
     "dateHint": "Only for reading: editing, copying and exporting keep the original value. Nothing is converted between time zones.",
     "nullDisplay": "Show NULL as",
+    "pasteNullAsNull": "Paste 'NULL' as NULL",
     "shortcuts": "Keyboard shortcuts"
   },
   "shortcuts": {

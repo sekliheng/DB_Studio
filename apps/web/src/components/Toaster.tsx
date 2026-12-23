@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { CheckCircle2, Info, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToasts } from '@/lib/toast';
 
@@ -22,6 +22,8 @@ export function Toaster() {
         >
           {t.tone === 'success' ? (
             <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+          ) : t.tone === 'info' ? (
+            <Info className="size-4 shrink-0 text-primary" />
           ) : (
             <XCircle className="size-4 shrink-0 text-destructive" />
           )}

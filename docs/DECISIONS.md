@@ -617,3 +617,38 @@ product names (i18n `{{app}}` / `{{product}}` variables), the `<Logo>` component
   (PBKDF2-SHA1 "saltysalt", AES-128-CBC); on Linux the old keyring secret or the no-keyring default.
   The key is then sealed for TreeDB. If none works, TreeDB starts with a new key and tells the user
   to enter saved passwords again.
+
+### D65: Pasting into result cells: root causes and behavior
+
+Reported: text could not be pasted into a cell of a query result in the desktop app. The likely
+causes were each checked:
+
+1. **Edit menu (Electron):** not a cause. The menu already had `role: 'editMenu'` (undo, redo, cut,
+   copy, paste, select all), so ⌘V reaches the page. A desktop test checks Paste stays bound.
+2. **Key handlers swallowing the paste:** a cause. The cell editor's `<input>` is rendered inside
+   the grid's scroll container, whose `onPaste` handled every paste event that bubbled up. It called
+   `preventDefault()` and wrote the text to the selection as a grid paste, so the text never reached
+   the input, and the editor then committed its old text on blur. `Grid` now leaves pastes whose
+   target is a text field to the browser. No shortcut is bound to Mod+V.
+3. **Clipboard permission:** a cause for the context menu's Paste. It used
+   `navigator.clipboard.readText()`, which the desktop shell's permission handler denied (it refused
+   every permission). The preload bridge now offers `window.treedb.clipboard.readText()`, read in the
+   main process for the trusted page only, and `clipboard-read` / `clipboard-sanitized-write` are
+   allowed for the local server's origin only.
+4. **Grid library:** not applicable. The grid is our own virtualized component (no AG Grid), and
+   block paste was implemented in it.
+5. **Read-only results:** a cause. A query result was shown in a read-only grid with no paste
+   handling and no feedback, and editing needed the "Edit" button first. Now a paste into a plain
+   single-table SELECT result switches it to editing and applies the paste once the table's key is
+   known. Other results (joins, aggregates, expressions) show a "Read-only" badge on the result
+   tab and say why in a toast; their Paste menu item is disabled with the reason as its tooltip.
+
+Behavior, shared by query results and the table data viewer: a block is parsed as TSV (quoted cells
+with tabs and line breaks, `\r\n`); text without tabs or line breaks is one literal cell; one value
+into a selected range fills it. Values are converted to the column type (number, big integer kept
+as text, boolean, date, time, date-time, JSON). A value that does not fit is left out and the cell
+is outlined with the reason as its tooltip. An empty string stays an empty string; the exact text
+`NULL` is SQL NULL while the preference "Paste 'NULL' as NULL" is on (default). A block that goes
+past the last row asks before adding rows. The paste is one undo step in the pending changes and is
+saved only with Apply, through the SQL preview. Read-only connections and the Viewer role block it
+like any edit.

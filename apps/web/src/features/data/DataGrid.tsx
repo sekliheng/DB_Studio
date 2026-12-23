@@ -1,14 +1,18 @@
-import { useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CellValue, WriteValue } from '@dbstudio/shared';
 import { Grid, type CellPos, type GridApi, type GridSelection } from '@/components/grid/Grid';
 import { selectionBounds } from '@/components/grid/selection';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { readClipboardText } from '@/lib/clipboard';
+import { toast } from '@/lib/toast';
+import { useSettings } from '@/stores/settings';
 import { cn } from '@/lib/utils';
 import { CellEditor, type MoveAfter } from './CellEditor';
 import { GridMenu } from './GridMenu';
-import { fromEditText, isDefaultMarker, needsDialog, type EditColumn } from './columns';
-import { parseTsv } from './copy-as';
+import { isDefaultMarker, needsDialog, type EditColumn } from './columns';
+import { parseClipboard, planPaste, type PasteError } from './paste';
 import { cellState, displayRow, insertRow, setCell, toggleDelete, type Pending } from './pending';
 import { useDataEdits, usePending } from './store';
 import type { EditTarget } from './useApply';
@@ -37,6 +41,20 @@ export interface DataGridProps {
   isMatch?(pos: CellPos): boolean;
   /** Open the large value editor or the FK lookup for a cell (owned by the host). */
   onDialog(d: { kind: 'value' | 'lookup'; pos: CellPos }): void;
+  /** Why the grid is read-only, shown when a paste is refused. */
+  readOnlyMessage?: string;
+  /**
+   * Paste text once the grid can tell whether it is editable (`ready`): a query result that
+   * switches to editing because the user pasted into it.
+   */
+  pasteRequest?: { id: number; text: string; selection: GridSelection };
+  ready?: boolean;
+}
+
+export interface PendingPaste {
+  data: string[][];
+  start: CellPos;
+  extra: number;
 }
 
 /** The shared Grid plus inline editing, pending-change highlights, paste and a context menu. */
@@ -137,25 +155,67 @@ export function DataGrid(p: DataGridProps) {
     addRow(copy);
   };
 
-  const paste = (text: string) => {
-    if (!p.editable || !p.selection) return;
-    const data = parseTsv(text);
-    const start = selectionBounds(p.selection);
-    edit((q) => {
-      let out = q;
-      data.forEach((cells, r) => {
-        const row = start.r0 + r;
-        if (row >= baseCount + out.inserted.length) out = insertRow(out);
-        cells.forEach((cell, c) => {
-          const col = p.columns[start.c0 + c];
-          if (!col || col.readOnly || out.deleted.includes(row)) return;
-          const v = cell === '' && col.family !== 'string' ? null : fromEditText(cell, col);
-          out = setCell(out, p.baseRows, p.resultNames, row, col.name, v);
-        });
-      });
-      return out;
+  /* ---------- paste: one cell, or a block from a spreadsheet (one undo step) ---------- */
+  const nullAsNull = useSettings((s) => s.pasteNullAsNull);
+  const [pasteErrors, setPasteErrors] = useState<Map<string, PasteError>>(new Map());
+  const [askRows, setAskRows] = useState<PendingPaste | null>(null);
+
+  const runPaste = ({ data, start }: PendingPaste, addRows: boolean) => {
+    const plan = planPaste({
+      data,
+      start,
+      columns: p.columns,
+      baseRows: p.baseRows,
+      resultNames: p.resultNames,
+      rowCount,
+      deleted: pending?.deleted ?? [],
+      nullAsNull,
+      addRows,
+    });
+    if (plan.applied) edit(plan.apply);
+    setPasteErrors(plan.errors);
+    if (plan.errors.size) toast.error(t('data.pasteInvalidSome', { count: plan.errors.size }));
+    const width = Math.max(...data.map((r) => r.length));
+    const last = addRows
+      ? start.row + data.length - 1
+      : Math.min(rowCount - 1, start.row + data.length - 1);
+    p.onSelectionChange({
+      anchor: start,
+      focus: { row: last, col: Math.min(p.columns.length - 1, start.col + width - 1) },
     });
   };
+
+  const paste = (text: string, sel: GridSelection | null = p.selection) => {
+    if (!sel) return;
+    if (!p.editable) {
+      toast.info(p.readOnlyMessage ?? t('data.pasteReadOnly'));
+      return;
+    }
+    const b = selectionBounds(sel);
+    let data = parseClipboard(text);
+    // One value into a selected range fills the range.
+    if (data.length === 1 && data[0]!.length === 1 && (b.r1 > b.r0 || b.c1 > b.c0))
+      data = Array.from({ length: b.r1 - b.r0 + 1 }, () =>
+        Array.from({ length: b.c1 - b.c0 + 1 }, () => data[0]![0]!),
+      );
+    const start = { row: b.r0, col: b.c0 };
+    const extra = start.row + data.length - rowCount;
+    if (extra > 0) setAskRows({ data, start, extra });
+    else runPaste({ data, start, extra: 0 }, false);
+  };
+
+  // A paste that arrived before the grid knew whether it may edit (query results).
+  const handledPaste = useRef<number | null>(null);
+  const latestPaste = useRef(paste);
+  useEffect(() => {
+    latestPaste.current = paste;
+  });
+  useEffect(() => {
+    const req = p.pasteRequest;
+    if (!req || !p.ready || handledPaste.current === req.id) return;
+    handledPaste.current = req.id;
+    latestPaste.current(req.text, req.selection);
+  }, [p.pasteRequest, p.ready]);
 
   const onKeyDown = (e: React.KeyboardEvent, sel: GridSelection | null): boolean | void => {
     if (p.onKeyDown?.(e)) return true;
@@ -224,6 +284,8 @@ export function DataGrid(p: DataGridProps) {
 
   const cellClassName = (pos: CellPos) => {
     if (p.isMatch?.(pos)) return 'bg-yellow-300/50 dark:bg-yellow-500/30';
+    if (pasteErrors.has(`${pos.row}:${pos.col}`))
+      return 'outline outline-2 -outline-offset-2 outline-destructive bg-destructive/10';
     const state = cellState(pending, baseCount, pos.row, p.columns[pos.col]!.name);
     if (editing?.pos.row === pos.row && editing.pos.col === pos.col) return 'p-0';
     return state === 'edited'
@@ -256,6 +318,12 @@ export function DataGrid(p: DataGridProps) {
               onCellDoubleClick={(pos) => startEdit(pos)}
               renderCell={renderCell}
               cellClassName={cellClassName}
+              cellProps={(pos) => {
+                const err = pasteErrors.get(`${pos.row}:${pos.col}`);
+                return err
+                  ? { title: t(`data.pasteInvalid.${err}`), 'data-paste-error': err }
+                  : undefined;
+              }}
               rowClassName={(r) =>
                 cn(
                   r >= baseCount && 'data-inserted',
@@ -289,9 +357,28 @@ export function DataGrid(p: DataGridProps) {
           onAddRow={() => addRow()}
           onDuplicateRow={duplicateRow}
           onToggleDelete={() => edit((q) => toggleDelete(q, baseCount, selectedRows()))}
-          onPaste={() => void navigator.clipboard.readText().then(paste)}
+          onPaste={() =>
+            void readClipboardText().then(
+              (text) => paste(text),
+              () => toast.error(t('data.clipboardFailed')),
+            )
+          }
+          readOnlyHint={p.readOnlyMessage ?? t('data.pasteReadOnlyHint')}
         />
       </ContextMenu>
+      {askRows && (
+        <ConfirmDialog
+          title={t('data.pasteAddRowsTitle')}
+          confirmLabel={t('data.pasteAddRowsConfirm')}
+          onConfirm={() => {
+            runPaste(askRows, true);
+            setAskRows(null);
+          }}
+          onClose={() => setAskRows(null)}
+        >
+          {t('data.pasteAddRows', { count: askRows.extra })}
+        </ConfirmDialog>
+      )}
     </>
   );
 }

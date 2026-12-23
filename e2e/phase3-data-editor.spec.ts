@@ -267,6 +267,32 @@ test.describe.serial('Phase 3: data viewer / editor', () => {
     await expect(cell(page, 0, 0)).toHaveText('501');
   });
 
+  test('Cmd/Ctrl+V while editing a cell inserts at the cursor; read-only grids say why', async ({
+    page,
+  }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openTable(page, 'e2e_people');
+    await cell(page, 0, 1).dblclick();
+    const input = grid(page).getByRole('textbox');
+    await expect(input).toBeFocused();
+    await input.evaluate((el: HTMLInputElement) =>
+      el.setSelectionRange(el.value.length, el.value.length),
+    );
+    await page.evaluate(() => navigator.clipboard.writeText(' (pasted)'));
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect(input).toHaveValue('Person 01 (pasted)');
+    await input.press('Escape');
+    await expect(cell(page, 0, 1)).toHaveText('Person 01');
+
+    await openTable(page, 'e2e_nopk');
+    await cell(page, 0, 0).click();
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect(page.getByText(/^Read-only: this table has no primary key/).last()).toBeVisible();
+    await cell(page, 0, 0).click({ button: 'right' });
+    await expect(page.getByRole('menuitem', { name: 'Paste' })).toBeDisabled();
+    await page.keyboard.press('Escape');
+  });
+
   test('edits the result of a single-table SELECT in the SQL editor', async ({ page }) => {
     await ensurePgConnection(page);
     await expandPath(page, ['Data PG', 'dbstudio']);

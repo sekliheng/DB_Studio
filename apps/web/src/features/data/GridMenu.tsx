@@ -44,6 +44,8 @@ interface Props {
   onDuplicateRow(): void;
   onToggleDelete(): void;
   onPaste(): void;
+  /** Tooltip of the disabled Paste item in a read-only grid. */
+  readOnlyHint?: string;
 }
 
 const TEXT_FORMATS: TextCopyFormat[] = ['tsv', 'tsvHeader', 'csv', 'json', 'markdown'];
@@ -139,11 +141,16 @@ export function GridMenu(p: Props) {
           </ContextMenuItem>
         </ContextMenuSubContent>
       </ContextMenuSub>
+      <ContextMenuItem
+        disabled={!p.editable || !sel}
+        onSelect={p.onPaste}
+        shortcut="⌘V"
+        title={p.editable ? undefined : p.readOnlyHint}
+      >
+        <ClipboardPaste /> {t('data.paste')}
+      </ContextMenuItem>
       {p.editable && (
         <>
-          <ContextMenuItem onSelect={p.onPaste} shortcut="⌘V">
-            <ClipboardPaste /> {t('data.paste')}
-          </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem disabled={!p.canEditFocus} onSelect={p.onEdit} shortcut="F2">
             <Pencil /> {t('data.editCell')}

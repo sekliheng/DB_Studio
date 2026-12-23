@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogBody, DialogContent } from '@/components/ui/dialog';
-import { Field, Select } from '@/components/ui/form';
+import { Checkbox, Field, Select } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useAuthConfig } from '@/features/auth/hooks';
 import { DATE_FORMATS, formatDate } from '@/lib/date-format';
@@ -95,6 +95,11 @@ export default function PreferencesDialog({ onClose }: { onClose(): void }) {
                 onChange={(e) => s.setNullDisplay(e.target.value)}
               />
             </Field>
+            <Checkbox
+              label={t('preferences.pasteNullAsNull')}
+              checked={s.pasteNullAsNull}
+              onChange={(e) => s.setPasteNullAsNull(e.target.checked)}
+            />
           </section>
           <section aria-labelledby="pref-keys" className="space-y-1">
             <h3 id="pref-keys" className="text-sm font-semibold">

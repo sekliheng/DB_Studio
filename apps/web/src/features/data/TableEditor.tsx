@@ -75,6 +75,8 @@ export interface TableEditorProps {
    * Embedded editors (query results) only handle them while focused.
    */
   globalShortcuts?: boolean;
+  /** Text pasted into the result before it switched to editing; applied once the table loads. */
+  pasteRequest?: { id: number; text: string; selection: GridSelection };
 }
 
 type DialogState = { kind: 'value' | 'lookup'; pos: CellPos } | null;
@@ -101,6 +103,11 @@ export function TableEditor(p: TableEditorProps) {
   const gridApi = useRef<GridApi>(null);
 
   const editable = !p.readOnlyReason && Boolean(p.target.keyColumns);
+  const readOnlyMessage = p.readOnlyReason
+    ? t(`data.readOnly.${p.readOnlyReason}`)
+    : editable
+      ? undefined
+      : t('data.readOnly.noKey');
   const resultNames = useMemo(() => p.resultColumns.map((c) => c.name), [p.resultColumns]);
   const allColumns = useMemo(
     () => editColumns(p.resultColumns, p.structure),
@@ -399,6 +406,9 @@ export function TableEditor(p: TableEditorProps) {
               onKeyDown={shortcuts}
               isMatch={find.open ? (pos) => matchSet.has(`${pos.row}:${pos.col}`) : undefined}
               onDialog={setDialog}
+              readOnlyMessage={readOnlyMessage}
+              pasteRequest={p.pasteRequest}
+              ready={Boolean(p.structure || p.readOnlyReason)}
             />
           )}
         </div>

@@ -7,6 +7,7 @@ import { keyColumns } from '@/features/data/columns';
 import {
   TableEditor,
   type ReadOnlyReason,
+  type TableEditorProps,
   type TableEditorView,
 } from '@/features/data/TableEditor';
 import type { ResultSet } from './runtime';
@@ -20,6 +21,7 @@ interface Props {
   target: SessionTarget;
   dialect: Dialect;
   toolbarEnd: React.ReactNode;
+  pasteRequest?: TableEditorProps['pasteRequest'];
 }
 
 /**
@@ -65,6 +67,7 @@ export function EditableResult(p: Props) {
           // Show the database's values (defaults, triggers) by running the SELECT again.
           onApplied={() => runSql(p.tabId, p.target, p.result.sql)}
           trailing={p.toolbarEnd}
+          pasteRequest={p.pasteRequest}
         />
       </div>
     </div>

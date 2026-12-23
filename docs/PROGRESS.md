@@ -259,6 +259,19 @@ Legend: [x] done · [ ] to do · [~] partial
       control and names fixed (D63)
 - Not done: the optional Snowflake and ClickHouse drivers
 
+## Desktop app 2.0: TreeDB rebrand and paste fix ✅
+
+- [x] Desktop app renamed TreeDB: app id, installers, icons, menus, About box, splash screen, window
+      title with the active tab; red theme, logo and amber striped production marker through the
+      build-time brand (`VITE_BRAND=treedb`); the web deployment is unchanged (D64)
+- [x] First start copies the old DBStudio data folder and re-seals the master key (connections,
+      saved passwords, settings, history kept); `TREEDB_*` env vars with `DBSTUDIO_*` fallback
+- [x] Paste into grid cells: inside the cell editor (Cmd/Ctrl+V and right-click), into a selected
+      cell, and blocks from spreadsheets with type checks, new rows on request, one undo step;
+      query results switch to editing on paste; read-only results say why (D65)
+- [x] Tests: desktop migration unit tests, paste parser/conversion unit tests, desktop e2e for paste
+      and data migration, browser e2e for paste in the table data viewer
+
 ## Known issues / notes
 
 - The main web bundle is mostly React, zod and the component libraries. Monaco, React Flow and ECharts

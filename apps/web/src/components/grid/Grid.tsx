@@ -47,6 +47,8 @@ export interface GridProps {
   /** Override rendering of a cell (editors, pending-change highlights). */
   renderCell?(pos: CellPos, value: CellValue | undefined): ReactNode | undefined;
   cellClassName?(pos: CellPos): string | undefined;
+  /** Extra attributes for a cell (title, data-*). */
+  cellProps?(pos: CellPos): Record<string, string | undefined> | undefined;
   rowClassName?(row: number): string | undefined;
   /** Header click (sorting). */
   onHeaderClick?(col: number, e: React.MouseEvent): void;
@@ -55,6 +57,11 @@ export interface GridProps {
   onKeyDown?(e: React.KeyboardEvent, sel: GridSelection | null): boolean | void;
   className?: string;
   'aria-label'?: string;
+}
+
+function isTextField(t: EventTarget): boolean {
+  const el = t as HTMLElement;
+  return el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
 }
 
 const ROW_HEIGHT = { compact: 22, normal: 26, comfortable: 32 } as const;
@@ -284,6 +291,7 @@ export function Grid(props: GridProps) {
           props.cellClassName?.(pos),
         )}
         style={{ left, width }}
+        {...props.cellProps?.(pos)}
         onMouseDown={(e) => {
           if (e.button !== 0) return;
           setSel(
@@ -310,7 +318,12 @@ export function Grid(props: GridProps) {
       aria-colcount={columns.length}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      onPaste={(e) => props.onPaste?.(e, sel)}
+      onPaste={(e) => {
+        // A paste inside a cell editor (or any text field in the grid) belongs to that field:
+        // the browser inserts the text at the cursor.
+        if (isTextField(e.target)) return;
+        props.onPaste?.(e, sel);
+      }}
       className={cn(
         'relative h-full overflow-auto bg-background text-xs outline-none',
         props.className,

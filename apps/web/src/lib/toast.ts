@@ -3,7 +3,7 @@ import { create } from 'zustand';
 interface Toast {
   id: number;
   message: string;
-  tone: 'success' | 'error';
+  tone: 'success' | 'error' | 'info';
 }
 
 export const useToasts = create<{
@@ -23,4 +23,5 @@ export const useToasts = create<{
 export const toast = {
   success: (message: string) => useToasts.getState().push({ message, tone: 'success' }),
   error: (message: string) => useToasts.getState().push({ message, tone: 'error' }),
+  info: (message: string) => useToasts.getState().push({ message, tone: 'info' }),
 };

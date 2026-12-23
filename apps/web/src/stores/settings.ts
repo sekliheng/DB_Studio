@@ -14,6 +14,8 @@ interface SettingsState {
   nullDisplay: string;
   /** One of `DATE_FORMATS`; empty shows dates as the database sends them. */
   dateFormat: string;
+  /** Pasting the exact text NULL into a grid cell sets SQL NULL. */
+  pasteNullAsNull: boolean;
   /** Changed shortcuts only; every other command keeps its default keys. */
   shortcuts: ShortcutMap;
   setTheme(theme: Theme): void;
@@ -21,6 +23,7 @@ interface SettingsState {
   setGridDensity(d: GridDensity): void;
   setNullDisplay(v: string): void;
   setDateFormat(v: string): void;
+  setPasteNullAsNull(v: boolean): void;
   /** Null goes back to the default. */
   setShortcut(id: CommandId, keys: string[] | null): void;
 }
@@ -34,12 +37,14 @@ export const useSettings = create<SettingsState>()(
       gridDensity: 'normal',
       nullDisplay: '(NULL)',
       dateFormat: '',
+      pasteNullAsNull: true,
       shortcuts: {},
       setTheme: (theme) => set({ theme }),
       setFontSize: (fontSize) => set({ fontSize: Math.min(20, Math.max(10, fontSize)) }),
       setGridDensity: (gridDensity) => set({ gridDensity }),
       setNullDisplay: (nullDisplay) => set({ nullDisplay }),
       setDateFormat: (dateFormat) => set({ dateFormat }),
+      setPasteNullAsNull: (pasteNullAsNull) => set({ pasteNullAsNull }),
       setShortcut: (id, keys) =>
         set((s) => {
           const { [id]: _old, ...rest } = s.shortcuts;

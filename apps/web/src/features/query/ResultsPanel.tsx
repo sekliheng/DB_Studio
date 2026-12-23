@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
   CheckCircle2,
+  ClipboardPaste,
+  Copy,
+  Lock,
   Info,
   ListTree,
   MessageSquare,
@@ -11,7 +14,17 @@ import {
   FileDown,
 } from 'lucide-react';
 import { simpleSelectSource, type Dialect } from '@dbstudio/sql-tools';
-import { Grid } from '@/components/grid/Grid';
+import { Grid, type GridSelection } from '@/components/grid/Grid';
+import { rowsToTsv } from '@/components/grid/format';
+import { selectionBounds } from '@/components/grid/selection';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+import { copyText, readClipboardText } from '@/lib/clipboard';
+import { toast } from '@/lib/toast';
 import { openWizard } from '@/features/jobs/actions';
 import { Button } from '@/components/ui/button';
 import { ErrorBox } from '@/components/ErrorBox';
@@ -81,6 +94,15 @@ export function ResultsPanel({
               <Table2 className="size-3.5" />
               {t('query.resultN', { n: i + 1 })}
               <span className="text-muted-foreground">({r.rowCount.toLocaleString()})</span>
+              {r.done && (!target || !simpleSelectSource(r.sql, dialect)) && (
+                <span
+                  className="flex items-center gap-0.5 rounded border px-1 text-[10px] text-muted-foreground"
+                  title={t('data.readOnlyResult')}
+                >
+                  <Lock className="size-2.5" />
+                  {t('data.readOnlyBadge')}
+                </span>
+              )}
             </>,
             `result-tab-${i}`,
           ),
@@ -132,8 +154,31 @@ function ResultView({
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
+  const [sel, setSel] = useState<GridSelection | null>(null);
+  const [pasteRequest, setPasteRequest] = useState<{
+    id: number;
+    text: string;
+    selection: GridSelection;
+  }>();
   // Single-table SELECTs of plain columns can be edited in place.
   const source = result.done && target ? simpleSelectSource(result.sql, dialect) : undefined;
+
+  /** Pasting into a result that can be edited switches it to editing and applies the paste. */
+  const paste = (text: string) => {
+    if (!sel || !result.done) return;
+    if (!source) {
+      toast.info(t('data.readOnlyResult'));
+      return;
+    }
+    setPasteRequest({ id: Date.now(), text, selection: sel });
+    setEditing(true);
+  };
+  const copySelection = () => {
+    if (!sel) return;
+    const b = selectionBounds(sel);
+    const rows = result.rows.slice(b.r0, b.r1 + 1).map((r) => r.slice(b.c0, b.c1 + 1));
+    void copyText(rowsToTsv(null, rows), t('data.copied'));
+  };
   const toggle = source && (
     <Button
       size="sm"
@@ -155,17 +200,45 @@ function ResultView({
         target={target}
         dialect={dialect}
         toolbarEnd={<span className="ml-auto">{toggle}</span>}
+        pasteRequest={pasteRequest}
       />
     );
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1">
-        <Grid
-          aria-label={t('query.resultGrid')}
-          columns={result.columns}
-          rowCount={result.rows.length}
-          getRow={(i) => result.rows[i]}
-        />
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <div className="h-full">
+              <Grid
+                aria-label={t('query.resultGrid')}
+                columns={result.columns}
+                rowCount={result.rows.length}
+                getRow={(i) => result.rows[i]}
+                selection={sel}
+                onSelectionChange={setSel}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  paste(e.clipboardData.getData('text/plain'));
+                }}
+              />
+            </div>
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem disabled={!sel} onSelect={copySelection} shortcut="⌘C">
+              <Copy /> {t('common.copy')}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={!sel || !source}
+              title={source ? undefined : t('data.readOnlyResult')}
+              shortcut="⌘V"
+              onSelect={() =>
+                void readClipboardText().then(paste, () => toast.error(t('data.clipboardFailed')))
+              }
+            >
+              <ClipboardPaste /> {t('data.paste')}
+            </ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
       </div>
       <div
         className="flex h-6 shrink-0 items-center gap-3 border-t bg-panel px-3 text-[11px] text-muted-foreground"

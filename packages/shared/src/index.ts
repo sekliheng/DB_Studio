@@ -22,3 +22,4 @@ export * from './nosql.js';
 export * from './collab.js';
 export * from './ai.js';
 export * from './brand.js';
+export * from './updates.js';

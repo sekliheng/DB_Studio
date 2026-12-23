@@ -6,6 +6,7 @@ import { useConnection } from '@/features/connections/api';
 import { useJobs } from '@/features/jobs/api';
 import { openJobsTab } from '@/features/jobs/actions';
 import { ProductionBadge } from '@/components/ProductionMarker';
+import { UpdateIndicator } from '@/features/updates/UpdateIndicator';
 
 export function StatusBar({ socket }: { socket: SocketStatus }) {
   const { t } = useTranslation();
@@ -39,10 +40,12 @@ export function StatusBar({ socket }: { socket: SocketStatus }) {
       ) : (
         <span>{t('status.noConnection')}</span>
       )}
+      <span className="ml-auto" />
+      <UpdateIndicator />
       <button
         type="button"
         onClick={openJobsTab}
-        className="ml-auto flex items-center gap-1.5 hover:text-foreground"
+        className="flex items-center gap-1.5 hover:text-foreground"
         data-testid="status-jobs"
       >
         {running ? t('status.jobsRunning', { count: running }) : t('status.jobs')}

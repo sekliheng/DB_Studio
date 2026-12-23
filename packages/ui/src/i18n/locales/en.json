@@ -127,7 +127,8 @@
     "copyFailed": "Could not copy to the clipboard",
     "yes": "Yes",
     "no": "No",
-    "close": "Close"
+    "close": "Close",
+    "ok": "OK"
   },
   "errors": {
     "code": "Error code"
@@ -1937,6 +1938,67 @@
       "explain": "Explain current statement",
       "format": "Format SQL",
       "save": "Save"
+    }
+  },
+  "updates": {
+    "title": "Check for Updates",
+    "checking": "Checking for updates…",
+    "latest": "You're on the latest version ({{version}}).",
+    "availableTitle": "TreeDB {{version}} is available",
+    "availableBody": "You have {{current}}. Version {{version}} is ready to download.",
+    "notifyOnly": "This build is not signed, so it cannot install updates by itself on macOS. Download the new version from GitHub and replace the app.",
+    "notes": "Release notes",
+    "noNotes": "No release notes.",
+    "downloadInstall": "Download & Install",
+    "openDownloadPage": "Open download page",
+    "later": "Later",
+    "skip": "Skip This Version",
+    "downloadingTitle": "Downloading TreeDB {{version}}",
+    "progress": "Download progress",
+    "progressText": "{{percent}} % · {{done}} of {{total}} MB · {{speed}} MB/s",
+    "keepWorking": "You can keep working while it downloads.",
+    "hide": "Hide",
+    "readyTitle": "Update ready",
+    "readyBody": "TreeDB {{version}} is downloaded. Restart TreeDB to finish; if you choose Later, it installs when you quit.",
+    "restartNow": "Restart Now",
+    "restartAnyway": "Restart anyway",
+    "errorTitle": "Update failed",
+    "retry": "Retry",
+    "whatsNew": "What's new in v{{version}}",
+    "busy": {
+      "title": "Restart TreeDB now?",
+      "body": "Restarting stops this work. Open tabs and the layout come back after the restart.",
+      "running_one": "{{count}} query is still running",
+      "running_other": "{{count}} queries are still running",
+      "transactions_one": "{{count}} transaction is open (it will be rolled back)",
+      "transactions_other": "{{count}} transactions are open (they will be rolled back)",
+      "edits_one": "{{count}} grid has unsaved edits",
+      "edits_other": "{{count}} grids have unsaved edits",
+      "designers_one": "{{count}} designer has unsaved changes",
+      "designers_other": "{{count}} designers have unsaved changes",
+      "jobs_one": "{{count}} import, export, sync or backup job is running",
+      "jobs_other": "{{count}} import, export, sync or backup jobs are running",
+      "queries_one": "{{count}} query tab is not saved as a query",
+      "queries_other": "{{count}} query tabs are not saved as queries"
+    },
+    "indicator": {
+      "available": "Update {{version}}",
+      "downloading": "Updating {{percent}} %",
+      "ready": "Restart to update"
+    },
+    "settings": {
+      "title": "Updates",
+      "body": "TreeDB {{version}}. Updates come from the TreeDB releases on GitHub.",
+      "autoCheck": "Check for updates automatically",
+      "autoDownload": "Download updates automatically",
+      "includeBeta": "Include beta versions",
+      "notifyOnly": "This build cannot install updates by itself (macOS needs a signed app): TreeDB tells you about new versions and opens their download page.",
+      "checkNow": "Check now",
+      "lastChecked": "Last checked: {{when}}",
+      "neverChecked": "Not checked yet",
+      "skipped": "Skipped versions:",
+      "noneSkipped": "none",
+      "reset": "Reset"
     }
   }
 }

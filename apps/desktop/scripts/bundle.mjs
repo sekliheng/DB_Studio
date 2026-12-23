@@ -50,6 +50,8 @@ const serverResult = await build({
   },
   logLevel: 'warning',
 });
+// The shell's own npm dependencies (the updater) stay external and are installed with the rest.
+const shellDeps = ['electron-updater', 'electron-log'];
 for (const name of ['main', 'preload'])
   await build({
     entryPoints: [join(desktop, `src/${name}.ts`)],
@@ -58,7 +60,7 @@ for (const name of ['main', 'preload'])
     platform: 'node',
     format: 'cjs',
     target: 'node22',
-    external: ['electron'],
+    external: ['electron', ...shellDeps.flatMap((d) => [d, `${d}/*`])],
     logLevel: 'warning',
   });
 
@@ -74,7 +76,7 @@ for (const [from, to] of [
 // 3b. Brand images for the splash screen and About box.
 mkdirSync(join(out, 'assets'), { recursive: true });
 cpSync(join(desktop, 'resources/brand/treedb-mark.svg'), join(out, 'assets/treedb-mark.svg'));
-cpSync(join(desktop, 'resources/icons/256x256.png'), join(out, 'assets/icon.png'));
+cpSync(join(desktop, 'resources/icon.png'), join(out, 'assets/icon.png'));
 
 // 4. package.json with the npm packages the bundle imports, pinned to the installed versions.
 const pkgName = (spec) =>
@@ -83,7 +85,14 @@ const imported = new Set();
 for (const output of Object.values(serverResult.metafile.outputs))
   for (const imp of output.imports)
     if (imp.external && !imp.path.startsWith('node:')) imported.add(pkgName(imp.path));
-const owners = ['packages/core', 'packages/drivers', 'packages/sql-tools', 'packages/shared'];
+for (const d of shellDeps) imported.add(d);
+const owners = [
+  'apps/desktop',
+  'packages/core',
+  'packages/drivers',
+  'packages/sql-tools',
+  'packages/shared',
+];
 const dependencies = {};
 for (const name of [...imported].sort()) {
   let version;

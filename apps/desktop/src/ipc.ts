@@ -5,13 +5,18 @@ const SQLITE_FILTERS = [
   { name: 'All files', extensions: ['*'] },
 ];
 
-/** Handlers for the preload bridge. Only the window showing the local server may call them. */
-export function registerIpc(serverOrigin: () => string | undefined): void {
-  const trusted = (e: IpcMainInvokeEvent) => {
+/** Whether an IPC call comes from the page of the local server (not another origin). */
+export const trustedSender =
+  (serverOrigin: () => string | undefined) =>
+  (e: IpcMainInvokeEvent): boolean => {
     const origin = serverOrigin();
     const frame = e.senderFrame?.url;
     return Boolean(origin && frame && new URL(frame).origin === origin);
   };
+
+/** Handlers for the preload bridge. Only the window showing the local server may call them. */
+export function registerIpc(serverOrigin: () => string | undefined): void {
+  const trusted = trustedSender(serverOrigin);
 
   ipcMain.handle('treedb:clipboard-read', (e) => (trusted(e) ? clipboard.readText() : ''));
 

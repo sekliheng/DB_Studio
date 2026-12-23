@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels';
 import { Workspace } from '@/features/workspace/Workspace';
 import { useServerSocket } from '@/lib/socket';
@@ -7,6 +8,9 @@ import { DialogHost } from '@/features/connections/DialogHost';
 import { Toaster } from '@/components/Toaster';
 import { WizardHost } from '@/features/jobs/WizardHost';
 import { useJobUpdates } from '@/features/jobs/api';
+import { connectUpdates } from '@/features/updates/store';
+import { UpdateDialog } from '@/features/updates/UpdateDialog';
+import { WhatsNewDialog } from '@/features/updates/WhatsNewDialog';
 import { OverlayHost } from './OverlayHost';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
@@ -20,6 +24,7 @@ function ResizeHandle() {
 export function AppShell() {
   const socket = useServerSocket(true);
   useJobUpdates();
+  useEffect(() => connectUpdates(), []);
   const layout = useDefaultLayout({ id: 'dbs-shell', storage: localStorage });
 
   return (
@@ -54,6 +59,8 @@ export function AppShell() {
       <DialogHost />
       <WizardHost />
       <OverlayHost />
+      <UpdateDialog />
+      <WhatsNewDialog />
       <Toaster />
     </div>
   );

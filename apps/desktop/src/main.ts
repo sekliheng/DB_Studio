@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   app,
@@ -11,10 +12,11 @@ import {
   type UtilityProcess,
 } from 'electron';
 import { loadMasterKey } from './master-key.js';
-import { registerIpc } from './ipc.js';
+import { registerIpc, trustedSender } from './ipc.js';
 import { desktopEnv, migrateLegacyData } from './legacy.js';
 import { buildMenu } from './menu.js';
 import { showSplash } from './splash.js';
+import { setupUpdater } from './updater.js';
 import { windowState } from './window-state.js';
 
 /**
@@ -110,7 +112,6 @@ async function createWindow(url: string, userData: string) {
     title: APP_NAME,
     // Matches the page background, so there is no white flash in dark mode.
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#09090b' : '#ffffff',
-    icon: process.platform === 'linux' ? join(appRoot, 'assets/icon.png') : undefined,
     webPreferences: {
       contextIsolation: true,
       sandbox: true,
@@ -143,6 +144,8 @@ async function createWindow(url: string, userData: string) {
 
 async function boot() {
   const userData = app.getPath('userData');
+  // An earlier version ran here before (for "What's new" after an update).
+  const existingInstall = existsSync(join(userData, 'appdb'));
   // The page may use the clipboard (copy and paste in grids); never camera, notifications, etc.
   let serverOrigin: string | undefined;
   const allowed = (perm: string, origin: string | undefined) =>
@@ -193,8 +196,21 @@ async function boot() {
       sameSite: 'strict',
       expirationDate: Math.floor(Date.now() / 1000) + 365 * 24 * 3600,
     });
+    const updater = setupUpdater({
+      userData,
+      appRoot,
+      window: () => win,
+      trusted: trustedSender(() => serverOrigin),
+      existingInstall,
+    });
     Menu.setApplicationMenu(
-      buildMenu({ dataDir: userData, homepage: HOMEPAGE, appRoot, migrated }),
+      buildMenu({
+        dataDir: userData,
+        homepage: HOMEPAGE,
+        appRoot,
+        migrated,
+        checkForUpdates: updater.checkNow,
+      }),
     );
     registerIpc(() => serverOrigin);
     await createWindow(url, userData);

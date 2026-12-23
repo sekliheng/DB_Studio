@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "TreeDB desktop app (Electron shell around the bundled server and web UI)",
+  "description": "TreeDB desktop app: Electron shell around the local server (packages/core) and the renderer (packages/ui)",
   "scripts": {
     "bundle": "node scripts/bundle.mjs",
     "start": "node scripts/bundle.mjs && electron build/app",
@@ -15,8 +15,13 @@
   },
   "devDependencies": {
     "@treedb/core": "workspace:*",
+    "@treedb/shared": "workspace:*",
     "electron": "^45.8.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "electron-log": "^5.4.4",
+    "electron-updater": "^6.8.11"
   }
 }

@@ -33,7 +33,7 @@ The desktop app is called **TreeDB**: the same tool in its own window, with a re
 logo and no sign-in. It runs the server on a private loopback port and keeps its data (embedded app
 database, settings, history) in the user data folder, with the master key sealed by the OS keychain.
 Installers for macOS, Windows and Linux are attached to each
-[GitHub release](https://github.com/sekliheng/DB_Studio/releases).
+[GitHub release](https://github.com/sekliheng/TreeDB/releases).
 
 ```bash
 pnpm desktop:start   # build with the TreeDB brand and launch

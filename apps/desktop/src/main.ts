@@ -24,7 +24,7 @@ import { windowState } from './window-state.js';
  */
 
 const APP_NAME = 'TreeDB';
-const HOMEPAGE = 'https://github.com/sekliheng/DB_Studio';
+const HOMEPAGE = 'https://github.com/sekliheng/TreeDB';
 app.setName(APP_NAME);
 app.setAboutPanelOptions({
   applicationName: APP_NAME,

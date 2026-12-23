@@ -20,7 +20,7 @@ const section = (end < 0 ? rest : rest.slice(0, end))
   .replace(/\n {2,}(?=\S)/g, ' ')
   .replace(/([^\n])\n(?![-\n#|])/g, '$1 ');
 
-const logo = `https://raw.githubusercontent.com/sekliheng/DB_Studio/v${version}/docs/assets/treedb-logo.png`;
+const logo = `https://raw.githubusercontent.com/sekliheng/TreeDB/v${version}/docs/assets/treedb-logo.png`;
 console.log(`<p><img src="${logo}" alt="TreeDB" height="64"></p>
 
 ${section}

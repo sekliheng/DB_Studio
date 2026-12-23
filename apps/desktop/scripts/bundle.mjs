@@ -132,7 +132,7 @@ const appPkg = {
   version: desktopPkg.version,
   description: 'TreeDB: database administration and development tool',
   author: 'TreeDB',
-  homepage: 'https://github.com/sekliheng/DB_Studio',
+  homepage: 'https://github.com/sekliheng/TreeDB',
   license: 'UNLICENSED',
   private: true,
   main: 'main.cjs',

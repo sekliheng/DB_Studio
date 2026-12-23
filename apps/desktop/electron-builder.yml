@@ -24,7 +24,7 @@ asarUnpack:
 publish:
   provider: github
   owner: sekliheng
-  repo: DB_Studio
+  repo: TreeDB
   releaseType: release
 mac:
   category: public.app-category.developer-tools

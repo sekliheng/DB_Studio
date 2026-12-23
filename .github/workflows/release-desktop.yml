@@ -1,13 +1,15 @@
 # Builds the TreeDB installers for macOS and Windows. A pushed version tag (vX.Y.Z) also publishes
 # them as a GitHub release, with the update feed files the installed apps read (latest-mac.yml,
 # latest.yml, .zip and .blockmap files), notes from CHANGELOG.md and SHA256 checksums.
-# Run it by hand on a branch (Actions › Release desktop app › Run workflow) to build without
-# publishing anything.
+# Pull requests to main, and a run by hand on a branch (Actions › Release desktop app › Run
+# workflow), build and check without publishing anything.
 name: Release desktop app
 
 on:
   push:
     tags: ['v*']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

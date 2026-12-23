@@ -1,21 +1,21 @@
 # Changelog
 
-## Unreleased
+## v2.0.0
 
-### Desktop app: TreeDB
+TreeDB desktop app, 2026-12-23.
 
-- **Rebrand:** the desktop app is now **TreeDB**, with a new logo and app icons, a red theme in light
-  and dark mode, a splash screen and an About box. The web version keeps its name and look.
-- **Changed:** production connections are marked with an amber striped band and a "PRODUCTION"
-  label (navigator, tabs, status bar, query editor and confirmation dialogs).
-- **Migration:** on first start, settings, saved connections and credentials are copied
-  automatically from the old DBStudio data folder, which is left untouched. On macOS the app asks
-  once for access to the old keychain entry. `TREEDB_*` environment variables replace `DBSTUDIO_*`
-  (the old names still work, with a warning).
-
-### Fixed
-
-- Pasting text into query result cells: while editing a cell (Cmd/Ctrl+V and right-click › Paste),
-  into a selected cell, and multi-cell blocks copied from Excel, Google Sheets or the grid itself,
-  with type checks, optional new rows, one-step undo and a preference for pasting `NULL`. Read-only
-  results now say why a paste was not applied. The same applies to the table data viewer.
+- **Rebrand:** the desktop app is now **TreeDB**, with a new name, logo and app icons and a red theme
+  in light and dark mode, plus a splash screen and an About box. The web version keeps its name and
+  look.
+- **Fixed:** pasting text into query result cells: into a single cell (while editing, or into a
+  selected cell), multi-cell blocks copied from Excel or Google Sheets, and Cmd+V on macOS. Values
+  are checked against the column type, a paste past the last row asks before adding rows, undo
+  takes back a whole paste, and changes are saved with Apply through the SQL preview. Read-only
+  results say why a paste was not applied. The table data viewer behaves the same way.
+- **Changed:** production connections are now marked with an amber striped band and a "PRODUCTION"
+  label (navigator, tabs, status bar, query editor and confirmation dialogs), since red is now the
+  brand color.
+- **Migration:** settings, saved connections and credentials are moved automatically from the old
+  DBStudio data folder on first start (the old folder is left untouched). On macOS the app asks once
+  for access to the old keychain entry. `TREEDB_*` environment variables replace `DBSTUDIO_*`;
+  the old names still work, with a warning.

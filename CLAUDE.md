@@ -37,6 +37,8 @@ Installers are built per OS on that OS; they are unsigned until signing certific
 The desktop app is branded **TreeDB** (red theme, own logo) while the web stays DBStudio Web: brand
 config in `packages/shared/src/brand.ts`, switched on only by `VITE_BRAND=treedb` in the desktop
 bundle (D64). Never hard-code a product name or the brand color; use `brand` / `<Logo>` / `primary`.
+Releases: bump `apps/desktop/package.json`, add a `## vX.Y.Z` section to `CHANGELOG.md`, push a
+`vX.Y.Z` tag; `.github/workflows/release-desktop.yml` builds every installer and publishes the release.
 
 ## Quality gates (all must pass before a phase is done)
 

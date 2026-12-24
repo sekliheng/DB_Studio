@@ -29,6 +29,8 @@ publish:
   owner: sekliheng
   repo: TreeDB
   releaseType: release
+# Gives unsigned macOS builds a valid ad-hoc signature (D69).
+afterPack: ./scripts/adhoc-sign.mjs
 mac:
   category: public.app-category.developer-tools
   icon: icon.icns

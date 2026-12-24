@@ -727,3 +727,12 @@ Existing desktop data needs no migration beyond the DBStudio → TreeDB folder c
   excluded from installers. The download test zips Electron's own signed bundle, because
   Squirrel.Mac validates the bundle. Installing in a development build fails by design; the error
   is shown with Retry and "Open download page".
+
+### D69: Ad-hoc signature for macOS builds without a certificate
+
+Without a certificate electron-builder skips signing, and the leftover linker signature of the
+Electron binary does not cover the bundle's resources. macOS calls such an app "damaged" once it is
+downloaded, and Privacy & Security shows no **Open Anyway**. An `afterPack` hook
+(`apps/desktop/scripts/adhoc-sign.mjs`) signs the app ad hoc and verifies it, so a bad signature
+fails the build. It is a hook rather than `mac.identity: '-'` so that a Developer ID certificate,
+once configured, still signs over it. Gatekeeper still warns until the app is notarized.

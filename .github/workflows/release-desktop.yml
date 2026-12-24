@@ -28,7 +28,7 @@ jobs:
         include:
           # One macOS job builds Apple silicon and Intel, so latest-mac.yml lists both.
           - { name: macOS, os: macos-latest, args: --mac --arm64 --x64 }
-          # Windows is left out of v2.1.0 (macOS only); uncomment to build it again.
+          # Windows is left out for now (macOS only); uncomment to build it again.
           # - { name: Windows, os: windows-latest, args: --win --x64 }
     runs-on: ${{ matrix.os }}
     steps:

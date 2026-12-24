@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.1.1
+
+TreeDB desktop app, 2026-12-24.
+
+This release has macOS installers only (Apple silicon and Intel).
+
+- **Fixed:** the macOS app had an invalid signature, so macOS could refuse to open a downloaded copy
+  without showing **Open Anyway** in System Settings › Privacy & Security. The app now has a valid
+  ad-hoc signature. It is not notarized by Apple yet, so macOS still warns the first time you open
+  it.
+
 ## v2.1.0
 
 TreeDB desktop app, 2026-12-23.
